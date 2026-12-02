@@ -50,10 +50,13 @@
         "psalm": "kcode run psalm --no-cache",
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
-        "complexity": "php tools/complexity-budget.php src",
+        "complexity": "kcode complexity src tools/complexity-baseline.json",
         "security": [
+            "@composer validate --strict",
             "@composer audit --locked",
-            "@composer audit --locked --working-dir=.kcode"
+            "@composer audit --locked --working-dir=.kcode",
+            "kcode secret:scan",
+            "kcode secret:scan --self-test"
         ],
         "quality": [
             "@cs-check",
@@ -66,7 +69,7 @@
             "@sbom"
         ],
         "infection": "kcode run infection --threads=max",
-        "sbom": "php tools/sbom.php"
+        "sbom": "kcode sbom sbom.cdx.json"
     },
     "scripts-descriptions": {
         "test": "Unit, Integration and Conformance suites",
@@ -75,10 +78,10 @@
         "psalm": "errorLevel 1 on src",
         "cs-check": "PER Coding Style",
         "complexity": "Cyclomatic <= 10, nesting <= 3, parameters <= 4 (Spec §13)",
-        "security": "Known vulnerabilities in the locked dependency set (Spec §32)",
+        "security": "Manifest validation, known vulnerabilities in both locks, secret scan (Spec §32)",
         "quality": "Full quality gate (Spec §29.1)",
         "infection": "Mutation testing, MSI >= 80% (Spec §29.1; needs pcov or xdebug)",
-        "sbom": "CycloneDX 1.5 SBOM in build/sbom.cdx.json (Spec §32)"
+        "sbom": "CycloneDX 1.5 SBOM in sbom.cdx.json (Spec §32)"
     },
     "extra": {
         "kariricode": {

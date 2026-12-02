@@ -4,3 +4,5 @@
 /.infection/
 /build/
 /.kcode/
+# CycloneDX SBOM written by composer sbom (kcode sbom)
+/sbom.cdx.json

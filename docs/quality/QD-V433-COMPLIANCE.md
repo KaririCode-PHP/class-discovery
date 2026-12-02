@@ -5,6 +5,13 @@
 - **Component:** kariricode/class-discovery 2.0.0 (branch `release/2.0.0`; Packagist has 1.1.0)
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change. The secret scan is new to
+`composer security` here, and the SBOM is written to `sbom.cdx.json`.
+
 ## 1. Gate (Spec V4.3.3 §29.1)
 
 | Gate | Command | Local result | CI |
