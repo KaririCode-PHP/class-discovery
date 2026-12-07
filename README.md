@@ -1,28 +1,44 @@
-# KaririCode ClassDiscovery
-
-<div align="center">
+# KaririCode Class Discovery
 
 [![CI](https://github.com/KaririCode-PHP/class-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/class-discovery/actions/workflows/ci.yml)
-[![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
-[![PHPStan max](https://img.shields.io/badge/PHPStan-level%20max-4F46E5)](https://phpstan.org/)
-[![Psalm level 1](https://img.shields.io/badge/Psalm-level%201-4F46E5)](https://psalm.dev/)
-[![Tests](https://img.shields.io/badge/Tests-311%20passing-22c55e)](tests)
-[![Coverage](https://img.shields.io/badge/Coverage-97.75%25-22c55e)](docs/spec/SPEC-001-component-specification.md)
-[![MSI](https://img.shields.io/badge/MSI-83%25-22c55e)](https://infection.github.io/)
-[![KaririCode Framework](https://img.shields.io/badge/KaririCode-Framework-orange)](https://kariricode.org)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/class-discovery)](https://packagist.org/packages/kariricode/class-discovery)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
 
-**PHP 8.4+ class discovery — token-based scanning, attribute automation, multi-tier caching and dependency analysis.**
+Finds the classes of a code base, with attribute scanning, caching and dependency analysis.
 
-Discover controllers, services, and event listeners automatically — without loading a single class.
+Controllers, services and event listeners are found from the tokens of the
+source files, without loading a single class, and the results go to a multi-tier
+cache.
 
-[Installation](#installation) · [Quick Start](#quick-start) · [Use Cases](#real-world-use-cases) · [Scanners](#scanner-comparison) · [Caching](#caching) · [Upgrading](#upgrading-from-1x)
+## Contents
 
-</div>
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Real-world use cases](#real-world-use-cases)
+- [Scanner comparison](#scanner-comparison)
+- [Filters](#filters)
+- [Caching](#caching)
+- [Container registration](#container-registration)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Upgrading](#upgrading)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
 
----
+## Overview
 
-## The Problem
+### The problem
 
 Modern PHP applications rely on convention over configuration — routes registered from `#[Route]`, services injected from `#[Service]`, listeners wired from `#[EventListener]`. Without a discovery engine, teams end up writing this manually:
 
@@ -43,7 +59,7 @@ $container->bind(PaymentService::class, PaymentService::class);
 // ... one entry per class forever
 ```
 
-## The Solution
+### The solution
 
 ```bash
 composer require kariricode/class-discovery
@@ -58,8 +74,6 @@ $controllers = new AttributeScanner()->discover(Route::class, ['src/Controller']
 
 One scan replaces hundreds of manual registrations. Results are **immutable** and **cacheable**: about 23 ms per 1,000 classes cold, and under 0.1 ms from the memory cache ([measured](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)).
 
----
-
 ## Requirements
 
 | Requirement | Version |
@@ -68,8 +82,6 @@ One scan replaces hundreds of manual registrations. Results are **immutable** an
 | Composer | 2.x |
 | `kariricode/contract` | ^2.11 (interfaces only) |
 | `psr/clock` | ^1.0 (interfaces only) |
-
----
 
 ## Installation
 
@@ -85,11 +97,9 @@ composer require kariricode/configurator            # Environment-aware configur
 composer require kariricode/dependency-injection    # Container for ClassDiscoveryServiceProvider
 ```
 
----
+## Usage
 
-## Quick Start
-
-### 1 — Discover all classes
+### Discover all classes
 
 ```php
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
@@ -104,7 +114,7 @@ echo "Found " . count($result) . " classes in "
    . round($result->getScanDuration() * 1000, 1) . "ms\n";
 ```
 
-### 2 — Filter by attribute
+### Filter by attribute
 
 ```php
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
@@ -115,7 +125,7 @@ $scanner->addFilter(new AttributeFilter(Route::class)); // class, method or prop
 $result = $scanner->scan(['src/Controller']);
 ```
 
-### 3 — Enable caching
+### Enable caching
 
 ```php
 use KaririCode\ClassDiscovery\Cache\{ChainCacheStrategy, FileCacheStrategy, MemoryCacheStrategy};
@@ -142,9 +152,7 @@ Both modes report **fully qualified names** — `use` imports, aliases and group
 
 Discover with token mode; read attribute values with reflection mode.
 
----
-
-## Real-world Use Cases
+## Real-world use cases
 
 ### HTTP Router — auto-register controllers from `#[Route]`
 
@@ -269,9 +277,7 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 }
 ```
 
----
-
-## Scanner Comparison
+## Scanner comparison
 
 | Scanner | Parser | Loads Classes | 1,000 classes, cold* | Best For |
 |---|---|---|---|---|
@@ -281,8 +287,6 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 | `ReflectionScanner` | `ReflectionClass` | ✅ Required | ~48 ms (29 ms once loaded) | Types, attribute arguments and instances |
 
 \*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values.
-
----
 
 ## Filters
 
@@ -318,8 +322,6 @@ $scanner->addFilter(new CompositeFilter(
 
 Filters added with `addFilter()` combine with AND.
 
----
-
 ## Caching
 
 ```php
@@ -340,9 +342,7 @@ $scanner->setCacheStrategy(new ChainCacheStrategy(
 - The file cache restores only result objects. An entry that would come back incomplete — an attribute `instance`, or an object inside its arguments — is a miss and gets recomputed, never served half-restored.
 - `CacheBridge` adapts any PSR-16 cache.
 
----
-
-## Container Registration
+## Container registration
 
 ```php
 use KaririCode\ClassDiscovery\Contract\AttributeScanner;
@@ -358,46 +358,6 @@ $controllers = $container->get(AttributeScanner::class)->discover(Route::class, 
 ```
 
 The provider implements `KaririCode\Contract\DI\ServiceProvider`, so it works with any `BindableContainer`. It binds `Contract\Scanner`, `Contract\AttributeScanner`, `ReflectionScanner`, `DependencyAnalyzer` and `CircularDetector`, lazily.
-
----
-
-## Error Handling
-
-Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
-
-```php
-use KaririCode\ClassDiscovery\Exception\DiscoveryException;
-
-try {
-    $result = $scanner->scan(['/path/that/does/not/exist']);
-} catch (DiscoveryException $e) {
-    match ($e->getCode()) {
-        8701 => handlePathNotFound($e),
-        8702 => handleSymlinkEscape($e),       // followed link resolves outside the scan root
-        8710, 8711 => handleScanLimit($e),     // depth / file count
-        8720 => handleTamperedCache($e),
-        8721, 8722 => handleCacheDirectory($e),
-        8730 => handleCircularDependency($e),
-        8740 => handleInvalidConfiguration($e),
-        default => throw $e,
-    };
-}
-```
-
----
-
-## Upgrading from 1.x
-
-2.0.0 is a major release. The full list is in the [CHANGELOG](CHANGELOG.md); the changes most code meets:
-
-- **Scanners take no resolver:** `new FileScanner(new ComposerNamespaceResolver())` → `new FileScanner()`.
-- **Fully qualified names in token mode:** filter with `Route::class`, not `'Route'`.
-- **Exceptions:** `DiscoveryException::pathNotFound()` and its siblings became final classes (`PathNotFoundException::at()`, …); codes moved from 1001–1011 to 8701–8740. `catch (DiscoveryException $e)` still works.
-- **Container:** `PSR11Integration` → `ClassDiscoveryServiceProvider`.
-- **Analyzer:** `buildGraph()` returns `DependencyGraph`; cycles are `DependencyCycle` objects.
-- **Metadata:** `visibility` is the `Visibility` enum; `AttributeMetadata::$instance` (1.1.0) is unchanged.
-
----
 
 ## Architecture
 
@@ -439,9 +399,79 @@ src/
 | [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md) | Spec V4.3.3 compliance status |
 | [Review log](docs/TEST-REVIEW.md) | Findings, fixes and decisions, pass by pass |
 
----
+## Ecosystem
 
-## Quality Gate
+| Component | Attributes Discovered |
+|---|---|
+| `kariricode/router` | `#[Route]`, `#[Middleware]`, `#[Guard]` |
+| `kariricode/console` | `#[Command]`, `#[Argument]`, `#[Option]` |
+| `kariricode/dependency-injection` | `#[Singleton]`, `#[Scoped]`, `#[Tagged]` |
+| `kariricode/event-dispatcher` | `#[EventListener]`, `#[EventSubscriber]` |
+| `kariricode/observability` | `#[Traced]` (through `$scanner->discover(...)`) |
+| `kariricode/websocket` | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` |
+| `kariricode/i18n` | `#[TranslatableResource]` |
+
+## Errors
+
+Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
+
+```php
+use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+
+try {
+    $result = $scanner->scan(['/path/that/does/not/exist']);
+} catch (DiscoveryException $e) {
+    match ($e->getCode()) {
+        8701 => handlePathNotFound($e),
+        8702 => handleSymlinkEscape($e),       // followed link resolves outside the scan root
+        8710, 8711 => handleScanLimit($e),     // depth / file count
+        8720 => handleTamperedCache($e),
+        8721, 8722 => handleCacheDirectory($e),
+        8730 => handleCircularDependency($e),
+        8740 => handleInvalidConfiguration($e),
+        default => throw $e,
+    };
+}
+```
+
+## Conformance
+
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 1 |
+| Error codes | 8700–8799 |
+
+### Project stats
+
+| Metric | Value |
+|---|---|
+| PHP source files | 48 |
+| Source lines | 3,957 |
+| Runtime dependencies | 2, interfaces only (kariricode/contract, psr/clock) |
+| Filter types | 5 (Attribute, Interface, Namespace, Structural, Composite) |
+| Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
+| Cache strategies | 3 (Memory, File, Chain) + PSR-16 bridge |
+| PHP version | 8.4+ |
+| ARFA compliance | 1.3 (level 1) · Spec V4.3.3 |
+
+The ASVS 5.0 requirements, one by one, with the tests behind them:
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
+latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Upgrading
+
+2.0.0 is a major release. The full list is in the [CHANGELOG](CHANGELOG.md); the changes most code meets:
+
+- **Scanners take no resolver:** `new FileScanner(new ComposerNamespaceResolver())` → `new FileScanner()`.
+- **Fully qualified names in token mode:** filter with `Route::class`, not `'Route'`.
+- **Exceptions:** `DiscoveryException::pathNotFound()` and its siblings became final classes (`PathNotFoundException::at()`, …); codes moved from 1001–1011 to 8701–8740. `catch (DiscoveryException $e)` still works.
+- **Container:** `PSR11Integration` → `ClassDiscoveryServiceProvider`.
+- **Analyzer:** `buildGraph()` returns `DependencyGraph`; cycles are `DependencyCycle` objects.
+- **Metadata:** `visibility` is the `Visibility` enum; `AttributeMetadata::$instance` (1.1.0) is unchanged.
+
+## Development
 
 ```bash
 kcode init         # the toolchain pinned in devkit.php (KaririCode Devkit, ADR-010)
@@ -460,36 +490,18 @@ composer quality   # cs-check · phpstan · psalm · complexity · test · infec
 
 Measured locally for this release; CI runs the same scripts on every push and tag. `composer infection` needs a coverage driver (pcov or Xdebug).
 
----
+## Documentation
 
-## Project Stats
+- [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
+- [Architecture decision records](docs/adr) (10)
+- [QD-V4.3.3 Compliance — kariricode/class-discovery 2.0.0](docs/quality/QD-V433-COMPLIANCE.md)
+- [Documentation — kariricode/class-discovery](docs/README.md)
+- [ClassDiscovery V3.2 — Test Suite Deep Review](docs/TEST-REVIEW.md)
 
-| Metric | Value |
-|---|---|
-| PHP source files | 48 |
-| Source lines | 3,957 |
-| Runtime dependencies | 2, interfaces only (kariricode/contract, psr/clock) |
-| Filter types | 5 (Attribute, Interface, Namespace, Structural, Composite) |
-| Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
-| Cache strategies | 3 (Memory, File, Chain) + PSR-16 bridge |
-| PHP version | 8.4+ |
-| ARFA compliance | 1.3 (level 1) · Spec V4.3.3 |
+## Security
 
----
-
-## KaririCode Ecosystem Integration
-
-| Component | Attributes Discovered |
-|---|---|
-| `kariricode/router` | `#[Route]`, `#[Middleware]`, `#[Guard]` |
-| `kariricode/console` | `#[Command]`, `#[Argument]`, `#[Option]` |
-| `kariricode/dependency-injection` | `#[Singleton]`, `#[Scoped]`, `#[Tagged]` |
-| `kariricode/event-dispatcher` | `#[EventListener]`, `#[EventSubscriber]` |
-| `kariricode/observability` | `#[Traced]` (through `$scanner->discover(...)`) |
-| `kariricode/websocket` | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` |
-| `kariricode/i18n` | `#[TranslatableResource]` |
-
----
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
 
 ## Contributing
 
@@ -511,18 +523,13 @@ sudo mv kcode.phar /usr/local/bin/kcode
 
 CI runs the same gate on every push and pull request; dependency changes in a PR also go through GitHub's dependency review. Security reports: see [SECURITY.md](SECURITY.md).
 
----
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/class-discovery/issues).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT License](LICENSE) © [Walmir Silva](mailto:walmir.silva@kariricode.org)
-
----
-
-<div align="center">
-
-Part of the **[KaririCode Framework](https://kariricode.org)** ecosystem.
-
-[kariricode.org](https://kariricode.org) · [GitHub](https://github.com/KaririCode-PHP) · [Packagist](https://packagist.org/packages/kariricode/class-discovery)
-
-</div>
+[MIT](LICENSE) © Walmir Silva
