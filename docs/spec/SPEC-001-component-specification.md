@@ -60,7 +60,7 @@ src/
 ├── Filter/             5 filters
 │   ├── AttributeFilter     Filter by attribute presence (OR)
 │   ├── InterfaceFilter     Filter by interface implementation
-│   ├── NamespaceFilter     Filter by namespace prefix
+│   ├── NamespaceFilter     Filter by namespace, whole segments
 │   ├── StructuralFilter    Filter by class modifiers (final, abstract, readonly, etc.)
 │   └── CompositeFilter     Combine filters with AND/OR logic
 ├── Cache/              3 strategies

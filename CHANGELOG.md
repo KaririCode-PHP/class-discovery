@@ -3,6 +3,16 @@
 All notable changes to `kariricode/class-discovery` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `CompositeFilter::any()` and `CompositeFilter::all()` are back, as named constructors over the public constructor. 1.x code that builds composite filters runs unchanged, and call sites no longer pass a positional boolean ([#10](https://github.com/KaririCode-PHP/class-discovery/issues/10)).
+
+### Fixed
+
+- `NamespaceFilter` matches whole namespace segments: `App\Domain` keeps `App\Domain` and `App\Domain\Order`, and no longer `App\DomainEvents`. Leading and trailing backslashes in the prefix are ignored, so `App\Domain\` now keeps the classes declared directly in `App\Domain`. Equivalent prefixes share a cache key ([#9](https://github.com/KaririCode-PHP/class-discovery/issues/9)).
+
 ## [2.0.0] — 2026-11-27
 
 A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and changes exception types, error codes and the names token mode records. Upgrade notes: README, "Upgrading from 1.x".
@@ -28,6 +38,7 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 - **`Contract\AttributeScanner::discover()`** is a new interface method; custom implementations must add it.
 - **Runtime dependencies:** `kariricode/contract ^2.11` and `psr/clock ^1.0` (both interface-only).
 - **Analyzer returns value objects (§18).** `DependencyAnalyzer::buildGraph()` returns `DependencyGraph` (`dependenciesOf()`, `contains()`); `detectCircularDependencies(DependencyGraph)` and `CircularDetector::check()` return `list<DependencyCycle>` (`path`, `chain()`).
+- **`CompositeFilter::any()` and `::all()` removed** (this entry was added after the release). The constructor is public instead: `CompositeFilter::any($a, $b)` → `new CompositeFilter(false, $a, $b)`, `CompositeFilter::all($a, $b)` → `new CompositeFilter(true, $a, $b)`. The named constructors return in [Unreleased].
 - **`Integration\PSR11Integration` removed** (Spec §18: a factory that only wraps `new`). Register `Provider\ClassDiscoveryServiceProvider` (contract `DI\ServiceProvider`) instead.
 - **`MethodMetadata::$visibility` / `PropertyMetadata::$visibility`** are `Enum\Visibility` instead of strings; the JSON form is unchanged (`"public"`, …).
 - **`Enum\ScannerType` removed** — nothing used it, and three of its cases named scanners that do not exist.
@@ -111,6 +122,7 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.0.0...HEAD
 [2.0.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/KaririCode-PHP/class-discovery/releases/tag/v1.0.0

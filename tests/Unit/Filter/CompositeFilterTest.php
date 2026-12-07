@@ -87,4 +87,37 @@ final class CompositeFilterTest extends TestCase
         self::assertTrue($orFilter->accept($meta));
         self::assertTrue($andFilter->accept($meta));
     }
+
+    public function testAnyAcceptsWhenOneFilterAccepts(): void
+    {
+        $filter = CompositeFilter::any(
+            new NamespaceFilter('App\\Controller'),
+            new StructuralFilter(isFinal: true),
+        );
+
+        self::assertTrue($filter->accept(self::createClassMetadata(isFinal: true, namespace: 'App\\Service')));
+        self::assertFalse($filter->accept(self::createClassMetadata(isFinal: false, namespace: 'App\\Service')));
+    }
+
+    public function testAllRejectsWhenOneFilterRejects(): void
+    {
+        $filter = CompositeFilter::all(
+            new NamespaceFilter('App\\Controller'),
+            new StructuralFilter(isFinal: true),
+        );
+
+        self::assertTrue($filter->accept(self::createClassMetadata(isFinal: true, namespace: 'App\\Controller')));
+        self::assertFalse($filter->accept(self::createClassMetadata(isFinal: false, namespace: 'App\\Controller')));
+    }
+
+    public function testNamedConstructorsEqualTheConstructor(): void
+    {
+        $namespace = new NamespaceFilter('App\\Controller');
+        $final = new StructuralFilter(isFinal: true);
+
+        self::assertEquals(new CompositeFilter(false, $namespace, $final), CompositeFilter::any($namespace, $final));
+        self::assertEquals(new CompositeFilter(true, $namespace, $final), CompositeFilter::all($namespace, $final));
+        self::assertTrue(CompositeFilter::any()->accept(self::createClassMetadata()));
+        self::assertTrue(CompositeFilter::all()->accept(self::createClassMetadata()));
+    }
 }

@@ -305,16 +305,14 @@ $scanner->addFilter(new AttributeFilter(Route::class, Command::class));
 // By implemented interface
 $scanner->addFilter(new InterfaceFilter(Handler::class));
 
-// By namespace prefix
+// By namespace: App\Handler and its sub-namespaces, not App\HandlerSupport
 $scanner->addFilter(new NamespaceFilter('App\\Handler'));
 
 // By structural characteristics
 $scanner->addFilter(new StructuralFilter(isFinal: true, isReadonly: true));
 
-// OR-logic composite (attribute OR interface) — $requireAll is positional:
-// PHP forbids positional arguments after a named one
-$scanner->addFilter(new CompositeFilter(
-    false,
+// OR-logic composite (attribute OR interface); CompositeFilter::all() is AND
+$scanner->addFilter(CompositeFilter::any(
     new AttributeFilter(Route::class),
     new InterfaceFilter(Controller::class),
 ));
@@ -468,6 +466,7 @@ latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
 - **Fully qualified names in token mode:** filter with `Route::class`, not `'Route'`.
 - **Exceptions:** `DiscoveryException::pathNotFound()` and its siblings became final classes (`PathNotFoundException::at()`, …); codes moved from 1001–1011 to 8701–8740. `catch (DiscoveryException $e)` still works.
 - **Container:** `PSR11Integration` → `ClassDiscoveryServiceProvider`.
+- **Composite filters:** 2.0.0 lacks `CompositeFilter::any()` and `all()`; on 2.0.0 write `new CompositeFilter(false, …)` and `new CompositeFilter(true, …)`. Later versions have both again.
 - **Analyzer:** `buildGraph()` returns `DependencyGraph`; cycles are `DependencyCycle` objects.
 - **Metadata:** `visibility` is the `Visibility` enum; `AttributeMetadata::$instance` (1.1.0) is unchanged.
 

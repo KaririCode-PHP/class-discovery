@@ -11,18 +11,27 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * Keeps classes under a namespace prefix, sub-namespaces included — scoping a
  * scan of a shared tree to one bounded context.
  *
+ * The prefix matches whole namespace segments: `App\Domain` keeps
+ * `App\Domain` and `App\Domain\Order`, never `App\DomainEvents`. Leading
+ * and trailing backslashes are ignored; an empty prefix keeps every class.
+ *
  * ```php
  * $scanner->addFilter(new NamespaceFilter('App\\Domain')); // App\Domain and below
  * ```
  */
 final readonly class NamespaceFilter implements ClassFilter
 {
-    public function __construct(
-        private string $namespacePrefix,
-    ) {}
+    private string $namespacePrefix;
+
+    public function __construct(string $namespacePrefix)
+    {
+        $this->namespacePrefix = trim($namespacePrefix, '\\');
+    }
 
     public function accept(ClassMetadata $metadata): bool
     {
-        return str_starts_with($metadata->namespace, $this->namespacePrefix);
+        return $this->namespacePrefix === ''
+            || $metadata->namespace === $this->namespacePrefix
+            || str_starts_with($metadata->namespace, $this->namespacePrefix . '\\');
     }
 }

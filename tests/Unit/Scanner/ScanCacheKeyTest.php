@@ -33,6 +33,14 @@ final class ScanCacheKeyTest extends TestCase
         );
     }
 
+    public function testEquivalentNamespacePrefixesShareAKey(): void
+    {
+        self::assertSame(
+            ScanCacheKey::of('S', [__DIR__], [new NamespaceFilter('App\\A')])->value,
+            ScanCacheKey::of('S', [__DIR__], [new NamespaceFilter('\\App\\A\\')])->value,
+        );
+    }
+
     public function testScannerAndPathsParticipate(): void
     {
         $base = ScanCacheKey::of('S', [__DIR__], [])->value;

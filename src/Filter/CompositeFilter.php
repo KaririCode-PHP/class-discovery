@@ -11,10 +11,10 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * Combines multiple filters with configurable logic (AND/OR).
  *
  * Default: OR logic (any filter passes). When $requireAll is true: AND logic.
+ * any() and all() name the two cases; with no filters, both accept every class.
  *
  * ```php
- * $scanner->addFilter(new CompositeFilter(
- *     true, // all must accept
+ * $scanner->addFilter(CompositeFilter::all(
  *     new NamespaceFilter('App\Http'),
  *     new StructuralFilter(isFinal: true),
  * ));
@@ -30,6 +30,18 @@ final readonly class CompositeFilter implements ClassFilter
         ClassFilter ...$filters,
     ) {
         $this->filters = $filters;
+    }
+
+    /** Accepts a class when at least one of the filters accepts it (OR). */
+    public static function any(ClassFilter ...$filters): self
+    {
+        return new self(false, ...$filters);
+    }
+
+    /** Accepts a class when every filter accepts it (AND). */
+    public static function all(ClassFilter ...$filters): self
+    {
+        return new self(true, ...$filters);
     }
 
     public function accept(ClassMetadata $metadata): bool
