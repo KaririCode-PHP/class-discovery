@@ -29,6 +29,22 @@ the cache directory, and configuration values.
 | Misconfiguration | Options validated, never coerced; 8740 | `ConfiguratorBridgeTest` |
 | Information exposure through errors | Messages carry local paths for developers; each exception implements a contract family so an edge maps it to a status instead of echoing the message | SPEC-001 §6 |
 
+## ASVS 5.0 requirement map
+
+The target is level 1; level 2 rows are listed where the package already helps.
+ASVS verifies applications, so each row names what the package does and what stays
+with the application. Requirement texts:
+[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
+
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V1.3.2 no dynamic code | 1 | token mode reads scanned files as data and never `require`s them | run `ReflectionScanner`, which autoloads and so executes files, over trusted code only | ADR-001, SPEC-001 §5 |
+| V1.5.2 safe deserialization | 2 | the file cache calls `unserialize()` with an allow-list of result classes, so a gadget payload never wakes and an entry it cannot restore is a miss; the cache directory must be private (not a symlink, not world-writable, owned by the user; 8721, 8722), is created 0700, and temporary files come from `tempnam()` | — | `FileCacheStrategyTest::testObjectInjectionPayloadIsNeverInstantiated`, `testEntryWithAnUnrestorableArgumentObjectIsAMiss`, `testMalformedEntryIsPurged`, `testCreatesAPrivateDirectory`, `testRefusesAWorldWritableDirectory`, `testRefusesASymlinkedDirectory`, `testUncreatableDirectoryFailsClosedWithoutAWarning` |
+| V2.2.1 input validation | 1 | options are validated, never coerced (8740) | — | `ConfiguratorBridgeTest::testInvalidOptionsFailFast` |
+| V5.3.2 file paths | 1 | followed links must resolve to the root or below it, separator-aware, else 8702; symlinks are skipped by default; cache keys are hashed into file names, so a key cannot address a path outside the directory | — | `testFollowedSymlinkToASiblingSharingThePrefixIsRejected`, `testSymlinksAreSkippedByDefault`, `testKeysCannotAddressPathsOutsideTheDirectory` |
+| V15.2.2 resource-demanding functionality | 2 | inclusive bounds on file size, file count (8711) and depth (8710) | size the bounds for the largest tree scanned | `testMaxFilesIsEnforced`, `testFilesAboveTheSizeLimitAreSkipped`, `testMaxDepthExceededThrows` |
+| V16.5.1 generic error messages | 2 | messages carry local paths, for developers; every exception implements a contract family, so an edge maps it to a status | answer clients without exception messages | SPEC-001 §6 |
+
 ## Out of scope
 
 - Running `ReflectionScanner` over untrusted code.
