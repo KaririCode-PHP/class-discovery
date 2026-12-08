@@ -466,9 +466,11 @@ latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
 - **Fully qualified names in token mode:** filter with `Route::class`, not `'Route'`.
 - **Exceptions:** `DiscoveryException::pathNotFound()` and its siblings became final classes (`PathNotFoundException::at()`, …); codes moved from 1001–1011 to 8701–8740. `catch (DiscoveryException $e)` still works.
 - **Container:** `PSR11Integration` → `ClassDiscoveryServiceProvider`.
-- **Composite filters:** 2.0.0 lacks `CompositeFilter::any()` and `all()`; on 2.0.0 write `new CompositeFilter(false, …)` and `new CompositeFilter(true, …)`. Later versions have both again.
+- **Composite filters:** 2.0.0 lacks `CompositeFilter::any()` and `all()`; on 2.0.0 write `new CompositeFilter(false, …)` and `new CompositeFilter(true, …)`. 2.1.0 has both again.
 - **Analyzer:** `buildGraph()` returns `DependencyGraph`; cycles are `DependencyCycle` objects.
 - **Metadata:** `visibility` is the `Visibility` enum; `AttributeMetadata::$instance` (1.1.0) is unchanged.
+
+2.1.0 changes one result of 2.0.0: a `NamespaceFilter` prefix keeps its own namespace and the ones below it, so `App\Domain` no longer keeps `App\DomainEvents`.
 
 ## Development
 
@@ -479,13 +481,13 @@ composer quality   # cs-check · phpstan · psalm · complexity · test · infec
 
 | Check | Result |
 |---|---|
-| PHPUnit (Unit, Integration, Conformance) | 311 tests · 1,434 assertions |
+| PHPUnit (Unit, Integration, Conformance) | 319 tests · 1,462 assertions |
 | PHPStan level max | 0 errors, no suppressions |
 | Psalm errorLevel 1 | 0 errors |
 | PER Coding Style | clean |
 | Complexity budgets (Spec §13) | pass |
-| Mutation testing (Infection) | MSI 83 % (gate 80 %) |
-| Line coverage | 97.75 % |
+| Mutation testing (Infection) | MSI 86.93 % (gate 80 %) |
+| Line coverage | 97.88 % |
 
 Measured locally for this release; CI runs the same scripts on every push and tag. `composer infection` needs a coverage driver (pcov or Xdebug).
 
@@ -493,7 +495,7 @@ Measured locally for this release; CI runs the same scripts on every push and ta
 
 - [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
 - [Architecture decision records](docs/adr) (10)
-- [QD-V4.3.3 Compliance — kariricode/class-discovery 2.0.0](docs/quality/QD-V433-COMPLIANCE.md)
+- [QD-V4.3.3 Compliance — kariricode/class-discovery 2.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 - [Documentation — kariricode/class-discovery](docs/README.md)
 - [ClassDiscovery V3.2 — Test Suite Deep Review](docs/TEST-REVIEW.md)
 

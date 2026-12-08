@@ -13,7 +13,7 @@
 | [ADR-008](adr/ADR-008-metadata-dpos-without-serializable-data.md) | Metadata DPOs do not declare `SerializableData` |
 | [ADR-009](adr/ADR-009-parameter-budget-for-readonly-dpos.md) | Parameter budget and readonly DPO constructors |
 | [ADR-010](adr/ADR-010-toolchain-through-kcode.md) | Toolchain through KaririCode Devkit with the root configs (amends ADR-007) |
-| [Compliance (QD-V433)](quality/QD-V433-COMPLIANCE.md) | Gate status — PENDING until CI |
+| [Compliance (QD-V433)](quality/QD-V433-COMPLIANCE.md) | Gate status of 2.1.0 — PASS |
 | [Review log](TEST-REVIEW.md) | Findings, fixes and decisions, pass by pass |
 | [Security policy](../SECURITY.md) | Reporting, ASVS scope, threat model |
 | [Changelog](../CHANGELOG.md) | Release notes, including the 1.x → 2.0.0 migration |

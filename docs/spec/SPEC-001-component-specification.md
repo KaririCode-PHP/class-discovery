@@ -203,15 +203,15 @@ Values are validated, not coerced: a wrong type raises `InvalidConfigurationExce
 
 ## §10 — Quality Gate (Spec §29.1, measured locally)
 
-Local evidence, not the verdict (E-006): compliance is declared when the gate passes in CI (`.github/workflows/ci.yml`, same scripts). Status: [QD-V433](../quality/QD-V433-COMPLIANCE.md).
+Local evidence, measured on 2026-12-07 at `8e63bf7` (line coverage on 2026-12-08), not the verdict (E-006): compliance is declared when the gate passes in CI (`.github/workflows/ci.yml`, same scripts). Status: [QD-V433](../quality/QD-V433-COMPLIANCE.md).
 
 | Check | Command | Result |
 |---|---|---|
-| Unit + Integration + Conformance | `composer test` | 311 tests, 1,434 assertions, green |
+| Unit + Integration + Conformance | `composer test` | 319 tests, 1,462 assertions, green |
 | Static analysis | `composer phpstan` | level max, 0 errors, no suppressions |
 | Type coverage | `composer psalm` | errorLevel 1, 0 errors |
 | Code style | `composer cs-check` | PER Coding Style, clean |
 | Complexity (§13) | `composer phpstan` + `composer complexity` | cognitive ≤ 15, cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 — pass (readonly DPO constructors exempt, ADR-009) |
-| Mutation | `composer infection` | MSI 83 %, covered MSI 85 %, mutation coverage 97 % (gate 80 %) |
-| Line coverage | PHPUnit + pcov | 97.75 % lines (825/844), 92.00 % methods |
+| Mutation | `composer infection` | MSI 86.93 %, covered MSI 86.93 %, mutation coverage 100 % (gate 80 %) |
+| Line coverage | PHPUnit + pcov | 97.88 % lines (830/848), 92.57 % methods |
 | Security | `composer security` | no advisories |

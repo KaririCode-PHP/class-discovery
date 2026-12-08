@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-08
+
+Upgrading changes one result: a `NamespaceFilter` prefix keeps its own namespace and the ones below it, so `App\Domain` no longer keeps `App\DomainEvents`.
+
 ### Added
 
 - `CompositeFilter::any()` and `CompositeFilter::all()` are back, as named constructors over the public constructor. 1.x code that builds composite filters runs unchanged, and call sites no longer pass a positional boolean ([#10](https://github.com/KaririCode-PHP/class-discovery/issues/10)).
@@ -12,6 +16,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 ### Fixed
 
 - `NamespaceFilter` matches whole namespace segments: `App\Domain` keeps `App\Domain` and `App\Domain\Order`, and no longer `App\DomainEvents`. Leading and trailing backslashes in the prefix are ignored, so `App\Domain\` now keeps the classes declared directly in `App\Domain`. Equivalent prefixes share a cache key ([#9](https://github.com/KaririCode-PHP/class-discovery/issues/9)).
+
+### Changed
+
+- `composer complexity`, the secret scan in `composer security` and `composer sbom` run from KaririCode Devkit 1.3.1 (`kcode complexity`, `kcode secret:scan` with its self-test, `kcode sbom`); the copies in `tools/` are gone. `composer security` runs the secret scan, which it did not before, and the SBOM is written to `sbom.cdx.json`. CI installs kcode 1.3.1 by version and SHA-256 (ADR-010).
+- SECURITY.md maps the ASVS 5.0 requirements the package helps an application meet, with the tests behind each control; the README follows the KaririCode README standard.
 
 ## [2.0.0] — 2026-11-27
 
@@ -122,7 +131,8 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
-[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/KaririCode-PHP/class-discovery/releases/tag/v1.0.0
