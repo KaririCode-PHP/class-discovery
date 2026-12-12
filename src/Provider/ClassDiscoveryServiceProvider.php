@@ -31,6 +31,9 @@ use KaririCode\Contract\DI\ServiceProvider;
  * | CircularDetector     | non-throwing detector over that analyzer   |
  *
  * ```php
+ * // illustrative — $container comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
+ *
  * $provider = new ClassDiscoveryServiceProvider(['max_files' => 5000]);
  * $provider->register($container);
  * $provider->boot();

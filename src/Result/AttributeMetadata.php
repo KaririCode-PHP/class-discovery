@@ -13,6 +13,7 @@ use KaririCode\ClassDiscovery\Enum\AttributeTarget;
  * and repeatability without instantiating the attribute.
  *
  * ```php
+ * // illustrative — $metadata comes from your application or an earlier example
  * $route = $metadata->getAttribute(Route::class);
  * $route?->arguments; // resolved in reflection mode; empty in token mode
  * ```

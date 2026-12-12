@@ -15,6 +15,8 @@ namespace KaririCode\ClassDiscovery\Scanner;
  * table, so it records the fully qualified names reflection reports (DEC-003).
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Scanner\ImportTable;
+ *
  * $imports = new ImportTable('App\\Http', ['route' => 'Framework\\Routing\\Route']);
  * $imports->resolve('Route');         // 'Framework\Routing\Route'
  * $imports->resolve('Controller');    // 'App\Http\Controller'

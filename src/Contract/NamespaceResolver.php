@@ -11,6 +11,7 @@ namespace KaririCode\ClassDiscovery\Contract;
  * to build the namespace-to-directory mapping.
  *
  * ```php
+ * // illustrative — $resolver comes from your application or an earlier example
  * $resolver->resolve('/app/src/Http/HomeController.php'); // 'App\Http\HomeController'
  * ```
  */

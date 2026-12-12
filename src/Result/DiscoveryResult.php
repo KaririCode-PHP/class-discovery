@@ -14,6 +14,9 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContrac
  * ARFA 1.3 P1: Immutable State Transformation.
  *
  * ```php
+ * // illustrative — $result comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\StructuralFilter;
+ *
  * $finalOnly = $result->filter(new StructuralFilter(isFinal: true)); // $result is unchanged
  * ```
  */

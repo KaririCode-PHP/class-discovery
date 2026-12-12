@@ -13,6 +13,8 @@ use KaririCode\ClassDiscovery\Contract\NamespaceResolver;
  * to directory mappings. Supports both autoload and autoload-dev sections.
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
+ *
  * $resolver = new ComposerNamespaceResolver('/app/composer.json', includeDevAutoload: true);
  * $resolver->resolve('/app/src/Http/HomeController.php'); // 'App\Http\HomeController'
  * ```

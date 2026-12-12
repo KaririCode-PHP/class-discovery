@@ -11,6 +11,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * Filters classes by structural characteristics (final, abstract, readonly, etc.).
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\StructuralFilter;
+ *
  * $scanner->addFilter(new StructuralFilter(isFinal: true, isAbstract: false)); // null flags impose nothing
  * ```
  */

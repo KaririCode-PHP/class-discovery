@@ -11,6 +11,9 @@ use KaririCode\Contract\Exception\Configuration;
  * so `'abc'` never silently becomes `0`.
  *
  * ```php
+ * // illustrative — shows the exception this call throws
+ * use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
+ *
  * throw InvalidConfigurationException::option('max_files', 'int', 'string');
  * ```
  */

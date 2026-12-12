@@ -11,6 +11,9 @@ use KaririCode\Contract\Exception\Runtime;
  * The bounds cap the work a hostile or runaway tree can cause.
  *
  * ```php
+ * // illustrative — needs the setup of your application
+ * use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
+ *
  * throw ScanLimitExceededException::files(10_001, 10_000);
  * ```
  */

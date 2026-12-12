@@ -16,6 +16,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * and trailing backslashes are ignored; an empty prefix keeps every class.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\NamespaceFilter;
+ *
  * $scanner->addFilter(new NamespaceFilter('App\\Domain')); // App\Domain and below
  * ```
  */

@@ -14,6 +14,7 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *
  *
  * ```php
+ * // illustrative — $result comes from your application or an earlier example
  * foreach ($result as $fqcn => $metadata) {
  *     // ...
  * }

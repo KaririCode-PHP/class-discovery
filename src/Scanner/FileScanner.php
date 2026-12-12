@@ -37,6 +37,8 @@ use KaririCode\ClassDiscovery\Result\DiscoveryResult;
  * - Paths are resolved with realpath(); symlink policy lives in DirectoryScanner
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Scanner\FileScanner;
+ *
  * $result = new FileScanner()->scan(['src/']);
  * $result->getClass(HomeController::class)?->parent; // a FQCN, read without loading the file
  * ```

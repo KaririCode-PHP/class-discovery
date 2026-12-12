@@ -14,6 +14,11 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * any() and all() name the two cases; with no filters, both accept every class.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\CompositeFilter;
+ * use KaririCode\ClassDiscovery\Filter\NamespaceFilter;
+ * use KaririCode\ClassDiscovery\Filter\StructuralFilter;
+ *
  * $scanner->addFilter(CompositeFilter::all(
  *     new NamespaceFilter('App\Http'),
  *     new StructuralFilter(isFinal: true),

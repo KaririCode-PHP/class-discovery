@@ -10,6 +10,9 @@ use KaririCode\Contract\Exception\NotFound;
  * A scan path that does not exist on disk.
  *
  * ```php
+ * // illustrative — reads files or directories of your application
+ * use KaririCode\ClassDiscovery\Exception\PathNotFoundException;
+ *
  * throw PathNotFoundException::at('/app/missing');
  * ```
  */

@@ -37,6 +37,8 @@ use KaririCode\ClassDiscovery\Result\PropertyMetadata;
  * the scan.
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+ *
  * $meta = new ReflectionScanner()
  *     ->scan(['src/'])
  *     ->getClass(HomeController::class);

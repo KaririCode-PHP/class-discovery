@@ -13,6 +13,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * Checks class-level, method-level, and property-level attributes.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\AttributeFilter;
+ *
  * // accepted when the class, a method or a property carries either attribute
  * $scanner->addFilter(new AttributeFilter(Route::class, Command::class));
  * ```

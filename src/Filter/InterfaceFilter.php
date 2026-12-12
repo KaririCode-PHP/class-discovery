@@ -14,6 +14,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * from a parent is visible only in reflection mode.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Filter\InterfaceFilter;
+ *
  * $scanner->addFilter(new InterfaceFilter(EventSubscriber::class));
  * ```
  */

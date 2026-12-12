@@ -34,6 +34,9 @@ use Psr\Clock\ClockInterface;
  *   cache directory (CWE-22). Temp files come from tempnam() (O_EXCL, 0600).
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
+ *
  * $cache = new FileCacheStrategy('/var/cache/discovery'); // 8721 if the directory is not private
  * $scanner->setCacheStrategy($cache);
  * ```

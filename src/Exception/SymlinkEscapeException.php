@@ -11,6 +11,9 @@ use KaririCode\Contract\Exception\Runtime;
  * Raised instead of silently skipping, so a hostile link fails closed.
  *
  * ```php
+ * // illustrative — needs the setup of your application
+ * use KaririCode\ClassDiscovery\Exception\SymlinkEscapeException;
+ *
  * throw SymlinkEscapeException::outside('/app/src/link', '/etc', '/app/src');
  * ```
  */

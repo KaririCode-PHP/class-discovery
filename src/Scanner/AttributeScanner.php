@@ -50,6 +50,7 @@ final class AttributeScanner implements AttributeScannerContract
      * such as `Traced::class`. Never loads the scanned code.
      *
      * ```php
+     * // illustrative — $scanner comes from your application or an earlier example
      * $finder = $scanner->discover(...);
      * $finder(Route::class, ['src/']); // ['App\Http\HomeController', ...]
      * ```
