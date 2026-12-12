@@ -18,6 +18,8 @@ use KaririCode\ClassDiscovery\Contract\NamespaceResolver;
  * $resolver = new ComposerNamespaceResolver('/app/composer.json', includeDevAutoload: true);
  * $resolver->resolve('/app/src/Http/HomeController.php'); // 'App\Http\HomeController'
  * ```
+ *
+ * @api
  */
 final class ComposerNamespaceResolver implements NamespaceResolver
 {

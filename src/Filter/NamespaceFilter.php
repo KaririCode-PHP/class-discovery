@@ -21,6 +21,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *
  * $scanner->addFilter(new NamespaceFilter('App\\Domain')); // App\Domain and below
  * ```
+ *
+ * @api
  */
 final readonly class NamespaceFilter implements ClassFilter
 {

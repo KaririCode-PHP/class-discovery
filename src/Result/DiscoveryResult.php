@@ -19,6 +19,8 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContrac
  *
  * $finalOnly = $result->filter(new StructuralFilter(isFinal: true)); // $result is unchanged
  * ```
+ *
+ * @api
  */
 final readonly class DiscoveryResult implements DiscoveryResultContract
 {

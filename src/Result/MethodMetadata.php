@@ -17,6 +17,8 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  *     }
  * }
  * ```
+ *
+ * @api
  */
 final readonly class MethodMetadata
 {

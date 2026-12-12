@@ -17,6 +17,8 @@ namespace KaririCode\ClassDiscovery\Enum;
  *
  * $metadata->methods['handle']->visibility === Visibility::Public;
  * ```
+ *
+ * @api
  */
 enum Visibility: string
 {

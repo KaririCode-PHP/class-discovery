@@ -16,6 +16,8 @@ use KaririCode\Contract\Exception\Configuration;
  *
  * throw InvalidConfigurationException::option('max_files', 'int', 'string');
  * ```
+ *
+ * @api
  */
 final class InvalidConfigurationException extends DiscoveryException implements Configuration
 {

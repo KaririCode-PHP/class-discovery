@@ -15,6 +15,8 @@ namespace KaririCode\ClassDiscovery\Contract;
  * $cache->set($key, $result, ttl: 3600);
  * $cache->get($key)?->getClasses();
  * ```
+ *
+ * @api
  */
 interface CacheStrategy
 {

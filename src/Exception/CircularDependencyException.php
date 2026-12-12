@@ -15,6 +15,8 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * throw CircularDependencyException::chain('App\A → App\B → App\A');
  * ```
+ *
+ * @api
  */
 final class CircularDependencyException extends DiscoveryException implements Runtime
 {

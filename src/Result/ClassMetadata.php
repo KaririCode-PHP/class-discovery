@@ -17,6 +17,8 @@ namespace KaririCode\ClassDiscovery\Result;
  *     // ...
  * }
  * ```
+ *
+ * @api
  */
 final readonly class ClassMetadata
 {

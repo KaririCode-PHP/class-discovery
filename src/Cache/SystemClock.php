@@ -16,6 +16,8 @@ use Psr\Clock\ClockInterface;
  *
  * $cache = new MemoryCacheStrategy(new SystemClock());
  * ```
+ *
+ * @api
  */
 final readonly class SystemClock implements ClockInterface
 {

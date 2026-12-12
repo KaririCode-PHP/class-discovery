@@ -43,6 +43,8 @@ use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
  *     'cache' => ['dir' => '/var/cache/discovery'],
  * ]); // InvalidConfigurationException (8740) on a wrong type
  * ```
+ *
+ * @api
  */
 final readonly class ConfiguratorBridge
 {

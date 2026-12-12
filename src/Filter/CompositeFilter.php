@@ -24,6 +24,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *     new StructuralFilter(isFinal: true),
  * ));
  * ```
+ *
+ * @api
  */
 final readonly class CompositeFilter implements ClassFilter
 {

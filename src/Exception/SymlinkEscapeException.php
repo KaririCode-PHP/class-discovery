@@ -16,6 +16,8 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * throw SymlinkEscapeException::outside('/app/src/link', '/etc', '/app/src');
  * ```
+ *
+ * @api
  */
 final class SymlinkEscapeException extends DiscoveryException implements Runtime
 {

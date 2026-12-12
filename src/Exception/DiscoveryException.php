@@ -40,5 +40,7 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * ```
  *
  * @see docs/spec/SPEC-001-component-specification.md §6
+ *
+ * @api
  */
 abstract class DiscoveryException extends \RuntimeException implements ExceptionInterface {}

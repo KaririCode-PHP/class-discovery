@@ -17,6 +17,8 @@ use KaririCode\Contract\Exception\Configuration;
  *
  * throw InsecureCacheDirectoryException::because('/tmp/cache', 'it is world-writable');
  * ```
+ *
+ * @api
  */
 final class InsecureCacheDirectoryException extends DiscoveryException implements Configuration
 {

@@ -40,6 +40,8 @@ use KaririCode\Contract\DI\ServiceProvider;
  *
  * $container->get(AttributeScanner::class)->discover(Route::class, ['src/']);
  * ```
+ *
+ * @api
  */
 final readonly class ClassDiscoveryServiceProvider implements ServiceProvider
 {

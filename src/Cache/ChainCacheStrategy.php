@@ -24,6 +24,8 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  *     new FileCacheStrategy('/var/cache/discovery'), // a file hit is promoted to memory
  * ));
  * ```
+ *
+ * @api
  */
 final readonly class ChainCacheStrategy implements CacheStrategy
 {

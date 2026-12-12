@@ -40,6 +40,8 @@ use Psr\Clock\ClockInterface;
  * $cache = new FileCacheStrategy('/var/cache/discovery'); // 8721 if the directory is not private
  * $scanner->setCacheStrategy($cache);
  * ```
+ *
+ * @api
  */
 final readonly class FileCacheStrategy implements CacheStrategy
 {

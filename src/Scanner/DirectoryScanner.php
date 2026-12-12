@@ -32,6 +32,8 @@ use KaririCode\ClassDiscovery\Result\DiscoveryResult;
  *     ->setFollowSymlinks(false)
  *     ->scan(['src/']);
  * ```
+ *
+ * @api
  */
 final class DirectoryScanner implements DirectoryScannerContract
 {
