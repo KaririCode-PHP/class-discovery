@@ -10,6 +10,9 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  * Immutable metadata snapshot of a discovered property.
  *
  * ```php
+ * // illustrative — $metadata comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Enum\Visibility;
+ *
  * $metadata->properties['id']->visibility === Visibility::Private;
  * ```
  */

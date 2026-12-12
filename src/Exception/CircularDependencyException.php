@@ -10,6 +10,9 @@ use KaririCode\Contract\Exception\Runtime;
  * The discovered classes depend on each other in a cycle.
  *
  * ```php
+ * // illustrative — needs the setup of your application
+ * use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
+ *
  * throw CircularDependencyException::chain('App\A → App\B → App\A');
  * ```
  */

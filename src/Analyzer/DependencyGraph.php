@@ -11,6 +11,9 @@ namespace KaririCode\ClassDiscovery\Analyzer;
  * between nodes of the graph can close a cycle.
  *
  * ```php
+ * // illustrative — $result comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
+ *
  * $graph = new DependencyAnalyzer()->buildGraph($result);
  * $graph->dependenciesOf(OrderService::class); // ['App\Repository\OrderRepository', ...]
  * ```

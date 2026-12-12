@@ -11,6 +11,7 @@ namespace KaririCode\ClassDiscovery\Contract;
  * from in-memory (dev) to file-based OPcache-friendly (production).
  *
  * ```php
+ * // illustrative — $cache comes from your application or an earlier example
  * $cache->set($key, $result, ttl: 3600);
  * $cache->get($key)?->getClasses();
  * ```

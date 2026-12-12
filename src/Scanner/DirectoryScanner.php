@@ -26,6 +26,7 @@ use KaririCode\ClassDiscovery\Result\DiscoveryResult;
  * is not accepted as being inside `/app/src` (fail closed, CWE-22).
  *
  * ```php
+ * // illustrative — a fragment: it needs the imports of the full example
  * $result = new DirectoryScanner()
  *     ->setMaxDepth(4)
  *     ->setFollowSymlinks(false)

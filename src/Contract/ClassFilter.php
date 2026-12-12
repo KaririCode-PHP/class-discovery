@@ -13,6 +13,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * result construction. Multiple filters compose with AND logic.
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Contract\ClassFilter;
+ * use KaririCode\ClassDiscovery\Result\ClassMetadata;
+ *
  * final readonly class OnlyControllers implements ClassFilter
  * {
  *     public function accept(ClassMetadata $metadata): bool

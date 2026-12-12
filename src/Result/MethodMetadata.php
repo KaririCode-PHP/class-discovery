@@ -10,6 +10,7 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  * Immutable metadata snapshot of a discovered method.
  *
  * ```php
+ * // illustrative — $metadata comes from your application or an earlier example
  * foreach ($metadata->methods as $method) {
  *     if ($method->hasAttribute(Traced::class)) {
  *         // instrument $method->name

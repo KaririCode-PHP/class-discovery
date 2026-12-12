@@ -14,6 +14,11 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  * On L1 miss + L2 hit, result is promoted to L1.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
+ * use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
+ * use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+ *
  * $scanner->setCacheStrategy(new ChainCacheStrategy(
  *     new MemoryCacheStrategy(),
  *     new FileCacheStrategy('/var/cache/discovery'), // a file hit is promoted to memory

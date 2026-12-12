@@ -12,6 +12,7 @@ namespace KaririCode\ClassDiscovery\Result;
  * json_encode() handles readonly public properties directly.
  *
  * ```php
+ * // illustrative — $metadata comes from your application or an earlier example
  * if ($metadata->isFinal && $metadata->implementsInterface(\Countable::class)) {
  *     // ...
  * }

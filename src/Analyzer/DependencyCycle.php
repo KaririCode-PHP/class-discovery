@@ -9,6 +9,7 @@ namespace KaririCode\ClassDiscovery\Analyzer;
  * class repeated at the end (`[A, B, A]`; a self-dependency is `[A, A]`).
  *
  * ```php
+ * // illustrative — $detector comes from your application or an earlier example
  * foreach ($detector->check($result) as $cycle) {
  *     echo $cycle->chain(); // App\A → App\B → App\A
  * }

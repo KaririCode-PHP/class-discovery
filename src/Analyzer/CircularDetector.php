@@ -14,6 +14,10 @@ use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
  * exception throwing on detection.
  *
  * ```php
+ * // illustrative — $result comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
+ * use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
+ *
  * $detector = new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true);
  * $detector->check($result); // CircularDependencyException (8730) when a cycle exists
  * ```

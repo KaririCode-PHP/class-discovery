@@ -15,6 +15,9 @@ use Psr\Clock\ClockInterface;
  * Zero I/O overhead. Ideal for dev mode with hot-reload.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+ *
  * $scanner->setCacheStrategy(new MemoryCacheStrategy());
  * $scanner->scan(['src/']); // parses
  * $scanner->scan(['src/']); // same instance, from memory

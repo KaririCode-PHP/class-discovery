@@ -16,6 +16,9 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * contribute every class they name; built-ins and the nullable marker do not.
  *
  * ```php
+ * // illustrative — $result comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
+ *
  * $analyzer = new DependencyAnalyzer();
  * foreach ($analyzer->detectCircularDependencies($analyzer->buildGraph($result)) as $cycle) {
  *     echo $cycle->chain(); // App\A → App\B → App\A

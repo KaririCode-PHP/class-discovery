@@ -35,6 +35,9 @@ use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
  * so values read from the environment work unchanged.
  *
  * ```php
+ * // illustrative — writes its cache under /var/cache/discovery
+ * use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
+ *
  * $scanner = ConfiguratorBridge::createScanner([
  *     'max_files' => 5000,
  *     'cache' => ['dir' => '/var/cache/discovery'],

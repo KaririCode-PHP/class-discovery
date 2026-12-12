@@ -22,6 +22,9 @@ use KaririCode\ClassDiscovery\Result\PropertyMetadata;
  * properties no type. Trait members are not copied into the using class.
  *
  * ```php
+ * // illustrative — $stream comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Scanner\ClassBodyParser;
+ *
  * $members = new ClassBodyParser($stream, $imports, readonlyClass: false, interface: false)
  *     ->parse($openingBraceIndex);
  * $members['methods']['handle']->hasAttribute('App\\Attribute\\Traced');

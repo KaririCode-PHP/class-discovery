@@ -11,6 +11,9 @@ use Psr\Clock\ClockInterface;
  * expiry is testable with a settable clock and shared with the application's.
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+ * use KaririCode\ClassDiscovery\Cache\SystemClock;
+ *
  * $cache = new MemoryCacheStrategy(new SystemClock());
  * ```
  */

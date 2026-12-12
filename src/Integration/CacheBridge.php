@@ -17,6 +17,9 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  * Optional dependency: kariricode/cache
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Integration\CacheBridge;
+ *
  * $scanner->setCacheStrategy(new CacheBridge($psr16Cache, 'app_discovery_'));
  * ```
  */

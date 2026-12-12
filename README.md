@@ -43,6 +43,7 @@ cache.
 Modern PHP applications rely on convention over configuration — routes registered from `#[Route]`, services injected from `#[Service]`, listeners wired from `#[EventListener]`. Without a discovery engine, teams end up writing this manually:
 
 ```php
+// illustrative — Router is a class of your application
 // routes.php — manually maintained, drifts over time
 Router::get('/users', [UserController::class, 'index']);
 Router::post('/users', [UserController::class, 'store']);
@@ -53,6 +54,7 @@ Router::get('/products', [ProductController::class, 'index']);
 And for services:
 
 ```php
+// illustrative — $container comes from your application or an earlier example
 // bootstrap.php — duplicated, error-prone
 $container->bind(MailerService::class, MailerService::class);
 $container->bind(PaymentService::class, PaymentService::class);
@@ -66,6 +68,7 @@ composer require kariricode/class-discovery
 ```
 
 ```php
+// illustrative — reads files or directories of your application
 use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
 
 // FQCNs of every class carrying #[Route] — on the class or on any action — without loading them
@@ -117,6 +120,7 @@ echo "Found " . count($result) . " classes in "
 ### Filter by attribute
 
 ```php
+// illustrative — reads files or directories of your application
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
@@ -128,6 +132,7 @@ $result = $scanner->scan(['src/Controller']);
 ### Enable caching
 
 ```php
+// illustrative — $scanner comes from your application or an earlier example
 use KaririCode\ClassDiscovery\Cache\{ChainCacheStrategy, FileCacheStrategy, MemoryCacheStrategy};
 
 $scanner->setCacheStrategy(new ChainCacheStrategy(
@@ -157,6 +162,7 @@ Discover with token mode; read attribute values with reflection mode.
 ### HTTP Router — auto-register controllers from `#[Route]`
 
 ```php
+// illustrative — reads files or directories of your application
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
 final readonly class Route
 {
@@ -189,6 +195,7 @@ foreach ($scanner->scan(['src/Controller']) as $fqcn => $metadata) {
 ### DI Container — auto-register services from `#[Service]`
 
 ```php
+// illustrative — $cache comes from your application or an earlier example
 use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
 
 $scanner = new AttributeScanner();
@@ -204,6 +211,7 @@ foreach ($scanner->discover(Service::class, ['src/Service', 'src/Repository']) a
 ### Event Dispatcher — auto-wire listeners from `#[EventListener]`
 
 ```php
+// illustrative — reads files or directories of your application
 use KaririCode\ClassDiscovery\Filter\AttributeFilter;
 use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 
@@ -229,6 +237,7 @@ foreach ($scanner->scan(['src/Listener']) as $fqcn => $metadata) {
 ### Plugin System — discover extensions by interface
 
 ```php
+// illustrative — reads files or directories of your application
 use KaririCode\ClassDiscovery\Filter\InterfaceFilter;
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
@@ -265,6 +274,7 @@ new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true)->check($r
 ### Console — auto-register commands from `#[Command]`
 
 ```php
+// illustrative — reads files or directories of your application
 use KaririCode\ClassDiscovery\Filter\{AttributeFilter, NamespaceFilter};
 use KaririCode\ClassDiscovery\Scanner\FileScanner;
 
@@ -291,6 +301,7 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 ## Filters
 
 ```php
+// illustrative — $scanner comes from your application or an earlier example
 use KaririCode\ClassDiscovery\Filter\{
     AttributeFilter,
     CompositeFilter,
@@ -323,6 +334,10 @@ Filters added with `addFilter()` combine with AND.
 ## Caching
 
 ```php
+// illustrative — a fragment that needs the surrounding application
+use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+
 use KaririCode\ClassDiscovery\Cache\{
     ChainCacheStrategy,     // L1 → L2 chain with automatic promotion
     FileCacheStrategy,      // Atomic writes, private directory, allow-listed unserialize()
@@ -343,6 +358,7 @@ $scanner->setCacheStrategy(new ChainCacheStrategy(
 ## Container registration
 
 ```php
+// illustrative — $container comes from your application or an earlier example
 use KaririCode\ClassDiscovery\Contract\AttributeScanner;
 use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
 
@@ -414,6 +430,7 @@ src/
 Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
 
 ```php
+// illustrative — $scanner comes from your application or an earlier example
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 
 try {

@@ -12,6 +12,9 @@ namespace KaririCode\ClassDiscovery\Enum;
  * "private" — a pure enum could not be encoded at all.
  *
  * ```php
+ * // illustrative — $metadata comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Enum\Visibility;
+ *
  * $metadata->methods['handle']->visibility === Visibility::Public;
  * ```
  */

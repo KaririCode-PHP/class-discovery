@@ -12,6 +12,9 @@ use KaririCode\Contract\Exception\Configuration;
  * A deployment problem, so it surfaces at construction — fail closed.
  *
  * ```php
+ * // illustrative — needs the setup of your application
+ * use KaririCode\ClassDiscovery\Exception\InsecureCacheDirectoryException;
+ *
  * throw InsecureCacheDirectoryException::because('/tmp/cache', 'it is world-writable');
  * ```
  */

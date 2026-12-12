@@ -11,6 +11,9 @@ use KaririCode\Contract\Exception\Runtime;
  * corruption or tampering. The entry is purged before this is thrown.
  *
  * ```php
+ * // illustrative — needs the setup of your application
+ * use KaririCode\ClassDiscovery\Exception\CacheIntegrityException;
+ *
  * throw CacheIntegrityException::tampered('scan-key', 'Invalid result type');
  * ```
  */

@@ -11,6 +11,7 @@ namespace KaririCode\ClassDiscovery\Contract;
  * Path traversal prevention via realpath() validation.
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
  * $result = $scanner->setMaxDepth(3)->setPattern('*Controller.php')->scan(['src/']);
  * ```
  */

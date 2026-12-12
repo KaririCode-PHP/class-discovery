@@ -13,6 +13,8 @@ use Attribute;
  * ARFA 1.3 E-003: backed enums permitted when external representation required.
  *
  * ```php
+ * use KaririCode\ClassDiscovery\Enum\AttributeTarget;
+ *
  * AttributeTarget::from(\Attribute::TARGET_METHOD); // AttributeTarget::Method
  * ```
  */

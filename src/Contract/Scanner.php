@@ -23,6 +23,7 @@ namespace KaririCode\ClassDiscovery\Contract;
  * Ref: Gamma et al., "Design Patterns" (1994) — Strategy Pattern §5.9
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
  * $result = $scanner->scan(['src/', 'modules/']);
  * $result->hasClass(HomeController::class);
  * ```

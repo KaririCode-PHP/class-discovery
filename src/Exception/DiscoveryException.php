@@ -29,6 +29,9 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * | 8740 | InvalidConfigurationException     | Configuration |
  *
  * ```php
+ * // illustrative — $scanner comes from your application or an earlier example
+ * use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+ *
  * try {
  *     $scanner->scan(['src/']);
  * } catch (DiscoveryException $e) {
