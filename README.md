@@ -298,7 +298,7 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 | `DirectoryScanner` | FileScanner + constraints | ❌ Never | ~24 ms | Depth/pattern/symlink-bounded scans |
 | `ReflectionScanner` | `ReflectionClass` | ✅ Required | ~48 ms (29 ms once loaded) | Types, attribute arguments and instances |
 
-\*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values.
+\*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values. `composer perf-cachegrind` (kcode perf:cachegrind, where Valgrind is installed) counts the instructions of the same operations in [tools/quality/devkit-instructions.php](tools/quality/devkit-instructions.php) and fails when they grow more than 1% over the baseline committed in [tools/quality/devkit-instructions.json](tools/quality/devkit-instructions.json).
 
 ## Filters
 

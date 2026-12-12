@@ -8,6 +8,16 @@ declare(strict_types=1);
 // psr/simple-cache is not a tool: the tests and the analysers need it for
 // Integration\CacheBridge, which users enable by installing a PSR-16 cache.
 return [
+    // Spec 4.6 §13.4: the README's performance figures rest on this workload;
+    // kcode perf:cachegrind gates its instructions against the baseline.
+    'performance' => [
+        'benchmarks' => [
+            'class-discovery' => ['script' => 'tools/quality/devkit-instructions.php'],
+        ],
+        'modes' => ['opcache'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'root_configs' => true,
     'tools' => [
         'phpunit' => '11.5.56',
