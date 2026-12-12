@@ -69,7 +69,8 @@
             "@sbom"
         ],
         "infection": "kcode run infection --threads=max",
-        "sbom": "kcode sbom sbom.cdx.json"
+        "sbom": "kcode sbom sbom.cdx.json",
+        "perf-cachegrind": "kcode --no-docker perf:cachegrind"
     },
     "scripts-descriptions": {
         "test": "Unit, Integration and Conformance suites",
