@@ -8,7 +8,7 @@ $finder = (new PhpCsFixer\Finder())
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
     ->setRules([
-        '@PER-CS' => true,
+        '@PER-CS3x0' => true,
         '@PHP84Migration' => true,
         'declare_strict_types' => true,
         'no_unused_imports' => true,
