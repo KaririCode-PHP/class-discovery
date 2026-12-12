@@ -26,6 +26,7 @@ cache.
 - [Container registration](#container-registration)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -425,6 +426,14 @@ src/
 | `kariricode/observability` | `#[Traced]` (through `$scanner->discover(...)`) |
 | `kariricode/websocket` | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` |
 | `kariricode/i18n` | `#[TranslatableResource]` |
+
+## Limits
+
+- `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
+- Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
+- The file cache restores only the result classes and enums: an entry with another object inside an attribute argument is a cache miss, so that scan always runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
+- A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
+- Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
 
 ## Errors
 
