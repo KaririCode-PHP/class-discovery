@@ -17,6 +17,8 @@ use KaririCode\ClassDiscovery\Filter\AttributeFilter;
  * across calls; the attribute filter of scanForAttribute()/scanForAttributes()
  * applies to that call only — each call builds a fresh engine, so a previous
  * call's attribute never narrows the next one.
+ *
+ * @api
  */
 final class AttributeScanner implements AttributeScannerContract
 {

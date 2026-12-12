@@ -19,6 +19,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *
  * $scanner->addFilter(new InterfaceFilter(EventSubscriber::class));
  * ```
+ *
+ * @api
  */
 final readonly class InterfaceFilter implements ClassFilter
 {

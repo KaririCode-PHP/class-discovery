@@ -44,6 +44,8 @@ use KaririCode\ClassDiscovery\Result\PropertyMetadata;
  *     ->getClass(HomeController::class);
  * $meta?->methods['index']->getAttribute(Route::class)?->arguments; // resolved values
  * ```
+ *
+ * @api
  */
 final class ReflectionScanner implements ScannerContract
 {

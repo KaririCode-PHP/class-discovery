@@ -15,6 +15,8 @@ use KaririCode\Contract\Exception\NotFound;
  *
  * throw PathNotFoundException::at('/app/missing');
  * ```
+ *
+ * @api
  */
 final class PathNotFoundException extends DiscoveryException implements NotFound
 {

@@ -22,6 +22,8 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  *
  * $scanner->setCacheStrategy(new CacheBridge($psr16Cache, 'app_discovery_'));
  * ```
+ *
+ * @api
  */
 final readonly class CacheBridge implements CacheStrategy
 {

@@ -17,6 +17,8 @@ namespace KaririCode\ClassDiscovery\Analyzer;
  * $graph = new DependencyAnalyzer()->buildGraph($result);
  * $graph->dependenciesOf(OrderService::class); // ['App\Repository\OrderRepository', ...]
  * ```
+ *
+ * @api
  */
 final readonly class DependencyGraph
 {

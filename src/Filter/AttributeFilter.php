@@ -19,6 +19,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  * // accepted when the class, a method or a property carries either attribute
  * $scanner->addFilter(new AttributeFilter(Route::class, Command::class));
  * ```
+ *
+ * @api
  */
 final readonly class AttributeFilter implements ClassFilter
 {

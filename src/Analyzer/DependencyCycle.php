@@ -14,6 +14,8 @@ namespace KaririCode\ClassDiscovery\Analyzer;
  *     echo $cycle->chain(); // App\A → App\B → App\A
  * }
  * ```
+ *
+ * @api
  */
 final readonly class DependencyCycle
 {

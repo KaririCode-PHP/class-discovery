@@ -14,6 +14,8 @@ namespace KaririCode\ClassDiscovery\Contract;
  * // illustrative — $resolver comes from your application or an earlier example
  * $resolver->resolve('/app/src/Http/HomeController.php'); // 'App\Http\HomeController'
  * ```
+ *
+ * @api
  */
 interface NamespaceResolver
 {

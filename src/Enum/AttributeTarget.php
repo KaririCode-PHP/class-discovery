@@ -17,6 +17,8 @@ use Attribute;
  *
  * AttributeTarget::from(\Attribute::TARGET_METHOD); // AttributeTarget::Method
  * ```
+ *
+ * @api
  */
 enum AttributeTarget: int
 {

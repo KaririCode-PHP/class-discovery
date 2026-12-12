@@ -42,6 +42,8 @@ use KaririCode\ClassDiscovery\Result\DiscoveryResult;
  * $result = new FileScanner()->scan(['src/']);
  * $result->getClass(HomeController::class)?->parent; // a FQCN, read without loading the file
  * ```
+ *
+ * @api
  */
 final class FileScanner implements ScannerContract
 {

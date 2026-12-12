@@ -24,6 +24,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *     echo $cycle->chain(); // App\A → App\B → App\A
  * }
  * ```
+ *
+ * @api
  */
 final readonly class DependencyAnalyzer
 {

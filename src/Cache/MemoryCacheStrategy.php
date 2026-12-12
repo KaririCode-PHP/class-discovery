@@ -22,6 +22,8 @@ use Psr\Clock\ClockInterface;
  * $scanner->scan(['src/']); // parses
  * $scanner->scan(['src/']); // same instance, from memory
  * ```
+ *
+ * @api
  */
 final class MemoryCacheStrategy implements CacheStrategy
 {

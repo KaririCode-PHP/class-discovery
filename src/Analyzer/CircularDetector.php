@@ -21,6 +21,8 @@ use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
  * $detector = new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true);
  * $detector->check($result); // CircularDependencyException (8730) when a cycle exists
  * ```
+ *
+ * @api
  */
 final readonly class CircularDetector
 {

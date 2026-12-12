@@ -24,6 +24,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *     }
  * }
  * ```
+ *
+ * @api
  */
 interface ClassFilter
 {

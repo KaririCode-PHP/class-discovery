@@ -16,6 +16,8 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *
  * $scanner->addFilter(new StructuralFilter(isFinal: true, isAbstract: false)); // null flags impose nothing
  * ```
+ *
+ * @api
  */
 final readonly class StructuralFilter implements ClassFilter
 {

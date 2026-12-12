@@ -27,6 +27,8 @@ namespace KaririCode\ClassDiscovery\Contract;
  * $result = $scanner->scan(['src/', 'modules/']);
  * $result->hasClass(HomeController::class);
  * ```
+ *
+ * @api
  */
 interface Scanner
 {

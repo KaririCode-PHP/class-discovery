@@ -15,6 +15,8 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  *
  * $metadata->properties['id']->visibility === Visibility::Private;
  * ```
+ *
+ * @api
  */
 final readonly class PropertyMetadata
 {

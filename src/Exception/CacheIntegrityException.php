@@ -16,6 +16,8 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * throw CacheIntegrityException::tampered('scan-key', 'Invalid result type');
  * ```
+ *
+ * @api
  */
 final class CacheIntegrityException extends DiscoveryException implements Runtime
 {

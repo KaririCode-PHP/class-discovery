@@ -16,6 +16,8 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * throw ScanLimitExceededException::files(10_001, 10_000);
  * ```
+ *
+ * @api
  */
 final class ScanLimitExceededException extends DiscoveryException implements Runtime
 {

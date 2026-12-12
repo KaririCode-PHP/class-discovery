@@ -17,6 +17,8 @@ use KaririCode\ClassDiscovery\Enum\AttributeTarget;
  * $route = $metadata->getAttribute(Route::class);
  * $route?->arguments; // resolved in reflection mode; empty in token mode
  * ```
+ *
+ * @api
  */
 final readonly class AttributeMetadata
 {
