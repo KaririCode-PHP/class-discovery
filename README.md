@@ -24,9 +24,9 @@ cache.
 - [Filters](#filters)
 - [Caching](#caching)
 - [Container registration](#container-registration)
+- [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
-- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -375,6 +375,14 @@ $controllers = $container->get(AttributeScanner::class)->discover(Route::class, 
 
 The provider implements `KaririCode\Contract\DI\ServiceProvider`, so it works with any `BindableContainer`. It binds `Contract\Scanner`, `Contract\AttributeScanner`, `ReflectionScanner`, `DependencyAnalyzer` and `CircularDetector`, lazily.
 
+## Limits
+
+- `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
+- Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
+- The file cache restores only the result classes and enums: an entry with another object inside an attribute argument is a cache miss, so that scan always runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
+- A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
+- Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
+
 ## Architecture
 
 ### Component layout
@@ -412,6 +420,7 @@ src/
 | Document | Covers |
 |---|---|
 | [SPEC-001](docs/spec/SPEC-001-component-specification.md) | Architecture, scanner strategies, security model, error codes, ARFA matrix, measured gate |
+| [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md) | Spec 4.6.0 compliance, measured |
 | [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md) | Spec V4.3.3 compliance status |
 | [Review log](docs/TEST-REVIEW.md) | Findings, fixes and decisions, pass by pass |
 
@@ -426,14 +435,6 @@ src/
 | `kariricode/observability` | `#[Traced]` (through `$scanner->discover(...)`) |
 | `kariricode/websocket` | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` |
 | `kariricode/i18n` | `#[TranslatableResource]` |
-
-## Limits
-
-- `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
-- Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
-- The file cache restores only the result classes and enums: an entry with another object inside an attribute argument is a cache miss, so that scan always runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
-- A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
-- Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
 
 ## Errors
 
@@ -465,7 +466,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8700–8799 |
@@ -481,11 +482,10 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
 | Cache strategies | 3 (Memory, File, Chain) + PSR-16 bridge |
 | PHP version | 8.4+ |
-| ARFA compliance | 1.3 (level 1) · Spec V4.3.3 |
+| ARFA compliance | 1.3 (level 1) · Spec 4.6.0 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
@@ -528,6 +528,7 @@ Measured locally for this release; CI runs the same scripts on every push and ta
 
 - [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
 - [Architecture decision records](docs/adr) (10)
+- [QD-V460-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V4.3.3 Compliance — kariricode/class-discovery 2.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 - [Documentation — kariricode/class-discovery](docs/README.md)
 - [ClassDiscovery V3.2 — Test Suite Deep Review](docs/TEST-REVIEW.md)
