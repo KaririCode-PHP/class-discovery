@@ -51,6 +51,7 @@
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
         "complexity": "kcode complexity src tools/complexity-baseline.json",
+        "perf-audit": "kcode perf:audit",
         "security": [
             "@composer validate --strict",
             "@composer audit --locked",
@@ -79,6 +80,7 @@
         "psalm": "errorLevel 1 on src",
         "cs-check": "PER Coding Style",
         "complexity": "Cyclomatic <= 10, nesting <= 3, parameters <= 4 (Spec §13)",
+        "perf-audit": "Spec §13.3: loops whose cost grows with the square of their array",
         "security": "Manifest validation, known vulnerabilities in both locks, secret scan (Spec §32)",
         "quality": "Full quality gate (Spec §29.1)",
         "infection": "Mutation testing, MSI >= 80% (Spec §29.1; needs pcov or xdebug)",
