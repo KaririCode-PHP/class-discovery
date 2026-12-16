@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [2.1.1] — 2026-12-16
+
+Declares KaririCode Specification 4.6.0. Nothing in the public API is
+added, removed or renamed.
+
+### Changed
+
+- `composer.json` declares KaririCode Specification 4.6.0
+  (`extra.kariricode.spec`), and `docs/quality/QD-V460-COMPLIANCE.md`
+  records the gates it asks for.
+- Every public type carries one tier of Specification §32.3 (`@api` or
+  `@internal`); the README gains the Compatibility and Limits sections.
+- The PHP examples of the README run in CI (`kcode docs:examples:run`).
+- CI runs KaririCode Devkit 1.8.0 with the Specification 4.6 gates
+  (`spec:check`, `perf:audit`), installs kcode with a verified checksum
+  and pins every action by commit SHA.
+- The README follows the KaririCode layout, with one license line.
+- `composer perf-cachegrind` (`kcode perf:cachegrind`, where Valgrind is
+  installed) counts the instructions behind the README's performance
+  figures and fails when they grow more than 1% over the committed
+  baseline.
+
 ## [2.1.0] — 2026-12-08
 
 Upgrading changes one result: a `NamespaceFilter` prefix keeps its own namespace and the ones below it, so `App\Domain` no longer keeps `App\DomainEvents`.
@@ -131,7 +153,8 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
-[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.0.0...v1.1.0
