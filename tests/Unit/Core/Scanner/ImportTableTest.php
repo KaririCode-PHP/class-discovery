@@ -7,6 +7,7 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Scanner;
 use KaririCode\ClassDiscovery\Core\Scanner\ImportTable;
 use KaririCode\ClassDiscovery\Core\Scanner\TokenStream;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ImportTableTest extends TestCase
@@ -15,7 +16,8 @@ final class ImportTableTest extends TestCase
      * PHP's rules for class references (php.net, "Name resolution rules").
      */
     #[DataProvider('resolutions')]
-    public function testResolvesLikePhp(string $name, string $expected): void
+    #[Test]
+    public function resolvesLikePhp(string $name, string $expected): void
     {
         $imports = new ImportTable('App\\Http', ['route' => 'Framework\\Routing\\Route', 'orm' => 'Vendor\\Orm']);
 
@@ -36,12 +38,14 @@ final class ImportTableTest extends TestCase
         yield 'relative to the namespace' => ['namespace\\Thing', 'App\\Http\\Thing'];
     }
 
-    public function testGlobalNamespaceLeavesNamesUnqualified(): void
+    #[Test]
+    public function globalNamespaceLeavesNamesUnqualified(): void
     {
         self::assertSame('Controller', new ImportTable()->resolve('Controller'));
     }
 
-    public function testReadsEveryImportFormBeforeTheDeclaration(): void
+    #[Test]
+    public function readsEveryImportFormBeforeTheDeclaration(): void
     {
         $imports = $this->tableFor(<<<'PHP'
             <?php
@@ -65,7 +69,8 @@ final class ImportTableTest extends TestCase
         self::assertSame('App\\x', $imports->resolve('x'), "a closure's use() imports nothing");
     }
 
-    public function testANewNamespaceStartsAFreshScope(): void
+    #[Test]
+    public function ANewNamespaceStartsAFreshScope(): void
     {
         $imports = $this->tableFor("<?php\nnamespace First;\nuse A\\Imported;\nnamespace Second;\nfinal class Target {}");
 

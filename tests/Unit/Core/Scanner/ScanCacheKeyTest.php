@@ -9,11 +9,13 @@ use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
 use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\ScanCacheKey;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ScanCacheKeyTest extends TestCase
 {
-    public function testSameRequestSameKey(): void
+    #[Test]
+    public function sameRequestSameKey(): void
     {
         self::assertSame(
             ScanCacheKey::of('S', [__DIR__], [new AttributeFilter('A')])->value,
@@ -21,7 +23,8 @@ final class ScanCacheKeyTest extends TestCase
         );
     }
 
-    public function testFilterConfigurationParticipates(): void
+    #[Test]
+    public function filterConfigurationParticipates(): void
     {
         self::assertNotSame(
             ScanCacheKey::of('S', [__DIR__], [new AttributeFilter('A')])->value,
@@ -33,7 +36,8 @@ final class ScanCacheKeyTest extends TestCase
         );
     }
 
-    public function testEquivalentNamespacePrefixesShareAKey(): void
+    #[Test]
+    public function equivalentNamespacePrefixesShareAKey(): void
     {
         self::assertSame(
             ScanCacheKey::of('S', [__DIR__], [new NamespaceFilter('App\\A')])->value,
@@ -41,7 +45,8 @@ final class ScanCacheKeyTest extends TestCase
         );
     }
 
-    public function testScannerAndPathsParticipate(): void
+    #[Test]
+    public function scannerAndPathsParticipate(): void
     {
         $base = ScanCacheKey::of('S', [__DIR__], [])->value;
 
@@ -50,7 +55,8 @@ final class ScanCacheKeyTest extends TestCase
         self::assertSame($base, ScanCacheKey::of('S', [__DIR__ . '/../Scanner'], [])->value, 'paths are compared after realpath()');
     }
 
-    public function testNonSerializableFilterNeverProducesAFalseHit(): void
+    #[Test]
+    public function nonSerializableFilterNeverProducesAFalseHit(): void
     {
         $closureFilter = static fn(): ClassFilter => new class (static fn(): bool => true) implements ClassFilter {
             /** @param \Closure(): bool $predicate */
@@ -68,7 +74,8 @@ final class ScanCacheKeyTest extends TestCase
         self::assertNotSame(ScanCacheKey::of('S', [], [$first])->value, ScanCacheKey::of('S', [], [$second])->value);
     }
 
-    public function testUnresolvablePathsStillDistinguishRequests(): void
+    #[Test]
+    public function unresolvablePathsStillDistinguishRequests(): void
     {
         self::assertNotSame(
             ScanCacheKey::of('S', ['/nonexistent/a'], [])->value,
@@ -76,7 +83,8 @@ final class ScanCacheKeyTest extends TestCase
         );
     }
 
-    public function testPartBoundariesAreUnambiguous(): void
+    #[Test]
+    public function partBoundariesAreUnambiguous(): void
     {
         self::assertNotSame(
             ScanCacheKey::of('S', ['/nonexistent/ab'], [])->value,

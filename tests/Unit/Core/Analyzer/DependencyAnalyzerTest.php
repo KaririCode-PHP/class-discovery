@@ -10,6 +10,7 @@ use KaririCode\ClassDiscovery\Core\Analyzer\DependencyGraph;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class DependencyAnalyzerTest extends TestCase
@@ -23,7 +24,8 @@ final class DependencyAnalyzerTest extends TestCase
         $this->analyzer = new DependencyAnalyzer();
     }
 
-    public function testParentInterfacesAndTraitsAreDependencies(): void
+    #[Test]
+    public function parentInterfacesAndTraitsAreDependencies(): void
     {
         $graph = $this->graphOf(self::createClassMetadata(
             name: 'App\\Service',
@@ -35,7 +37,8 @@ final class DependencyAnalyzerTest extends TestCase
         self::assertSame(['App\\Base', 'App\\Contract\\Handler', 'Countable', 'App\\Concern\\Loggable'], $graph->dependenciesOf('App\\Service'));
     }
 
-    public function testConstructorParameterTypesAreDependenciesExceptBuiltins(): void
+    #[Test]
+    public function constructorParameterTypesAreDependenciesExceptBuiltins(): void
     {
         $graph = $this->graphOf($this->withConstructor('App\\UserService', [
             'repo' => 'App\\Repository\\UserRepo',
@@ -46,7 +49,8 @@ final class DependencyAnalyzerTest extends TestCase
         self::assertSame(['App\\Repository\\UserRepo'], $graph->dependenciesOf('App\\UserService'));
     }
 
-    public function testAllBuiltinTypesAreIgnoredCaseInsensitively(): void
+    #[Test]
+    public function allBuiltinTypesAreIgnoredCaseInsensitively(): void
     {
         $builtins = ['int', 'float', 'string', 'bool', 'array', 'callable', 'mixed', '?string', 'iterable',
             'object', 'null', 'true', 'false', 'self', 'static', 'parent', 'void', 'never', 'Int', 'STRING'];
@@ -58,7 +62,8 @@ final class DependencyAnalyzerTest extends TestCase
         self::assertSame([], $this->graphOf($this->withConstructor('App\\Service', $parameters))->dependenciesOf('App\\Service'));
     }
 
-    public function testUnionIntersectionAndDnfTypesContributeEveryClass(): void
+    #[Test]
+    public function unionIntersectionAndDnfTypesContributeEveryClass(): void
     {
         $graph = $this->graphOf($this->withConstructor('App\\Service', [
             'logger' => 'App\\Log\\Logger|App\\Log\\NullLogger',
@@ -71,7 +76,8 @@ final class DependencyAnalyzerTest extends TestCase
         );
     }
 
-    public function testNullableAndFullyQualifiedNamesAreNormalised(): void
+    #[Test]
+    public function nullableAndFullyQualifiedNamesAreNormalised(): void
     {
         $graph = $this->graphOf(self::createClassMetadata(
             name: 'App\\Service',
@@ -82,36 +88,42 @@ final class DependencyAnalyzerTest extends TestCase
         self::assertSame(['Countable', 'App\\Clock'], $graph->dependenciesOf('App\\Service'));
     }
 
-    public function testDependenciesAreDeduplicatedAsAList(): void
+    #[Test]
+    public function dependenciesAreDeduplicatedAsAList(): void
     {
         $graph = $this->graphOf(self::createClassMetadata(name: 'App\\Service', interfaces: ['Countable', 'Countable']));
 
         self::assertSame(['Countable'], $graph->dependenciesOf('App\\Service'));
     }
 
-    public function testEmptyResultBuildsEmptyGraph(): void
+    #[Test]
+    public function emptyResultBuildsEmptyGraph(): void
     {
         self::assertSame([], $this->analyzer->buildGraph(new DiscoveryResult())->edges);
     }
 
-    public function testDetectsThreeNodeCycle(): void
+    #[Test]
+    public function detectsThreeNodeCycle(): void
     {
         $cycles = $this->cyclePaths(['A' => ['B'], 'B' => ['C'], 'C' => ['A']]);
 
         self::assertSame([['A', 'B', 'C', 'A']], $cycles);
     }
 
-    public function testDetectsSelfDependency(): void
+    #[Test]
+    public function detectsSelfDependency(): void
     {
         self::assertSame([['A', 'A']], $this->cyclePaths(['A' => ['A']]));
     }
 
-    public function testAcyclicGraphHasNoCycles(): void
+    #[Test]
+    public function acyclicGraphHasNoCycles(): void
     {
         self::assertSame([], $this->cyclePaths(['A' => ['B'], 'B' => ['C'], 'C' => []]));
     }
 
-    public function testCycleThroughNullableDependencyIsDetected(): void
+    #[Test]
+    public function cycleThroughNullableDependencyIsDetected(): void
     {
         // Before type decomposition, '?App\B' was a node of its own and this cycle was invisible.
         $graph = $this->analyzer->buildGraph(new DiscoveryResult([
@@ -141,7 +153,8 @@ final class DependencyAnalyzerTest extends TestCase
         );
     }
 
-    public function testGraphAnswersForClassesInsideAndOutsideIt(): void
+    #[Test]
+    public function graphAnswersForClassesInsideAndOutsideIt(): void
     {
         $graph = new DependencyGraph(['App\\A' => ['App\\B']]);
 
@@ -151,7 +164,8 @@ final class DependencyAnalyzerTest extends TestCase
         self::assertFalse($graph->contains('App\\B'), 'a dependency is not a node until it is discovered');
     }
 
-    public function testCycleRendersAsAChain(): void
+    #[Test]
+    public function cycleRendersAsAChain(): void
     {
         self::assertSame('App\\A → App\\B → App\\A', new DependencyCycle(['App\\A', 'App\\B', 'App\\A'])->chain());
     }

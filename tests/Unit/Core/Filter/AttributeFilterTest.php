@@ -8,13 +8,15 @@ use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
 use KaririCode\ClassDiscovery\Core\Result\{AttributeMetadata, MethodMetadata, PropertyMetadata};
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class AttributeFilterTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testAcceptsClassWithMatchingClassAttribute(): void
+    #[Test]
+    public function acceptsClassWithMatchingClassAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Route');
         $meta = self::createClassMetadata(attributes: ['App\\Route' => $attr]);
@@ -24,7 +26,8 @@ final class AttributeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testRejectsClassWithoutMatchingAttribute(): void
+    #[Test]
+    public function rejectsClassWithoutMatchingAttribute(): void
     {
         $meta = self::createClassMetadata(attributes: []);
 
@@ -33,7 +36,8 @@ final class AttributeFilterTest extends TestCase
         self::assertFalse($filter->accept($meta));
     }
 
-    public function testAcceptsClassWithMatchingMethodAttribute(): void
+    #[Test]
+    public function acceptsClassWithMatchingMethodAttribute(): void
     {
         $attr = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Method);
         $method = new MethodMetadata(name: 'index', attributes: ['App\\Route' => $attr]);
@@ -44,7 +48,8 @@ final class AttributeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testAcceptsClassWithMatchingPropertyAttribute(): void
+    #[Test]
+    public function acceptsClassWithMatchingPropertyAttribute(): void
     {
         $attr = new AttributeMetadata(name: 'App\\Column', target: AttributeTarget::Property);
         $prop = new PropertyMetadata(name: 'field', attributes: ['App\\Column' => $attr]);
@@ -55,7 +60,8 @@ final class AttributeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testMultipleAttributesOrLogic(): void
+    #[Test]
+    public function multipleAttributesOrLogic(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Route');
         $meta = self::createClassMetadata(attributes: ['App\\Route' => $attr]);
@@ -66,7 +72,8 @@ final class AttributeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testMultipleAttributesNoneMatch(): void
+    #[Test]
+    public function multipleAttributesNoneMatch(): void
     {
         $meta = self::createClassMetadata(attributes: []);
 

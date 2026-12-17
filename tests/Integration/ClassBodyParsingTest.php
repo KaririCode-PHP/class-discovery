@@ -11,6 +11,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +22,8 @@ final class ClassBodyParsingTest extends TestCase
     use FixturePaths;
     use TemporaryDirectories;
 
-    public function testMethodsCarryVisibilityModifiersAndResolvedAttributes(): void
+    #[Test]
+    public function methodsCarryVisibilityModifiersAndResolvedAttributes(): void
     {
         $meta = $this->scan('Service', <<<'PHP'
             namespace App\Service;
@@ -46,7 +48,8 @@ final class ClassBodyParsingTest extends TestCase
         self::assertSame([], $meta->methods['hidden']->attributes);
     }
 
-    public function testDeclaredPromotedAndHookedProperties(): void
+    #[Test]
+    public function declaredPromotedAndHookedProperties(): void
     {
         $meta = $this->scan('Entity', <<<'PHP'
             namespace App;
@@ -76,14 +79,16 @@ final class ClassBodyParsingTest extends TestCase
         self::assertArrayNotHasKey('notPromoted', $meta->properties);
     }
 
-    public function testReadonlyClassMakesEveryPropertyReadonly(): void
+    #[Test]
+    public function readonlyClassMakesEveryPropertyReadonly(): void
     {
         $meta = $this->scan('Money', "namespace App;\nfinal readonly class Money\n{\n    public function __construct(public int \$amount) {}\n}");
 
         self::assertTrue($meta->properties['amount']->isReadonly);
     }
 
-    public function testTraitsConstantsAndCasesAreHandled(): void
+    #[Test]
+    public function traitsConstantsAndCasesAreHandled(): void
     {
         $meta = $this->scan('Status', <<<'PHP'
             namespace App;
@@ -103,14 +108,16 @@ final class ClassBodyParsingTest extends TestCase
         self::assertSame([], $meta->methods['isOn']->attributes, 'attributes on cases do not leak to the next member');
     }
 
-    public function testInterfaceMethodsAreAbstract(): void
+    #[Test]
+    public function interfaceMethodsAreAbstract(): void
     {
         $meta = $this->scan('Contract', "namespace App;\ninterface Contract\n{\n    public function handle(): void;\n}");
 
         self::assertTrue($meta->methods['handle']->isAbstract);
     }
 
-    public function testAttributeFilterMatchesMemberAttributesInTokenMode(): void
+    #[Test]
+    public function attributeFilterMatchesMemberAttributesInTokenMode(): void
     {
         $file = $this->write('Controller', "namespace App;\nuse Framework\\Route;\nfinal class Controller\n{\n    #[Route('/home')] public function index(): void {}\n}");
 
@@ -119,7 +126,8 @@ final class ClassBodyParsingTest extends TestCase
         self::assertSame(['App\\Controller'], array_keys($scanner->scan([$file])->getClasses()));
     }
 
-    public function testDiscoverWorksAsTheClassFinderClosureConsumersTake(): void
+    #[Test]
+    public function discoverWorksAsTheClassFinderClosureConsumersTake(): void
     {
         // The shape Observability takes: \Closure(string $attribute, list<string> $directories): list<string>.
         $dir = $this->temporaryDirectory();

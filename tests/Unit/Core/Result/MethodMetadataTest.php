@@ -8,13 +8,15 @@ use KaririCode\ClassDiscovery\Core\Result\{MethodMetadata};
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class MethodMetadataTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testConstructionWithDefaults(): void
+    #[Test]
+    public function constructionWithDefaults(): void
     {
         $method = new MethodMetadata(name: 'execute');
 
@@ -27,7 +29,8 @@ final class MethodMetadataTest extends TestCase
         self::assertSame([], $method->parameters);
     }
 
-    public function testConstructionWithAllParameters(): void
+    #[Test]
+    public function constructionWithAllParameters(): void
     {
         $attr = self::createAttributeMetadata(target: AttributeTarget::Method);
         $method = new MethodMetadata(
@@ -47,7 +50,8 @@ final class MethodMetadataTest extends TestCase
         self::assertSame(['name' => 'string', 'value' => 'int'], $method->parameters);
     }
 
-    public function testHasAttribute(): void
+    #[Test]
+    public function hasAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Route');
         $method = new MethodMetadata(
@@ -59,7 +63,8 @@ final class MethodMetadataTest extends TestCase
         self::assertFalse($method->hasAttribute('App\\Middleware'));
     }
 
-    public function testGetAttribute(): void
+    #[Test]
+    public function getAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Route');
         $method = new MethodMetadata(
@@ -71,7 +76,8 @@ final class MethodMetadataTest extends TestCase
         self::assertNull($method->getAttribute('App\\Middleware'));
     }
 
-    public function testImmutability(): void
+    #[Test]
+    public function isAFinalReadonlyClass(): void
     {
         $method = self::createMethodMetadata();
         $ref = new \ReflectionClass($method);

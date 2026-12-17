@@ -166,7 +166,9 @@ final class ClassBodyParser
             $token = $this->stream->tokens[$i];
             if ($token->is(T_ATTRIBUTE)) {
                 [$names, $i] = $this->stream->attributeGroup($i);
-                $attributes = [...$attributes, ...array_map($this->imports->resolve(...), $names)];
+                foreach ($names as $name) {
+                    $attributes[] = $this->imports->resolve($name);
+                }
             } elseif ($token->is(self::MODIFIERS)) {
                 $modifiers[] = $token->id;
             } elseif ($token->is(T_VARIABLE)) {

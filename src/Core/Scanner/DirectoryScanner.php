@@ -49,7 +49,9 @@ final class DirectoryScanner implements DirectoryScannerContract
     {
         $filePaths = [];
         foreach ($paths as $path) {
-            $filePaths = [...$filePaths, ...$this->collect($path)];
+            foreach ($this->collect($path) as $filePath) {
+                $filePaths[] = $filePath;
+            }
         }
 
         if ($filePaths === []) {
@@ -152,7 +154,9 @@ final class DirectoryScanner implements DirectoryScannerContract
             }
 
             if (is_dir($path)) {
-                $files = [...$files, ...$this->collectFromDirectory(directory: $path, root: $root, depth: $depth + 1)];
+                foreach ($this->collectFromDirectory(directory: $path, root: $root, depth: $depth + 1) as $file) {
+                    $files[] = $file;
+                }
             } elseif (is_file($path) && $this->matchesPattern($path)) {
                 $files[] = $path;
             }

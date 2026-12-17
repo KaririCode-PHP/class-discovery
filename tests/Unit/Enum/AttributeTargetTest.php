@@ -7,12 +7,14 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Enum;
 use Attribute;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class AttributeTargetTest extends TestCase
 {
     #[DataProvider('nativeTargets')]
-    public function testEachCaseMirrorsItsNativeConstant(int $native, AttributeTarget $expected): void
+    #[Test]
+    public function eachCaseMirrorsItsNativeConstant(int $native, AttributeTarget $expected): void
     {
         self::assertSame($expected, AttributeTarget::from($native));
     }
@@ -30,13 +32,15 @@ final class AttributeTargetTest extends TestCase
         yield 'all' => [Attribute::TARGET_ALL, AttributeTarget::All];
     }
 
-    public function testEveryCaseIsCoveredByTheMapping(): void
+    #[Test]
+    public function everyCaseIsCoveredByTheMapping(): void
     {
         self::assertCount(count(AttributeTarget::cases()), iterator_to_array(self::nativeTargets()));
     }
 
     #[DataProvider('unknownTargets')]
-    public function testTryFromRejectsValuesWithoutACase(int $value): void
+    #[Test]
+    public function tryFromRejectsValuesWithoutACase(int $value): void
     {
         self::assertNull(AttributeTarget::tryFrom($value));
     }

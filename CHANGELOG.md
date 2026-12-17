@@ -5,6 +5,68 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-17
+
+The package declares KaririCode Specification 4.8.1. Its failures state
+their rules in fixed texts, keep their data typed and name the family of who
+can fix them; the loops of the scanner no longer copy what they collect
+([ADR-011](docs/adr/ADR-011-specification-4-8-1-failures.md)).
+
+### Added
+
+- Typed data on every failure: `PathNotFoundException::$path`,
+  `SymlinkEscapeException::$link`, `$target` and `$root`,
+  `ScanLimitExceededException::$reached` and `$limit`,
+  `CacheIntegrityException::$key`, `InsecureCacheDirectoryException::$directory`,
+  `CircularDependencyException::$cycles` and
+  `InvalidConfigurationException::$option`.
+- One named constructor per rule: `CacheIntegrityException::notAResult()`;
+  `InsecureCacheDirectoryException::symbolicLink()`, `permissionsUnreadable()`,
+  `worldWritable()` and `ownedByAnotherUser()`;
+  `InvalidConfigurationException::notAnArray()`, `notAnInteger()`,
+  `notABoolean()` and `notAString()`; `CircularDependencyException::among()`.
+- `tests/Conformance/ExceptionShapeTest.php` (§8.4 and the names of §18,
+  with what 4.0.0 completes listed) and `TestNamesTest.php` (§19.8); ADR-011,
+  ADR-012; QD-V480.
+
+### Changed
+
+- `PathNotFoundException`, `SymlinkEscapeException`,
+  `ScanLimitExceededException` and `CircularDependencyException` implement
+  `Configuration`: a scan path, the limits, the tree and the classes belong
+  to the application, and only a change of its setup fixes them
+  (Specification 4.8.1 §8.4, E-075, E-076). Each keeps its 3.0 family until
+  4.0.0; `Category::of()` reads Configuration first.
+- No text repeats a rejected path or value (E-047): the path, the cache
+  directory and the link stay in the typed properties, and the type of a
+  rejected option is no longer named.
+- A configuration section must name every option: an array with an integer
+  key is refused like a value that is not an array (8740), where 3.0
+  ignored those entries.
+- `DirectoryScanner`, `FileScanner`, `ClassBodyParser`, `ImportTable` and
+  `DependencyAnalyzer` append in their loops instead of copying the array
+  they collect into (`KC-PERF-007`).
+- `CacheBridge` and `ConfiguratorBridge` narrow their values with checks
+  instead of inline `@var` tags (E-077).
+- The instruction lane `class-discovery/opcache` scans 1,000 generated
+  classes that its workload writes, instead of this package's `src/`, which
+  grew with every release; its baseline is written again, and on the new
+  corpus 3.1.0 counts 0.23% fewer instructions than 3.0.0 (ADR-012).
+- The 276 tests carry `#[Test]` and are named by behaviour, without the
+  `test` prefix (§19.8).
+- `extra.kariricode.spec` is 4.8.1; the README carries the Spec badge; CI
+  installs the kcode 1.9.0 PHAR pinned by its SHA-256.
+
+### Deprecated
+
+- `CacheIntegrityException::tampered()`, `InsecureCacheDirectoryException::because()`,
+  `InvalidConfigurationException::option()` and
+  `CircularDependencyException::chain()`, each replaced by the named
+  constructors above; and the public constructor of every failure, private
+  in 4.0.0. **Upgrade note:** build failures through their named
+  constructors, and catch `Configuration` where you caught `NotFound` or
+  `Runtime` for the four failures above.
+
 ## [3.0.0] — 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

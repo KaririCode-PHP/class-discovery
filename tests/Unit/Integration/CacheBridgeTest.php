@@ -8,6 +8,7 @@ use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Integration\CacheBridge;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\InMemorySimpleCache;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CacheBridgeTest extends TestCase
@@ -21,7 +22,8 @@ final class CacheBridgeTest extends TestCase
         $this->psr16 = new InMemorySimpleCache();
     }
 
-    public function testRoundTripThroughPrefixedKey(): void
+    #[Test]
+    public function roundTripThroughPrefixedKey(): void
     {
         $bridge = new CacheBridge($this->psr16, 'test_');
         $bridge->set('scan', new DiscoveryResult(['App\\A' => self::createClassMetadata(name: 'App\\A')]));
@@ -30,14 +32,16 @@ final class CacheBridgeTest extends TestCase
         self::assertTrue($bridge->get('scan')?->hasClass('App\\A'));
     }
 
-    public function testForeignValueUnderTheKeyIsAMiss(): void
+    #[Test]
+    public function foreignValueUnderTheKeyIsAMiss(): void
     {
         $this->psr16->set('test_key', 'not-a-result');
 
         self::assertNull(new CacheBridge($this->psr16, 'test_')->get('key'));
     }
 
-    public function testHasDeleteAndClear(): void
+    #[Test]
+    public function hasDeleteAndClear(): void
     {
         $bridge = new CacheBridge($this->psr16, 'pfx_');
         $bridge->set('a', new DiscoveryResult());
@@ -51,14 +55,16 @@ final class CacheBridgeTest extends TestCase
         self::assertFalse($bridge->has('b'));
     }
 
-    public function testDefaultPrefix(): void
+    #[Test]
+    public function defaultPrefix(): void
     {
         new CacheBridge($this->psr16)->set('key', new DiscoveryResult());
 
         self::assertTrue($this->psr16->has('kc_discovery_key'));
     }
 
-    public function testPositiveTtlIsForwardedAndNonPositiveMeansNoExpiry(): void
+    #[Test]
+    public function positiveTtlIsForwardedAndNonPositiveMeansNoExpiry(): void
     {
         $bridge = new CacheBridge($this->psr16);
 
@@ -67,5 +73,13 @@ final class CacheBridgeTest extends TestCase
 
         $bridge->set('b', new DiscoveryResult(), 0);
         self::assertNull($this->psr16->lastTtl);
+    }
+
+    #[Test]
+    public function anEntryWithoutATtlLivesAnHour(): void
+    {
+        new CacheBridge($this->psr16)->set('a', new DiscoveryResult());
+
+        self::assertSame(3600, $this->psr16->lastTtl);
     }
 }

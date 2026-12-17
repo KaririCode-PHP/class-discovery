@@ -6,13 +6,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Filter;
 
 use KaririCode\ClassDiscovery\Core\Filter\InterfaceFilter;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class InterfaceFilterTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testAcceptsClassImplementingInterface(): void
+    #[Test]
+    public function acceptsClassImplementingInterface(): void
     {
         $meta = self::createClassMetadata(interfaces: ['Countable', 'Stringable']);
         $filter = new InterfaceFilter('Countable');
@@ -20,7 +22,8 @@ final class InterfaceFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testRejectsClassNotImplementingInterface(): void
+    #[Test]
+    public function rejectsClassNotImplementingInterface(): void
     {
         $meta = self::createClassMetadata(interfaces: ['Stringable']);
         $filter = new InterfaceFilter('Countable');
@@ -28,7 +31,8 @@ final class InterfaceFilterTest extends TestCase
         self::assertFalse($filter->accept($meta));
     }
 
-    public function testRejectsClassWithNoInterfaces(): void
+    #[Test]
+    public function rejectsClassWithNoInterfaces(): void
     {
         $meta = self::createClassMetadata(interfaces: []);
         $filter = new InterfaceFilter('Countable');

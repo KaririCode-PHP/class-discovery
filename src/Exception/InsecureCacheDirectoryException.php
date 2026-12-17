@@ -25,13 +25,65 @@ final class InsecureCacheDirectoryException extends DiscoveryException implement
     public const int REFUSED = 8721;
     public const int UNCREATABLE = 8722;
 
-    public static function because(string $directory, string $reason): self
+    /** The cache directory refused or not created. */
+    public private(set) string $directory = '';
+
+    /**
+     * @deprecated 3.1.0 Private in 4.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-011).
+     */
+    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
     {
-        return new self("Refusing insecure cache directory {$directory}: {$reason}", self::REFUSED);
+        parent::__construct(message: $message, code: $code, previous: $previous);
+    }
+
+    public static function symbolicLink(string $directory): self
+    {
+        $failure = new self(message: 'The cache directory is a symbolic link; it must be a real directory.', code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
+    }
+
+    public static function permissionsUnreadable(string $directory): self
+    {
+        $failure = new self(message: 'The permissions of the cache directory cannot be read.', code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
+    }
+
+    public static function worldWritable(string $directory): self
+    {
+        $failure = new self(message: 'The cache directory is writable by every user; it must not be.', code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
+    }
+
+    public static function ownedByAnotherUser(string $directory): self
+    {
+        $failure = new self(message: 'The cache directory belongs to another user than the one running the scan.', code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
     }
 
     public static function uncreatable(string $directory): self
     {
-        return new self("Cannot create cache directory: {$directory}", self::UNCREATABLE);
+        $refused = new self(message: 'The cache directory does not exist and cannot be created.', code: self::UNCREATABLE);
+        $refused->directory = $directory;
+
+        return $refused;
+    }
+
+    /**
+     * @deprecated 3.1.0 Removed in 4.0.0; use the named constructor of the rule the directory breaks.
+     */
+    public static function because(string $directory, string $reason): self
+    {
+        $failure = new self(message: "Refusing insecure cache directory {$directory}: {$reason}", code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
     }
 }

@@ -10,6 +10,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class DirectoryScannerIntegrationTest extends TestCase
@@ -24,19 +25,22 @@ final class DirectoryScannerIntegrationTest extends TestCase
         $this->scanner = new DirectoryScanner();
     }
 
-    public function testDefaultsDiscoverEveryFixture(): void
+    #[Test]
+    public function defaultsDiscoverEveryFixture(): void
     {
         self::assertCount(12, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testNestedLevelIsWithinDepthOne(): void
+    #[Test]
+    public function nestedLevelIsWithinDepthOne(): void
     {
         $result = $this->scanner->setMaxDepth(1)->scan([self::fixturePath()]);
 
         self::assertTrue($result->hasClass(self::fixtureClass('Nested\\DeepClass')));
     }
 
-    public function testMaxDepthExceededThrows(): void
+    #[Test]
+    public function maxDepthExceededThrows(): void
     {
         $root = $this->temporaryDirectory();
         mkdir($root . '/a/b/c', 0o700, true);
@@ -48,14 +52,16 @@ final class DirectoryScannerIntegrationTest extends TestCase
         $this->scanner->setMaxDepth(1)->scan([$root]);
     }
 
-    public function testPatternSelectsFilesByBasename(): void
+    #[Test]
+    public function patternSelectsFilesByBasename(): void
     {
         $result = $this->scanner->setPattern('*Interface.php')->scan([self::fixturePath()]);
 
         self::assertSame([self::fixtureClass('SampleInterface')], array_keys($result->getClasses()));
     }
 
-    public function testSymlinksAreSkippedByDefault(): void
+    #[Test]
+    public function symlinksAreSkippedByDefault(): void
     {
         $root = $this->temporaryDirectory();
         file_put_contents($root . '/Real.php', "<?php\nnamespace T;\nclass Real {}\n");
@@ -66,7 +72,8 @@ final class DirectoryScannerIntegrationTest extends TestCase
         self::assertSame(['T\\Real'], array_keys($this->scanner->scan([$root])->getClasses()));
     }
 
-    public function testFollowedSymlinkInsideTheRootIsTraversed(): void
+    #[Test]
+    public function followedSymlinkInsideTheRootIsTraversed(): void
     {
         $root = $this->temporaryDirectory();
         mkdir($root . '/real');
@@ -76,7 +83,8 @@ final class DirectoryScannerIntegrationTest extends TestCase
         self::assertTrue($this->scanner->setFollowSymlinks(true)->scan([$root])->hasClass('T\\Inner'));
     }
 
-    public function testFollowedSymlinkToASiblingSharingThePrefixIsRejected(): void
+    #[Test]
+    public function followedSymlinkToASiblingSharingThePrefixIsRejected(): void
     {
         // Regression (CWE-22): '/x/src-evil' used to pass a plain prefix check against root '/x/src'.
         $base = $this->temporaryDirectory();
@@ -91,7 +99,8 @@ final class DirectoryScannerIntegrationTest extends TestCase
         $this->scanner->setFollowSymlinks(true)->scan([$base . '/src']);
     }
 
-    public function testRepeatedScansReuseTheCache(): void
+    #[Test]
+    public function repeatedScansReuseTheCache(): void
     {
         // Regression (SRC-003): filters were re-added on every scan, drifting the cache key.
         $this->scanner->addFilter(new StructuralFilter(isFinal: true))->setCacheStrategy(new MemoryCacheStrategy());
@@ -99,7 +108,8 @@ final class DirectoryScannerIntegrationTest extends TestCase
         self::assertSame($this->scanner->scan([self::fixturePath()]), $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testMissingPathThrows(): void
+    #[Test]
+    public function missingPathThrows(): void
     {
         $this->expectException(DiscoveryException::class);
         $this->expectExceptionCode(8701);
@@ -107,24 +117,28 @@ final class DirectoryScannerIntegrationTest extends TestCase
         $this->scanner->scan(['/absolutely/nonexistent/path']);
     }
 
-    public function testSingleFileMatchingThePattern(): void
+    #[Test]
+    public function singleFileMatchingThePattern(): void
     {
         self::assertTrue($this->scanner->scan([self::fixturePath('SampleEnum.php')])->hasClass(self::fixtureClass('SampleEnum')));
     }
 
-    public function testDirectoryWithoutMatchesYieldsAnEmptyResult(): void
+    #[Test]
+    public function directoryWithoutMatchesYieldsAnEmptyResult(): void
     {
         self::assertCount(0, $this->scanner->setPattern('*.inc')->scan([self::fixturePath()]));
     }
 
-    public function testMaxDepthIsClampedToOne(): void
+    #[Test]
+    public function maxDepthIsClampedToOne(): void
     {
         $result = $this->scanner->setMaxDepth(0)->scan([self::fixturePath()]);
 
         self::assertTrue($result->hasClass(self::fixtureClass('Nested\\DeepClass')));
     }
 
-    public function testFollowedLinkToTheRootItselfIsInsideAndBoundedByDepth(): void
+    #[Test]
+    public function followedLinkToTheRootItselfIsInsideAndBoundedByDepth(): void
     {
         $root = $this->temporaryDirectory();
         file_put_contents($root . '/Real.php', "<?php\nnamespace T;\nclass Real {}\n");
@@ -136,14 +150,16 @@ final class DirectoryScannerIntegrationTest extends TestCase
         $this->scanner->setFollowSymlinks(true)->setMaxDepth(3)->scan([$root]);
     }
 
-    public function testClearCacheWithoutACacheIsANoOp(): void
+    #[Test]
+    public function clearCacheWithoutACacheIsANoOp(): void
     {
         $this->scanner->clearCache();
 
         self::assertCount(12, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testClearCacheEmptiesTheConfiguredCache(): void
+    #[Test]
+    public function clearCacheEmptiesTheConfiguredCache(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
         $first = $this->scanner->scan([self::fixturePath()]);

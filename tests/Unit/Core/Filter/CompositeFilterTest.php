@@ -6,6 +6,7 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Filter;
 
 use KaririCode\ClassDiscovery\Core\Filter\{CompositeFilter, InterfaceFilter, NamespaceFilter, StructuralFilter};
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CompositeFilterTest extends TestCase
@@ -16,7 +17,8 @@ final class CompositeFilterTest extends TestCase
     // variadic ...$filters. PHP forbids positional arguments after a named
     // one, so $requireAll must be passed positionally when filters follow.
 
-    public function testOrLogicAnyFilterPasses(): void
+    #[Test]
+    public function orLogicAnyFilterPasses(): void
     {
         $meta = self::createClassMetadata(isFinal: true, namespace: 'App\\Service');
 
@@ -29,7 +31,8 @@ final class CompositeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testOrLogicNonePass(): void
+    #[Test]
+    public function orLogicNonePass(): void
     {
         $meta = self::createClassMetadata(isFinal: false, namespace: 'App\\Service');
 
@@ -42,7 +45,8 @@ final class CompositeFilterTest extends TestCase
         self::assertFalse($filter->accept($meta));
     }
 
-    public function testAndLogicAllMustPass(): void
+    #[Test]
+    public function andLogicAllMustPass(): void
     {
         $meta = self::createClassMetadata(
             isFinal: true,
@@ -60,7 +64,8 @@ final class CompositeFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testAndLogicOneFailsRejects(): void
+    #[Test]
+    public function andLogicOneFailsRejects(): void
     {
         $meta = self::createClassMetadata(
             isFinal: true,
@@ -77,7 +82,8 @@ final class CompositeFilterTest extends TestCase
         self::assertFalse($filter->accept($meta));
     }
 
-    public function testEmptyFiltersAcceptAll(): void
+    #[Test]
+    public function emptyFiltersAcceptAll(): void
     {
         $orFilter = new CompositeFilter(false);
         $andFilter = new CompositeFilter(true);
@@ -88,7 +94,8 @@ final class CompositeFilterTest extends TestCase
         self::assertTrue($andFilter->accept($meta));
     }
 
-    public function testAnyAcceptsWhenOneFilterAccepts(): void
+    #[Test]
+    public function anyAcceptsWhenOneFilterAccepts(): void
     {
         $filter = CompositeFilter::any(
             new NamespaceFilter('App\\Controller'),
@@ -99,7 +106,8 @@ final class CompositeFilterTest extends TestCase
         self::assertFalse($filter->accept(self::createClassMetadata(isFinal: false, namespace: 'App\\Service')));
     }
 
-    public function testAllRejectsWhenOneFilterRejects(): void
+    #[Test]
+    public function allRejectsWhenOneFilterRejects(): void
     {
         $filter = CompositeFilter::all(
             new NamespaceFilter('App\\Controller'),
@@ -110,7 +118,8 @@ final class CompositeFilterTest extends TestCase
         self::assertFalse($filter->accept(self::createClassMetadata(isFinal: false, namespace: 'App\\Controller')));
     }
 
-    public function testNamedConstructorsEqualTheConstructor(): void
+    #[Test]
+    public function namedConstructorsEqualTheConstructor(): void
     {
         $namespace = new NamespaceFilter('App\\Controller');
         $final = new StructuralFilter(isFinal: true);

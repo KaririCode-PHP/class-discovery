@@ -12,6 +12,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,7 +31,8 @@ final class FileScannerIntegrationTest extends TestCase
         $this->scanner = new FileScanner();
     }
 
-    public function testDiscoversEveryFixtureAndSkipsFilesWithoutTypes(): void
+    #[Test]
+    public function discoversEveryFixtureAndSkipsFilesWithoutTypes(): void
     {
         $result = $this->scanner->scan([self::fixturePath()]);
 
@@ -40,7 +42,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertCount(0, $this->scanner->scan([self::fixturePath('helper_functions.php')]));
     }
 
-    public function testDetectsEachKindOfDeclaration(): void
+    #[Test]
+    public function detectsEachKindOfDeclaration(): void
     {
         self::assertTrue($this->fixture('SampleInterface')->isInterface);
         self::assertTrue($this->fixture('SampleEnum')->isEnum);
@@ -52,7 +55,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertTrue($finalReadonly->isReadonly);
     }
 
-    public function testImplementsIsKeptWhenExtendsPrecedesIt(): void
+    #[Test]
+    public function implementsIsKeptWhenExtendsPrecedesIt(): void
     {
         $meta = $this->fixture('SampleClass');
 
@@ -60,7 +64,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame([self::fixtureClass('SampleInterface')], $meta->interfaces);
     }
 
-    public function testMemberModifiersDoNotLeakIntoClassMetadata(): void
+    #[Test]
+    public function memberModifiersDoNotLeakIntoClassMetadata(): void
     {
         // ChildClass promotes `private readonly float $extra`; the class itself is not readonly.
         $meta = $this->fixture('ChildClass');
@@ -70,7 +75,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(self::fixtureClass('SampleClass'), $meta->parent);
     }
 
-    public function testMemberAttributesDoNotLeakIntoClassAttributes(): void
+    #[Test]
+    public function memberAttributesDoNotLeakIntoClassAttributes(): void
     {
         $meta = $this->scanSource('Leak', <<<'PHP'
             namespace T;
@@ -86,7 +92,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['T\\Contract'], $meta->interfaces);
     }
 
-    public function testGroupedAttributesAreAllCaptured(): void
+    #[Test]
+    public function groupedAttributesAreAllCaptured(): void
     {
         $meta = $this->scanSource('Grouped', <<<'PHP'
             namespace T;
@@ -97,7 +104,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['T\\First', 'T\\Second', 'Fq\\Third'], array_keys($meta->attributes));
     }
 
-    public function testRepeatedAttributeIsFlagged(): void
+    #[Test]
+    public function repeatedAttributeIsFlagged(): void
     {
         $meta = $this->scanSource('Tagged', "namespace T;\n#[Tag('a')]\n#[Tag('b')]\n#[Once]\nclass Tagged {}");
 
@@ -105,7 +113,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertFalse($meta->attributes['T\\Once']->isRepeated);
     }
 
-    public function testClassConstantFetchBeforeTheDeclarationIsNotADeclaration(): void
+    #[Test]
+    public function classConstantFetchBeforeTheDeclarationIsNotADeclaration(): void
     {
         $meta = $this->scanSource('Real', "namespace T;\nconst ALIAS = Other::class;\nfinal class Real {}");
 
@@ -113,7 +122,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertTrue($meta->isFinal);
     }
 
-    public function testAnonymousClassesAreNotDeclarations(): void
+    #[Test]
+    public function anonymousClassesAreNotDeclarations(): void
     {
         $meta = $this->scanSource('Named', "namespace T;\n\$a = new class {};\n\$b = new readonly class {};\nclass Named {}");
 
@@ -121,7 +131,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertFalse($meta->isReadonly);
     }
 
-    public function testAttributesOfEarlierCodeDoNotAttachToTheClass(): void
+    #[Test]
+    public function attributesOfEarlierCodeDoNotAttachToTheClass(): void
     {
         $meta = $this->scanSource('After', "namespace T;\n#[Pure]\nfunction helper(): int { return 1; }\nfinal class After {}");
 
@@ -129,7 +140,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertTrue($meta->isFinal);
     }
 
-    public function testInterfaceExtendsListsParentInterfaces(): void
+    #[Test]
+    public function interfaceExtendsListsParentInterfaces(): void
     {
         $meta = $this->scanSource('Child', "namespace T;\ninterface Child extends First, \\Second {}");
 
@@ -137,7 +149,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['T\\First', 'Second'], $meta->interfaces);
     }
 
-    public function testEnumBackingTypeIsNotMistakenForAnInterface(): void
+    #[Test]
+    public function enumBackingTypeIsNotMistakenForAnInterface(): void
     {
         $meta = $this->scanSource('Status', "namespace T;\nenum Status: string implements HasLabel { case On = 'on'; }");
 
@@ -145,7 +158,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['T\\HasLabel'], $meta->interfaces);
     }
 
-    public function testFiltersNarrowTheResult(): void
+    #[Test]
+    public function filtersNarrowTheResult(): void
     {
         $result = $this->scanner->addFilter(new StructuralFilter(isFinal: true))->scan([self::fixturePath()]);
 
@@ -155,14 +169,16 @@ final class FileScannerIntegrationTest extends TestCase
         }
     }
 
-    public function testCacheHitReturnsTheSameInstance(): void
+    #[Test]
+    public function cacheHitReturnsTheSameInstance(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
 
         self::assertSame($this->scanner->scan([self::fixturePath()]), $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testClearCacheForcesAFreshScan(): void
+    #[Test]
+    public function clearCacheForcesAFreshScan(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
         $first = $this->scanner->scan([self::fixturePath()]);
@@ -171,7 +187,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertNotSame($first, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testNestedDirectoriesAreScanned(): void
+    #[Test]
+    public function nestedDirectoriesAreScanned(): void
     {
         $meta = $this->scanner->scan([self::fixturePath('Nested')])->getClass(self::fixtureClass('Nested\\DeepClass'));
 
@@ -179,7 +196,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame('DeepClass', $meta->shortName);
     }
 
-    public function testMissingPathThrows(): void
+    #[Test]
+    public function missingPathThrows(): void
     {
         $this->expectException(DiscoveryException::class);
         $this->expectExceptionCode(8701);
@@ -187,7 +205,8 @@ final class FileScannerIntegrationTest extends TestCase
         $this->scanner->scan(['/nonexistent/path']);
     }
 
-    public function testMaxFilesIsEnforced(): void
+    #[Test]
+    public function maxFilesIsEnforced(): void
     {
         $scanner = new FileScanner(maxFiles: 2);
 
@@ -197,14 +216,16 @@ final class FileScannerIntegrationTest extends TestCase
         $scanner->scan([self::fixturePath()]);
     }
 
-    public function testFilesAboveTheSizeLimitAreSkipped(): void
+    #[Test]
+    public function filesAboveTheSizeLimitAreSkipped(): void
     {
         $scanner = new FileScanner(maxFileSize: 10);
 
         self::assertCount(0, $scanner->scan([self::fixturePath('SampleEnum.php')]));
     }
 
-    public function testMaxFilesBoundaryIsInclusive(): void
+    #[Test]
+    public function maxFilesBoundaryIsInclusive(): void
     {
         // GLOB_BRACE is not portable (absent on musl), so count both levels explicitly.
         $files = count(glob(self::fixturePath() . '/*.php') ?: []) + count(glob(self::fixturePath() . '/*/*.php') ?: []);
@@ -215,7 +236,8 @@ final class FileScannerIntegrationTest extends TestCase
         new FileScanner(maxFiles: $files - 1)->scan([self::fixturePath()]);
     }
 
-    public function testMaxFileSizeBoundaryIsInclusive(): void
+    #[Test]
+    public function maxFileSizeBoundaryIsInclusive(): void
     {
         $file = self::fixturePath('SampleEnum.php');
         $size = (int) filesize($file);
@@ -224,7 +246,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertCount(0, new FileScanner(maxFileSize: $size - 1)->scan([$file]));
     }
 
-    public function testScanDurationIsMeasuredInSeconds(): void
+    #[Test]
+    public function scanDurationIsMeasuredInSeconds(): void
     {
         $duration = $this->scanner->scan([self::fixturePath()])->getScanDuration();
 
@@ -232,14 +255,16 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertLessThan(60.0, $duration);
     }
 
-    public function testClearCacheWithoutACacheIsANoOp(): void
+    #[Test]
+    public function clearCacheWithoutACacheIsANoOp(): void
     {
         $this->scanner->clearCache();
 
         self::assertCount(12, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testCommentsBetweenKeywordsAndNamesAreTolerated(): void
+    #[Test]
+    public function commentsBetweenKeywordsAndNamesAreTolerated(): void
     {
         $meta = $this->scanSource('Tight', "namespace /* ns */T;\nfinal class /* doc */Tight extends /* base */ Base {}");
 
@@ -247,7 +272,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame('T\\Base', $meta->parent);
     }
 
-    public function testBracedGlobalNamespaceYieldsAnUnqualifiedName(): void
+    #[Test]
+    public function bracedGlobalNamespaceYieldsAnUnqualifiedName(): void
     {
         $meta = $this->scanSource('Glob', "namespace {\n    final class Glob {}\n}");
 
@@ -255,14 +281,16 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame('', $meta->namespace);
     }
 
-    public function testAdjacentAttributeGroupsAreBothCaptured(): void
+    #[Test]
+    public function adjacentAttributeGroupsAreBothCaptured(): void
     {
         $meta = $this->scanSource('Adjacent', "namespace T;\n#[First]#[Second]\nfinal class Adjacent {}");
 
         self::assertSame(['T\\First', 'T\\Second'], array_keys($meta->attributes));
     }
 
-    public function testMalformedHeadersNeitherCrashNorWarn(): void
+    #[Test]
+    public function malformedHeadersNeitherCrashNorWarn(): void
     {
         $unterminated = $this->scanSource('Open', "namespace T;\n#[Broken(\nfinal class Open {}");
         self::assertSame(['T\\Broken'], array_keys($unterminated->attributes));
@@ -271,7 +299,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame('T\\Base', $truncated->parent);
     }
 
-    public function testOnlyPhpFilesAreParsed(): void
+    #[Test]
+    public function onlyPhpFilesAreParsed(): void
     {
         $dir = $this->temporaryDirectory();
         file_put_contents($dir . '/Real.php', "<?php\nnamespace T;\nfinal class Real {}\n");
@@ -282,7 +311,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertCount(0, $this->scanner->scan([$dir . '/notes.txt']));
     }
 
-    public function testImportsAliasesGroupsAndRelativeNamesResolveLikePhp(): void
+    #[Test]
+    public function importsAliasesGroupsAndRelativeNamesResolveLikePhp(): void
     {
         $meta = $this->scanSource('Ctl', <<<'PHP'
             namespace App\Http;
@@ -304,7 +334,8 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['Psr\\Log\\LoggerAwareInterface', 'Countable'], $meta->interfaces);
     }
 
-    public function testAliasesAreCaseInsensitiveAndImportsResetPerNamespace(): void
+    #[Test]
+    public function aliasesAreCaseInsensitiveAndImportsResetPerNamespace(): void
     {
         $meta = $this->scanSource('Second', <<<'PHP'
             namespace First;
@@ -318,14 +349,16 @@ final class FileScannerIntegrationTest extends TestCase
         self::assertSame(['Vendor\\Attr\\Route', 'Second\\Route'], array_keys($meta->attributes));
     }
 
-    public function testMixedGroupsSkipFunctionAndConstImports(): void
+    #[Test]
+    public function mixedGroupsSkipFunctionAndConstImports(): void
     {
         $meta = $this->scanSource('Mixed', "namespace T;\nuse Lib\\{Model, function helper, const LIMIT};\n#[Model, helper]\nfinal class Mixed {}");
 
         self::assertSame(['Lib\\Model', 'T\\helper'], array_keys($meta->attributes));
     }
 
-    public function testTokenModeNeverInstantiatesAttributes(): void
+    #[Test]
+    public function tokenModeNeverInstantiatesAttributes(): void
     {
         $attribute = $this->fixture('AttributedClass')->getAttribute(self::fixtureClass('SampleAttribute'));
 

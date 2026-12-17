@@ -41,10 +41,13 @@ final readonly class CacheBridge implements CacheStrategy
 
     public function get(string $key): ?DiscoveryResult
     {
-        /** @var DiscoveryResult|null $result */
-        $result = $this->simpleCache->get($this->prefix . $key);
+        return self::resultOrMiss($this->simpleCache->get($this->prefix . $key));
+    }
 
-        return $result instanceof DiscoveryResult ? $result : null;
+    /** What the PSR-16 cache returned, when it is a result; anything else is a miss. */
+    private static function resultOrMiss(mixed $cached): ?DiscoveryResult
+    {
+        return $cached instanceof DiscoveryResult ? $cached : null;
     }
 
     public function set(string $key, DiscoveryResult $result, int $ttl = 3600): void

@@ -14,6 +14,7 @@ use KaririCode\ClassDiscovery\Tests\Fixture\PropertyAttribute;
 use KaririCode\ClassDiscovery\Tests\Fixture\SampleAttribute;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,7 +33,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         $this->scanner = new ReflectionScanner();
     }
 
-    public function testEveryFixtureIsReflectedIncludingTraits(): void
+    #[Test]
+    public function everyFixtureIsReflectedIncludingTraits(): void
     {
         $result = $this->scanner->scan([self::fixturePath()]);
 
@@ -41,7 +43,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertTrue($this->reflected($result->getClasses(), 'SampleTrait')->isTrait);
     }
 
-    public function testHierarchyIsResolvedToFullyQualifiedNames(): void
+    #[Test]
+    public function hierarchyIsResolvedToFullyQualifiedNames(): void
     {
         $meta = $this->reflected($this->scanner->scan([self::fixturePath('SampleClass.php')])->getClasses(), 'SampleClass');
 
@@ -50,7 +53,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertSame([self::fixtureClass('SampleTrait')], $meta->traits);
     }
 
-    public function testMembersAreReflectedWithTheirTypes(): void
+    #[Test]
+    public function membersAreReflectedWithTheirTypes(): void
     {
         $meta = $this->reflected($this->scanner->scan([self::fixturePath('SampleClass.php')])->getClasses(), 'SampleClass');
 
@@ -61,7 +65,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertSame(Visibility::Private, $meta->properties['name']->visibility);
     }
 
-    public function testAttributesCarryResolvedNamesArgumentsAndTargets(): void
+    #[Test]
+    public function attributesCarryResolvedNamesArgumentsAndTargets(): void
     {
         $meta = $this->reflected($this->scanner->scan([self::fixturePath('AttributedClass.php')])->getClasses(), 'AttributedClass');
 
@@ -72,7 +77,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertSame('field', $meta->properties['field']->getAttribute(self::fixtureClass('PropertyAttribute'))?->targetName);
     }
 
-    public function testAutoloadFailureIsReportedNotThrown(): void
+    #[Test]
+    public function autoloadFailureIsReportedNotThrown(): void
     {
         // Loading a class whose parent does not exist raises \Error inside the autoloader.
         $dir = $this->temporaryDirectory();
@@ -96,7 +102,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertStringContainsString('MissingParent', $result->getErrors()['KcBroken\\Broken']);
     }
 
-    public function testClassesTheAutoloaderCannotFindAreSkipped(): void
+    #[Test]
+    public function classesTheAutoloaderCannotFindAreSkipped(): void
     {
         $dir = $this->temporaryDirectory();
         file_put_contents($dir . '/Ghost.php', "<?php\nnamespace KcGhost;\nclass Ghost {}\n");
@@ -107,14 +114,16 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertFalse($result->hasErrors());
     }
 
-    public function testFiltersApplyToReflectedMetadata(): void
+    #[Test]
+    public function filtersApplyToReflectedMetadata(): void
     {
         $result = $this->scanner->addFilter(new StructuralFilter(isTrait: true))->scan([self::fixturePath()]);
 
         self::assertSame([self::fixtureClass('SampleTrait')], array_keys($result->getClasses()));
     }
 
-    public function testCacheHitReturnsTheSameInstanceUntilCleared(): void
+    #[Test]
+    public function cacheHitReturnsTheSameInstanceUntilCleared(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
         $first = $this->scanner->scan([self::fixturePath()]);
@@ -125,7 +134,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertNotSame($first, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testEveryMemberShapeIsMapped(): void
+    #[Test]
+    public function everyMemberShapeIsMapped(): void
     {
         $fqcn = 'KaririCode\\ClassDiscovery\\Tests\\Support\\Specimen\\MemberVariety';
         $meta = $this->scanner->scan([self::projectRoot() . '/tests/Support/Specimen/MemberVariety.php'])->getClass($fqcn);
@@ -149,7 +159,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertFalse($meta->properties['untyped']->isPromoted);
     }
 
-    public function testAttributesAreInstantiatedOnEveryTarget(): void
+    #[Test]
+    public function attributesAreInstantiatedOnEveryTarget(): void
     {
         $meta = $this->reflected($this->scanner->scan([self::fixturePath('AttributedClass.php')])->getClasses(), 'AttributedClass');
 
@@ -160,7 +171,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertInstanceOf(PropertyAttribute::class, $meta->properties['field']->getAttribute(self::fixtureClass('PropertyAttribute'))?->instance);
     }
 
-    public function testAttributeThatCannotBeInstantiatedKeepsItsArguments(): void
+    #[Test]
+    public function attributeThatCannotBeInstantiatedKeepsItsArguments(): void
     {
         $result = $this->scanner->scan([self::projectRoot() . '/tests/Support/Specimen/MisplacedAttribute.php']);
         $method = $result->getClass('KaririCode\\ClassDiscovery\\Tests\\Support\\Specimen\\MisplacedAttribute')?->methods['run'];
@@ -173,7 +185,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertFalse($result->hasErrors(), 'a failed instantiation is not a scan error');
     }
 
-    public function testScanDurationIsMeasured(): void
+    #[Test]
+    public function scanDurationIsMeasured(): void
     {
         self::assertGreaterThan(0.0, $this->scanner->scan([self::fixturePath()])->getScanDuration());
     }

@@ -7,13 +7,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Result;
 use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class AttributeMetadataTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testConstructionWithDefaults(): void
+    #[Test]
+    public function constructionWithDefaults(): void
     {
         $attr = new AttributeMetadata(
             name: 'App\\Route',
@@ -27,7 +29,8 @@ final class AttributeMetadataTest extends TestCase
         self::assertNull($attr->targetName);
     }
 
-    public function testConstructionWithAllParameters(): void
+    #[Test]
+    public function constructionWithAllParameters(): void
     {
         $attr = new AttributeMetadata(
             name: 'App\\Route',
@@ -44,7 +47,8 @@ final class AttributeMetadataTest extends TestCase
         self::assertSame('index', $attr->targetName);
     }
 
-    public function testImmutability(): void
+    #[Test]
+    public function isAFinalReadonlyClass(): void
     {
         $attr = self::createAttributeMetadata();
         $ref = new \ReflectionClass($attr);
@@ -53,7 +57,8 @@ final class AttributeMetadataTest extends TestCase
         self::assertTrue($ref->isFinal());
     }
 
-    public function testJsonEncodable(): void
+    #[Test]
+    public function jsonEncodable(): void
     {
         $attr = new AttributeMetadata(
             name: 'App\\Route',

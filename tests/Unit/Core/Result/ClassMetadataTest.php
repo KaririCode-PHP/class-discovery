@@ -6,13 +6,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Result;
 
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ClassMetadataTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testConstructionWithDefaults(): void
+    #[Test]
+    public function constructionWithDefaults(): void
     {
         $meta = new ClassMetadata(
             name: 'App\\Entity\\User',
@@ -39,7 +41,8 @@ final class ClassMetadataTest extends TestCase
         self::assertSame([], $meta->properties);
     }
 
-    public function testFinalReadonlyClass(): void
+    #[Test]
+    public function finalReadonlyClass(): void
     {
         $meta = self::createClassMetadata(
             isFinal: true,
@@ -54,7 +57,8 @@ final class ClassMetadataTest extends TestCase
         self::assertSame('App\\Base\\BaseEntity', $meta->parent);
     }
 
-    public function testHasAttribute(): void
+    #[Test]
+    public function hasAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Entity');
         $meta = self::createClassMetadata(attributes: ['App\\Entity' => $attr]);
@@ -63,7 +67,8 @@ final class ClassMetadataTest extends TestCase
         self::assertFalse($meta->hasAttribute('App\\Route'));
     }
 
-    public function testGetAttribute(): void
+    #[Test]
+    public function getAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Entity');
         $meta = self::createClassMetadata(attributes: ['App\\Entity' => $attr]);
@@ -72,7 +77,8 @@ final class ClassMetadataTest extends TestCase
         self::assertNull($meta->getAttribute('App\\Route'));
     }
 
-    public function testImplementsInterface(): void
+    #[Test]
+    public function implementsInterface(): void
     {
         $meta = self::createClassMetadata(
             interfaces: ['App\\Contract\\Renderable', 'Stringable'],
@@ -83,7 +89,8 @@ final class ClassMetadataTest extends TestCase
         self::assertFalse($meta->implementsInterface('Countable'));
     }
 
-    public function testExtendsClass(): void
+    #[Test]
+    public function extendsClass(): void
     {
         $meta = self::createClassMetadata(parent: 'App\\Base\\AbstractController');
 
@@ -91,14 +98,16 @@ final class ClassMetadataTest extends TestCase
         self::assertFalse($meta->extendsClass('App\\Base\\AbstractService'));
     }
 
-    public function testExtendsClassWithNullParent(): void
+    #[Test]
+    public function extendsClassWithNullParent(): void
     {
         $meta = self::createClassMetadata(parent: null);
 
         self::assertFalse($meta->extendsClass('App\\Base\\Any'));
     }
 
-    public function testImmutability(): void
+    #[Test]
+    public function isAFinalReadonlyClass(): void
     {
         $meta = self::createClassMetadata();
         $ref = new \ReflectionClass($meta);
@@ -107,7 +116,8 @@ final class ClassMetadataTest extends TestCase
         self::assertTrue($ref->isFinal());
     }
 
-    public function testJsonEncodable(): void
+    #[Test]
+    public function jsonEncodable(): void
     {
         $meta = self::createClassMetadata(
             isFinal: true,

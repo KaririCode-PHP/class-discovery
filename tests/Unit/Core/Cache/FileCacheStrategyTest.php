@@ -14,6 +14,7 @@ use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\SettableClock;
 use KaririCode\ClassDiscovery\Tests\Support\WakeupProbe;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class FileCacheStrategyTest extends TestCase
@@ -30,13 +31,15 @@ final class FileCacheStrategyTest extends TestCase
         $this->cache = new FileCacheStrategy($this->cacheDir);
     }
 
-    public function testMissingKeyIsNull(): void
+    #[Test]
+    public function missingKeyIsNull(): void
     {
         self::assertNull($this->cache->get('nonexistent'));
         self::assertFalse($this->cache->has('nonexistent'));
     }
 
-    public function testRoundTripPreservesTheResult(): void
+    #[Test]
+    public function roundTripPreservesTheResult(): void
     {
         $this->cache->set('scan', new DiscoveryResult(['App\\A' => self::createClassMetadata(name: 'App\\A')], [], 0.05));
 
@@ -47,7 +50,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertTrue($this->cache->has('scan'));
     }
 
-    public function testDeleteAndClear(): void
+    #[Test]
+    public function deleteAndClear(): void
     {
         $this->cache->set('a', new DiscoveryResult());
         $this->cache->set('b', new DiscoveryResult());
@@ -60,31 +64,35 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFalse($this->cache->has('b'));
     }
 
-    public function testPersistsAcrossInstances(): void
+    #[Test]
+    public function persistsAcrossInstances(): void
     {
         $this->cache->set('persist', new DiscoveryResult(['App\\X' => self::createClassMetadata(name: 'App\\X')]));
 
         self::assertTrue(new FileCacheStrategy($this->cacheDir)->get('persist')?->hasClass('App\\X'));
     }
 
-    public function testCreatesAPrivateDirectory(): void
+    #[Test]
+    public function createsAPrivateDirectory(): void
     {
         self::assertSame(0o700, fileperms($this->cacheDir) & 0o777);
     }
 
-    public function testRefusesAWorldWritableDirectory(): void
+    #[Test]
+    public function refusesAWorldWritableDirectory(): void
     {
         $dir = $this->temporaryDirectory();
         chmod($dir, 0o777);
 
         $this->expectException(DiscoveryException::class);
         $this->expectExceptionCode(8721);
-        $this->expectExceptionMessage('world-writable');
+        $this->expectExceptionMessage('writable by every user');
 
         new FileCacheStrategy($dir);
     }
 
-    public function testRefusesASymlinkedDirectory(): void
+    #[Test]
+    public function refusesASymlinkedDirectory(): void
     {
         $link = $this->temporaryDirectory() . '/link';
         symlink($this->temporaryDirectory(), $link);
@@ -96,7 +104,8 @@ final class FileCacheStrategyTest extends TestCase
         new FileCacheStrategy($link);
     }
 
-    public function testObjectInjectionPayloadIsNeverInstantiated(): void
+    #[Test]
+    public function objectInjectionPayloadIsNeverInstantiated(): void
     {
         WakeupProbe::$woken = false;
         $file = $this->storeThenTamper(serialize(['result' => new WakeupProbe(), 'expires' => 0]));
@@ -112,7 +121,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function testEntryWithAnUnrestorableArgumentObjectIsAMiss(): void
+    #[Test]
+    public function entryWithAnUnrestorableArgumentObjectIsAMiss(): void
     {
         $this->cache->set('k', $this->resultWithArgument(new \ArrayObject([1, 2])));
 
@@ -120,7 +130,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
     }
 
-    public function testEnumArgumentsSurviveTheRoundTrip(): void
+    #[Test]
+    public function enumArgumentsSurviveTheRoundTrip(): void
     {
         $this->cache->set('k', $this->resultWithArgument(SampleEnum::Active));
 
@@ -129,7 +140,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertSame(SampleEnum::Active, $cached->getClass('App\\A')?->getAttribute('App\\Route')?->arguments['value']);
     }
 
-    public function testKeysCannotAddressPathsOutsideTheDirectory(): void
+    #[Test]
+    public function keysCannotAddressPathsOutsideTheDirectory(): void
     {
         $this->cache->set('../../escape', new DiscoveryResult());
 
@@ -138,7 +150,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertTrue($this->cache->has('../../escape'));
     }
 
-    public function testExpiredEntryIsPurged(): void
+    #[Test]
+    public function expiredEntryIsPurged(): void
     {
         $file = $this->storeThenTamper(serialize(['result' => new DiscoveryResult(), 'expires' => time() - 60]));
 
@@ -146,7 +159,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function testMalformedEntryIsPurged(): void
+    #[Test]
+    public function malformedEntryIsPurged(): void
     {
         $file = $this->storeThenTamper('not a serialized entry');
 
@@ -154,7 +168,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFileDoesNotExist($file);
     }
 
-    public function testNonPositiveTtlNeverExpiresAndPositiveTtlIsHonoured(): void
+    #[Test]
+    public function nonPositiveTtlNeverExpiresAndPositiveTtlIsHonoured(): void
     {
         $this->cache->set('forever', new DiscoveryResult(), 0);
         $this->cache->set('negative', new DiscoveryResult(), -5);
@@ -165,7 +180,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertNotNull($this->cache->get('hour'));
     }
 
-    public function testFutureAndZeroExpiryAreServed(): void
+    #[Test]
+    public function futureAndZeroExpiryAreServed(): void
     {
         $this->storeThenTamper(serialize(['result' => new DiscoveryResult(), 'expires' => time() + 60]));
         self::assertNotNull($this->cache->get('k'));
@@ -174,7 +190,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertNotNull($this->cache->get('k'));
     }
 
-    public function testUnrestorableObjectsNestedInMemberAttributesAreDetected(): void
+    #[Test]
+    public function unrestorableObjectsNestedInMemberAttributesAreDetected(): void
     {
         $nested = self::createAttributeMetadata(name: 'App\\Route', arguments: ['deep' => ['deeper' => [new \ArrayObject()]]]);
 
@@ -191,7 +208,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertNull($this->cache->get('property'));
     }
 
-    public function testScalarArgumentsAreServedFromCache(): void
+    #[Test]
+    public function scalarArgumentsAreServedFromCache(): void
     {
         $this->cache->set('k', $this->resultWithArgument(['methods' => ['GET', 'POST'], 'priority' => 5]));
 
@@ -201,7 +219,8 @@ final class FileCacheStrategyTest extends TestCase
         );
     }
 
-    public function testClearOnlyRemovesCacheEntries(): void
+    #[Test]
+    public function clearOnlyRemovesCacheEntries(): void
     {
         file_put_contents($this->cacheDir . '/keep.txt', 'not a cache entry');
         $this->cache->set('a', new DiscoveryResult());
@@ -212,14 +231,16 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFalse($this->cache->has('a'));
     }
 
-    public function testDeletingAMissingKeyIsANoOp(): void
+    #[Test]
+    public function deletingAMissingKeyIsANoOp(): void
     {
         $this->cache->delete('never-stored');
 
         self::assertFalse($this->cache->has('never-stored'));
     }
 
-    public function testEntryWithAnUnrestorableAttributeInstanceIsAMiss(): void
+    #[Test]
+    public function entryWithAnUnrestorableAttributeInstanceIsAMiss(): void
     {
         // ReflectionScanner stores attribute instances; their classes are not on the allow-list.
         $attribute = self::createAttributeMetadata(name: 'App\\Route', instance: new \ArrayObject(['path' => '/']));
@@ -229,7 +250,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
     }
 
-    public function testUncreatableDirectoryFailsClosedWithoutAWarning(): void
+    #[Test]
+    public function uncreatableDirectoryFailsClosedWithoutAWarning(): void
     {
         $blocker = $this->temporaryDirectory() . '/blocker';
         file_put_contents($blocker, 'a file where the directory should go');
@@ -262,7 +284,8 @@ final class FileCacheStrategyTest extends TestCase
         return new DiscoveryResult(['App\\A' => self::createClassMetadata(name: 'App\\A', attributes: ['App\\Route' => $attribute])]);
     }
 
-    public function testEntryIsServedUntilItsTtlElapsesThenPurged(): void
+    #[Test]
+    public function entryIsServedUntilItsTtlElapsesThenPurged(): void
     {
         $clock = new SettableClock();
         $cache = new FileCacheStrategy($this->temporaryDirectory() . '/clocked', $clock);
@@ -276,7 +299,8 @@ final class FileCacheStrategyTest extends TestCase
         self::assertFalse($cache->has('k'));
     }
 
-    public function testZeroTtlNeverExpires(): void
+    #[Test]
+    public function zeroTtlNeverExpires(): void
     {
         $clock = new SettableClock();
         $cache = new FileCacheStrategy($this->temporaryDirectory() . '/clocked', $clock);
