@@ -140,9 +140,9 @@ Result classes):
 - **E-002** — no property hooks on any Result-class property (`ReflectionProperty::hasHooks()`).
 
 ### Source conformance confirmed (no change needed)
-- E-001: `src/Result/*` declares no `toArray`/`jsonSerialize` and implements no
+- E-001: `src/Core/Result/*` declares no `toArray`/`jsonSerialize` and implements no
   `JsonSerializable` (the only textual hit is an explanatory docblock).
-- E-002: no property hooks anywhere in `src/Result/`.
+- E-002: no property hooks anywhere in `src/Core/Result/`.
 - P1: all five Result classes are `final readonly`; `filter()`/`merge()` return new instances.
 - E-003: `AttributeTarget: int` (backed, justified); `ScannerType` pure — covered by the enum tests.
 

@@ -390,11 +390,12 @@ The provider implements `KaririCode\Contract\DI\ServiceProvider`, so it works wi
 ```
 src/
 ├── Contract/      7 interfaces (ISP-compliant)
-├── Scanner/       4 scanners · PSR-4 resolver · token engine (TokenStream, ImportTable, ClassBodyParser)
-├── Result/        5 final readonly DPOs (ARFA 1.3 P1)
-├── Filter/        5 composable predicates (AND/OR)
-├── Cache/         3 cache strategies (Chain, Memory, File) · PSR-20 SystemClock
-├── Analyzer/      graph builder · cycle search · DependencyGraph/DependencyCycle value objects
+├── Core/
+│   ├── Scanner/   4 scanners · PSR-4 resolver · token engine (TokenStream, ImportTable, ClassBodyParser)
+│   ├── Result/    5 final readonly DPOs (ARFA 1.3 P1)
+│   ├── Filter/    5 composable predicates (AND/OR)
+│   ├── Cache/     3 cache strategies (Chain, Memory, File) · PSR-20 SystemClock
+│   └── Analyzer/  graph builder · cycle search · DependencyGraph/DependencyCycle value objects
 ├── Integration/   PSR-16 bridge · Configurator bridge
 ├── Provider/      ClassDiscoveryServiceProvider (kariricode/contract)
 ├── Enum/          AttributeTarget (backed) · Visibility
@@ -551,7 +552,7 @@ composer quality   # must pass before opening a PR
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. Install it once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

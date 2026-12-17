@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Unit\Integration;
 
-use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\DataProvider;

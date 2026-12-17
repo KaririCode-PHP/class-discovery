@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\TestCase;

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Unit\Provider;
 
-use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
-use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
 use KaririCode\ClassDiscovery\Contract\AttributeScanner;
 use KaririCode\ClassDiscovery\Contract\Scanner;
+use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
 use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
-use KaririCode\ClassDiscovery\Tests\Double\InMemoryContainer;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
+use KaririCode\ClassDiscovery\Tests\Support\InMemoryContainer;
 use PHPUnit\Framework\TestCase;
 
 final class ClassDiscoveryServiceProviderTest extends TestCase

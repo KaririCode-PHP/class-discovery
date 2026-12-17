@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
-use KaririCode\ClassDiscovery\Scanner\ComposerNamespaceResolver;
+use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\TestCase;
 
@@ -27,11 +27,11 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
             composerJsonPath: $this->projectRoot . '/composer.json',
         );
 
-        $filePath = $this->projectRoot . '/src/Scanner/FileScanner.php';
+        $filePath = $this->projectRoot . '/src/Core/Scanner/FileScanner.php';
 
         $fqcn = $resolver->resolve($filePath);
 
-        self::assertSame('KaririCode\\ClassDiscovery\\Scanner\\FileScanner', $fqcn);
+        self::assertSame('KaririCode\\ClassDiscovery\\Core\\Scanner\\FileScanner', $fqcn);
     }
 
     public function testResolvesNestedNamespace(): void
@@ -40,10 +40,10 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
             composerJsonPath: $this->projectRoot . '/composer.json',
         );
 
-        $filePath = $this->projectRoot . '/src/Result/ClassMetadata.php';
+        $filePath = $this->projectRoot . '/src/Core/Result/ClassMetadata.php';
 
         self::assertSame(
-            'KaririCode\\ClassDiscovery\\Result\\ClassMetadata',
+            'KaririCode\\ClassDiscovery\\Core\\Result\\ClassMetadata',
             $resolver->resolve($filePath),
         );
     }
@@ -94,11 +94,11 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
             composerJsonPath: $this->projectRoot . '/composer.json',
         );
 
-        $fqcn = $resolver->resolve($this->projectRoot . '/src/Cache/MemoryCacheStrategy.php');
+        $fqcn = $resolver->resolve($this->projectRoot . '/src/Core/Cache/MemoryCacheStrategy.php');
 
         // Should NOT produce "KaririCode\ClassDiscoveryCacheMemoryCacheStrategy"
         self::assertSame(
-            'KaririCode\\ClassDiscovery\\Cache\\MemoryCacheStrategy',
+            'KaririCode\\ClassDiscovery\\Core\\Cache\\MemoryCacheStrategy',
             $fqcn,
         );
 
@@ -118,8 +118,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         }
 
         self::assertSame(
-            'KaririCode\\ClassDiscovery\\Scanner\\FileScanner',
-            $resolver->resolve($this->projectRoot . '/src/Scanner/FileScanner.php'),
+            'KaririCode\\ClassDiscovery\\Core\\Scanner\\FileScanner',
+            $resolver->resolve($this->projectRoot . '/src/Core/Scanner/FileScanner.php'),
         );
     }
 
@@ -141,7 +141,7 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
     {
         $resolver = new ComposerNamespaceResolver('/nonexistent/composer.json');
 
-        self::assertNull($resolver->resolve($this->projectRoot . '/src/Scanner/FileScanner.php'));
+        self::assertNull($resolver->resolve($this->projectRoot . '/src/Core/Scanner/FileScanner.php'));
     }
 
     public function testManualMappingToAnExistingDirectory(): void
@@ -257,7 +257,7 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         }
 
         // Walking up from the temp directory never reaches this project's composer.json.
-        self::assertNull($resolver->resolve($this->projectRoot . '/src/Scanner/FileScanner.php'));
+        self::assertNull($resolver->resolve($this->projectRoot . '/src/Core/Scanner/FileScanner.php'));
     }
 
     /**

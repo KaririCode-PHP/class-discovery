@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Contract;
 
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 
 /**
  * Immutable container for class discovery scan results.

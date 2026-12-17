@@ -50,9 +50,9 @@ final readonly class CacheBridge implements CacheStrategy
     public function set(string $key, DiscoveryResult $result, int $ttl = 3600): void
     {
         $this->simpleCache->set(
-            $this->prefix . $key,
-            $result,
-            $ttl > 0 ? $ttl : null,
+            key: $this->prefix . $key,
+            value: $result,
+            ttl: $ttl > 0 ? $ttl : null,
         );
     }
 

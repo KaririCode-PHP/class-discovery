@@ -9,7 +9,7 @@ declare(strict_types=1);
  * this package's src/, a fixed tree of files.
  */
 
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 

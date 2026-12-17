@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Unit\Integration;
 
+use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Integration\CacheBridge;
-use KaririCode\ClassDiscovery\Result\DiscoveryResult;
-use KaririCode\ClassDiscovery\Tests\Double\InMemorySimpleCache;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use KaririCode\ClassDiscovery\Tests\Support\InMemorySimpleCache;
 use PHPUnit\Framework\TestCase;
 
 final class CacheBridgeTest extends TestCase

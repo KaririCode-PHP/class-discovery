@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\TestCase;
 

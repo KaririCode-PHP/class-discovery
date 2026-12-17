@@ -41,49 +41,50 @@ src/
 │   ├── ClassFilter         Filter predicate
 │   ├── CacheStrategy       Cache abstraction
 │   └── NamespaceResolver   PSR-4 FQCN resolution
-├── Scanner/            5 implementations
-│   ├── FileScanner              Token-based core engine (final)
-│   ├── AttributeScanner         Composes FileScanner + attribute filtering
-│   ├── DirectoryScanner         Composes FileScanner + traversal constraints
-│   ├── ReflectionScanner        Runtime reflection (requires class loading)
-│   ├── ComposerNamespaceResolver   PSR-4 resolution from composer.json
-│   ├── TokenStream              Token navigation; extractors return the last consumed index (@internal)
-│   ├── ImportTable              PHP class-name resolution for token mode (@internal)
-│   ├── ClassBodyParser          Members and their attributes from tokens (@internal)
-│   └── ScanCacheKey             Configuration-sensitive cache key (@internal)
-├── Result/             5 readonly DPOs
-│   ├── DiscoveryResult     Immutable scan result container
-│   ├── ClassMetadata       Per-class metadata snapshot
-│   ├── MethodMetadata      Per-method metadata snapshot
-│   ├── PropertyMetadata    Per-property metadata snapshot
-│   └── AttributeMetadata   Per-attribute metadata snapshot; `instance` in reflection mode
-├── Filter/             5 filters
-│   ├── AttributeFilter     Filter by attribute presence (OR)
-│   ├── InterfaceFilter     Filter by interface implementation
-│   ├── NamespaceFilter     Filter by namespace, whole segments
-│   ├── StructuralFilter    Filter by class modifiers (final, abstract, readonly, etc.)
-│   └── CompositeFilter     Combine filters with AND/OR logic
-├── Cache/              3 strategies
-│   ├── MemoryCacheStrategy     Request-scoped (dev/test)
-│   ├── FileCacheStrategy       Disk-based with atomic writes (production)
-│   └── ChainCacheStrategy      Multi-tier with promotion (L1→L2)
-├── Analyzer/           2 analyzers
-│   ├── DependencyAnalyzer      Builds the dependency graph (stateless)
-│   ├── DependencyGraph         Value object: FQCN → dependencies
-│   ├── DependencyCycle         Value object: one cycle, chain() for messages
-│   ├── CycleSearch             One DFS run's state (@internal)
-│   └── CircularDetector        Cycle detection with reporting
+├── Core/
+│   ├── Scanner/        5 implementations
+│   │   ├── FileScanner          Token-based core engine (final)
+│   │   ├── AttributeScanner     Composes FileScanner + attribute filtering
+│   │   ├── DirectoryScanner     Composes FileScanner + traversal constraints
+│   │   ├── ReflectionScanner    Runtime reflection (requires class loading)
+│   │   ├── ComposerNamespaceResolver  PSR-4 resolution from composer.json
+│   │   ├── TokenStream          Token navigation; extractors return the last consumed index (@internal)
+│   │   ├── ImportTable          PHP class-name resolution for token mode (@internal)
+│   │   ├── ClassBodyParser      Members and their attributes from tokens (@internal)
+│   │   └── ScanCacheKey         Configuration-sensitive cache key (@internal)
+│   ├── Result/         5 readonly DPOs
+│   │   ├── DiscoveryResult  Immutable scan result container
+│   │   ├── ClassMetadata   Per-class metadata snapshot
+│   │   ├── MethodMetadata  Per-method metadata snapshot
+│   │   ├── PropertyMetadata  Per-property metadata snapshot
+│   │   └── AttributeMetadata  Per-attribute metadata snapshot; `instance` in reflection mode
+│   ├── Filter/         5 filters
+│   │   ├── AttributeFilter  Filter by attribute presence (OR)
+│   │   ├── InterfaceFilter  Filter by interface implementation
+│   │   ├── NamespaceFilter  Filter by namespace, whole segments
+│   │   ├── StructuralFilter  Filter by class modifiers (final, abstract, readonly, etc.)
+│   │   └── CompositeFilter  Combine filters with AND/OR logic
+│   ├── Cache/          3 strategies
+│   │   ├── MemoryCacheStrategy  Request-scoped (dev/test)
+│   │   ├── FileCacheStrategy   Disk-based with atomic writes (production)
+│   │   └── ChainCacheStrategy  Multi-tier with promotion (L1→L2)
+│   └── Analyzer/       2 analyzers
+│       ├── DependencyAnalyzer  Builds the dependency graph (stateless)
+│       ├── DependencyGraph     Value object: FQCN → dependencies
+│       ├── DependencyCycle     Value object: one cycle, chain() for messages
+│       ├── CycleSearch         One DFS run's state (@internal)
+│       └── CircularDetector    Cycle detection with reporting
 ├── Provider/
 │   └── ClassDiscoveryServiceProvider  contract DI\ServiceProvider; lazy bindings
 ├── Integration/        3 bridges
 │   ├── CacheBridge             PSR-16 adapter
-│   ├── ConfiguratorBridge      KaririCode\Configurator adapter
+│   └── ConfiguratorBridge      KaririCode\Configurator adapter
 ├── Enum/               2 enums
 │   ├── AttributeTarget         Backed (int) — maps Attribute::TARGET_*
 │   └── Visibility             Backed by the keyword: JSON form of the DPOs (E-001)
 └── Exception/          1 exception class
     ├── DiscoveryException      abstract; implements Contract\Exception\ExceptionInterface
-    └── 7 final exceptions      one contract family each; codes 8701–8740
+    └── 7  final exceptions      one contract family each; codes 8701–8740
 ```
 
 ### §3.2 Composition Graph

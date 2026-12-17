@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
-use KaririCode\ClassDiscovery\Filter\StructuralFilter;
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Tests\Fixture\SampleAttribute;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use PHPUnit\Framework\TestCase;

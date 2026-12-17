@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests;
 
+use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Result\MethodMetadata;
+use KaririCode\ClassDiscovery\Core\Result\PropertyMetadata;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
-use KaririCode\ClassDiscovery\Result\AttributeMetadata;
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
-use KaririCode\ClassDiscovery\Result\MethodMetadata;
-use KaririCode\ClassDiscovery\Result\PropertyMetadata;
 
 /**
  * Factory methods for test metadata with safe defaults: each test states only
