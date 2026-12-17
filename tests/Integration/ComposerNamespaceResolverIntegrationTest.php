@@ -6,6 +6,7 @@ namespace KaririCode\ClassDiscovery\Tests\Integration;
 
 use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ComposerNamespaceResolverIntegrationTest extends TestCase
@@ -21,7 +22,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         $this->projectRoot = $root;
     }
 
-    public function testResolvesFromProjectComposerJson(): void
+    #[Test]
+    public function resolvesFromProjectComposerJson(): void
     {
         $resolver = new ComposerNamespaceResolver(
             composerJsonPath: $this->projectRoot . '/composer.json',
@@ -34,7 +36,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('KaririCode\\ClassDiscovery\\Core\\Scanner\\FileScanner', $fqcn);
     }
 
-    public function testResolvesNestedNamespace(): void
+    #[Test]
+    public function resolvesNestedNamespace(): void
     {
         $resolver = new ComposerNamespaceResolver(
             composerJsonPath: $this->projectRoot . '/composer.json',
@@ -48,7 +51,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         );
     }
 
-    public function testResolvesDevAutoload(): void
+    #[Test]
+    public function resolvesDevAutoload(): void
     {
         $resolver = new ComposerNamespaceResolver(
             composerJsonPath: $this->projectRoot . '/composer.json',
@@ -63,7 +67,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         );
     }
 
-    public function testReturnsNullForUnmappedFile(): void
+    #[Test]
+    public function returnsNullForUnmappedFile(): void
     {
         $resolver = new ComposerNamespaceResolver(
             composerJsonPath: $this->projectRoot . '/composer.json',
@@ -74,7 +79,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertNull($fqcn);
     }
 
-    public function testAddManualMapping(): void
+    #[Test]
+    public function addManualMapping(): void
     {
         $resolver = new ComposerNamespaceResolver(
             composerJsonPath: $this->projectRoot . '/composer.json',
@@ -87,7 +93,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertNull($resolver->resolve('/custom/path/SomeClass.php'));
     }
 
-    public function testResolvesWithSeparator(): void
+    #[Test]
+    public function resolvesWithSeparator(): void
     {
         // BUG-002 fix verification: namespace separator between prefix and class
         $resolver = new ComposerNamespaceResolver(
@@ -106,7 +113,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertStringNotContainsString('\\\\\\', $fqcn);
     }
 
-    public function testAutoDetectsComposerJsonFromTheWorkingDirectory(): void
+    #[Test]
+    public function autoDetectsComposerJsonFromTheWorkingDirectory(): void
     {
         $cwd = (string) getcwd();
         chdir($this->projectRoot . '/tests/Fixture/Nested');
@@ -123,28 +131,32 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         );
     }
 
-    public function testDevAutoloadIsExcludedByDefault(): void
+    #[Test]
+    public function devAutoloadIsExcludedByDefault(): void
     {
         $resolver = new ComposerNamespaceResolver($this->projectRoot . '/composer.json');
 
         self::assertNull($resolver->resolve($this->projectRoot . '/tests/MetadataFactory.php'));
     }
 
-    public function testExplicitPathWinsOverTheWorkingDirectory(): void
+    #[Test]
+    public function explicitPathWinsOverTheWorkingDirectory(): void
     {
         $project = $this->project(['Acme\\' => 'src/'], ['src/Widget.php']);
 
         self::assertSame('Acme\\Widget', new ComposerNamespaceResolver($project . '/composer.json')->resolve($project . '/src/Widget.php'));
     }
 
-    public function testMissingComposerJsonYieldsNoMappings(): void
+    #[Test]
+    public function missingComposerJsonYieldsNoMappings(): void
     {
         $resolver = new ComposerNamespaceResolver('/nonexistent/composer.json');
 
         self::assertNull($resolver->resolve($this->projectRoot . '/src/Core/Scanner/FileScanner.php'));
     }
 
-    public function testManualMappingToAnExistingDirectory(): void
+    #[Test]
+    public function manualMappingToAnExistingDirectory(): void
     {
         $dir = $this->temporaryDirectory();
         mkdir($dir . '/Sub');
@@ -155,7 +167,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('Custom\\Sub\\Thing', $resolver->resolve($dir . '/Sub/Thing.php'));
     }
 
-    public function testSymlinkedComposerJsonResolvesAgainstItsTarget(): void
+    #[Test]
+    public function symlinkedComposerJsonResolvesAgainstItsTarget(): void
     {
         $project = $this->project(['Acme\\' => 'src/'], ['src/Widget.php']);
         $elsewhere = $this->temporaryDirectory();
@@ -164,7 +177,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('Acme\\Widget', new ComposerNamespaceResolver($elsewhere . '/composer.json')->resolve($project . '/src/Widget.php'));
     }
 
-    public function testEveryDirectoryOfAPrefixListIsMapped(): void
+    #[Test]
+    public function everyDirectoryOfAPrefixListIsMapped(): void
     {
         // Regression: mappings were keyed by prefix, so only the last directory of a list survived.
         $project = $this->project(['Acme\\' => ['src/', 'lib/']], ['src/Widget.php', 'lib/Extra.php']);
@@ -174,7 +188,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('Acme\\Extra', $resolver->resolve($project . '/lib/Extra.php'));
     }
 
-    public function testTheDeepestMappedDirectoryWins(): void
+    #[Test]
+    public function theDeepestMappedDirectoryWins(): void
     {
         // Regression: the first matching directory won, so src/ swallowed src/Legacy/.
         $project = $this->project(['App\\' => 'src/', 'Legacy\\' => 'src/Legacy/'], ['src/Legacy/Old.php', 'src/New.php']);
@@ -184,7 +199,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('App\\New', $resolver->resolve($project . '/src/New.php'));
     }
 
-    public function testFallbackPrefixProducesAnUnqualifiedName(): void
+    #[Test]
+    public function fallbackPrefixProducesAnUnqualifiedName(): void
     {
         // Regression: the empty PSR-4 prefix produced '\Widget'.
         $project = $this->project(['' => 'src/'], ['src/Widget.php']);
@@ -192,21 +208,24 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertSame('Widget', new ComposerNamespaceResolver($project . '/composer.json')->resolve($project . '/src/Widget.php'));
     }
 
-    public function testNonPhpFilesDoNotResolve(): void
+    #[Test]
+    public function nonPhpFilesDoNotResolve(): void
     {
         $project = $this->project(['Acme\\' => 'src/'], ['src/README.txt']);
 
         self::assertNull(new ComposerNamespaceResolver($project . '/composer.json')->resolve($project . '/src/README.txt'));
     }
 
-    public function testMalformedEntriesAreIgnored(): void
+    #[Test]
+    public function malformedEntriesAreIgnored(): void
     {
         $project = $this->project(['Acme\\' => 'src/', 'Bad\\' => 42, 'Gone\\' => 'missing/'], ['src/Widget.php']);
 
         self::assertSame('Acme\\Widget', new ComposerNamespaceResolver($project . '/composer.json')->resolve($project . '/src/Widget.php'));
     }
 
-    public function testInvalidJsonYieldsNoMappings(): void
+    #[Test]
+    public function invalidJsonYieldsNoMappings(): void
     {
         $dir = $this->temporaryDirectory();
         file_put_contents($dir . '/composer.json', '{ "autoload": ');
@@ -216,7 +235,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertNull(new ComposerNamespaceResolver($dir . '/composer.json')->resolve($dir . '/src/Widget.php'));
     }
 
-    public function testComposerJsonWithoutAutoloadYieldsNoMappings(): void
+    #[Test]
+    public function composerJsonWithoutAutoloadYieldsNoMappings(): void
     {
         $dir = $this->temporaryDirectory();
         file_put_contents($dir . '/composer.json', '{"name": "acme/empty"}');
@@ -226,7 +246,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         self::assertNull(new ComposerNamespaceResolver($dir . '/composer.json')->resolve($dir . '/src/Widget.php'));
     }
 
-    public function testUnreadableComposerJsonYieldsNoMappingsWithoutAWarning(): void
+    #[Test]
+    public function unreadableComposerJsonYieldsNoMappingsWithoutAWarning(): void
     {
         $project = $this->project(['Acme\\' => 'src/'], ['src/Widget.php']);
         chmod($project . '/composer.json', 0o000);
@@ -243,7 +264,8 @@ final class ComposerNamespaceResolverIntegrationTest extends TestCase
         }
     }
 
-    public function testAutoDetectionStopsAtTheFilesystemRootWhenNothingIsFound(): void
+    #[Test]
+    public function autoDetectionStopsAtTheFilesystemRootWhenNothingIsFound(): void
     {
         $deep = $this->temporaryDirectory() . '/a/b/c';
         mkdir($deep, 0o700, true);

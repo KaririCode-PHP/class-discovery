@@ -236,7 +236,9 @@ final class FileScanner implements ScannerContract
 
             if ($token->is(T_ATTRIBUTE)) {
                 [$names, $i] = $stream->attributeGroup($i);
-                $attributes = [...$attributes, ...$names];
+                foreach ($names as $name) {
+                    $attributes[] = $name;
+                }
             } elseif ($token->is(self::CLASS_MODIFIERS)) {
                 $modifiers[] = $token->id;
             } elseif ($token->is(self::STATEMENT_BOUNDARIES)) {

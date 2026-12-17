@@ -10,13 +10,15 @@ use KaririCode\ClassDiscovery\Core\Analyzer\DependencyCycle;
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CircularDetectorTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testReportsCyclesWithoutThrowingByDefault(): void
+    #[Test]
+    public function reportsCyclesWithoutThrowingByDefault(): void
     {
         $detector = new CircularDetector(new DependencyAnalyzer());
 
@@ -26,7 +28,8 @@ final class CircularDetectorTest extends TestCase
         );
     }
 
-    public function testThrowsWithTheFormattedChainWhenConfigured(): void
+    #[Test]
+    public function throwsWithTheFormattedChainWhenConfigured(): void
     {
         $detector = new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true);
 
@@ -37,7 +40,8 @@ final class CircularDetectorTest extends TestCase
         $detector->check(self::mutualDependency());
     }
 
-    public function testAcyclicResultNeitherThrowsNorReports(): void
+    #[Test]
+    public function acyclicResultNeitherThrowsNorReports(): void
     {
         $detector = new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true);
         $result = new DiscoveryResult([

@@ -63,7 +63,9 @@ final readonly class DependencyAnalyzer
 
         $constructor = $metadata->methods['__construct'] ?? null;
         foreach ($constructor->parameters ?? [] as $type) {
-            $names = [...$names, ...$this->classNamesIn($type)];
+            foreach ($this->classNamesIn($type) as $name) {
+                $names[] = $name;
+            }
         }
 
         return array_values(array_unique(array_map(

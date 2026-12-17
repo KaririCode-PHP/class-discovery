@@ -9,6 +9,7 @@ use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
 use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Tests\Fixture\SampleAttribute;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,19 +27,22 @@ final class AttributeScannerIntegrationTest extends TestCase
         $this->scanner = new AttributeScanner();
     }
 
-    public function testPlainScanDiscoversEveryFixture(): void
+    #[Test]
+    public function plainScanDiscoversEveryFixture(): void
     {
         self::assertCount(12, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testScanForAttributeFindsOnlyAnnotatedClasses(): void
+    #[Test]
+    public function scanForAttributeFindsOnlyAnnotatedClasses(): void
     {
         $result = $this->scanner->scanForAttribute(self::fixtureClass('SampleAttribute'), [self::fixturePath()]);
 
         self::assertSame([self::fixtureClass('AttributedClass')], array_keys($result->getClasses()));
     }
 
-    public function testScanForAttributesUsesOrSemantics(): void
+    #[Test]
+    public function scanForAttributesUsesOrSemantics(): void
     {
         $result = $this->scanner->scanForAttributes([self::fixtureClass('SampleAttribute'), 'Attribute'], [self::fixturePath()]);
 
@@ -46,12 +50,14 @@ final class AttributeScannerIntegrationTest extends TestCase
         self::assertCount(4, $result);
     }
 
-    public function testUnknownAttributeFindsNothing(): void
+    #[Test]
+    public function unknownAttributeFindsNothing(): void
     {
         self::assertCount(0, $this->scanner->scanForAttribute('TotallyAbsentAttribute', [self::fixturePath()]));
     }
 
-    public function testAttributeOfOneCallNeverNarrowsTheNext(): void
+    #[Test]
+    public function attributeOfOneCallNeverNarrowsTheNext(): void
     {
         // Regression (SRC-002): filters used to accumulate, so the second call required BOTH attributes.
         $this->scanner->scanForAttribute('TotallyAbsentAttribute', [self::fixturePath()]);
@@ -59,7 +65,8 @@ final class AttributeScannerIntegrationTest extends TestCase
         self::assertCount(1, $this->scanner->scanForAttribute(self::fixtureClass('SampleAttribute'), [self::fixturePath()]));
     }
 
-    public function testPersistentFiltersCombineWithTheCallFilter(): void
+    #[Test]
+    public function persistentFiltersCombineWithTheCallFilter(): void
     {
         $this->scanner->addFilter(new StructuralFilter(isFinal: true));
 
@@ -67,7 +74,8 @@ final class AttributeScannerIntegrationTest extends TestCase
         self::assertCount(3, $this->scanner->scanForAttributes([self::fixtureClass('SampleAttribute'), 'Attribute'], [self::fixturePath()]));
     }
 
-    public function testDifferentAttributesNeverShareACacheEntry(): void
+    #[Test]
+    public function differentAttributesNeverShareACacheEntry(): void
     {
         // Regression: the cache key used only filter class names, so AttributeFilter('A')
         // and AttributeFilter('B') collided in a shared cache.
@@ -77,14 +85,16 @@ final class AttributeScannerIntegrationTest extends TestCase
         self::assertCount(3, $this->scanner->scanForAttribute('Attribute', [self::fixturePath()]));
     }
 
-    public function testClearCacheWithoutACacheIsANoOp(): void
+    #[Test]
+    public function clearCacheWithoutACacheIsANoOp(): void
     {
         $this->scanner->clearCache();
 
         self::assertCount(12, $this->scanner->scan([self::fixturePath()]));
     }
 
-    public function testDiscoverReturnsTheFqcnsOfAnnotatedClasses(): void
+    #[Test]
+    public function discoverReturnsTheFqcnsOfAnnotatedClasses(): void
     {
         self::assertSame(
             [self::fixtureClass('AttributedClass')],
@@ -92,7 +102,8 @@ final class AttributeScannerIntegrationTest extends TestCase
         );
     }
 
-    public function testDiscoverServesAsTheTypedClosureObservabilityConsumes(): void
+    #[Test]
+    public function discoverServesAsTheTypedClosureObservabilityConsumes(): void
     {
         // KC Observability: 'discovery' => $scanner->discover(...), called with Traced::class-style FQCNs
         $finder = $this->scanner->discover(...);
@@ -100,7 +111,8 @@ final class AttributeScannerIntegrationTest extends TestCase
         self::assertSame([self::fixtureClass('AttributedClass')], $finder(SampleAttribute::class, [self::fixturePath()]));
     }
 
-    public function testClearCacheEmptiesTheConfiguredCache(): void
+    #[Test]
+    public function clearCacheEmptiesTheConfiguredCache(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
         $first = $this->scanner->scan([self::fixturePath()]);

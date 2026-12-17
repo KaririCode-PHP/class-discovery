@@ -54,7 +54,9 @@ final readonly class ImportTable
                 $imports = [];
             } elseif ($token->is(T_USE) && self::importsClasses($stream, $i)) {
                 [$statement, $i] = self::statement($stream, $i);
-                $imports = [...$imports, ...self::aliasesIn($statement)];
+                foreach (self::aliasesIn($statement) as $alias => $name) {
+                    $imports[$alias] = $name;
+                }
             }
         }
 

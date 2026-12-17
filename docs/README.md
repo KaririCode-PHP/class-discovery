@@ -13,6 +13,10 @@
 | [ADR-008](adr/ADR-008-metadata-dpos-without-serializable-data.md) | Metadata DPOs do not declare `SerializableData` |
 | [ADR-009](adr/ADR-009-parameter-budget-for-readonly-dpos.md) | Parameter budget and readonly DPO constructors |
 | [ADR-010](adr/ADR-010-toolchain-through-kcode.md) | Toolchain through KaririCode Devkit with the root configs (amends ADR-007) |
+| [ADR-011](adr/ADR-011-specification-4-8-1-failures.md) | Specification 4.8.1: the family of who fixes a failure, typed data, fixed texts; what 4.0.0 completes |
+| [ADR-012](adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) | The instruction lane scans 1,000 generated classes, not this package's `src/` |
+| [Compliance (QD-V480)](quality/QD-V480-COMPLIANCE.md) | Gates against Specification 4.8.1, measured in CI |
+| [Compliance (QD-V460)](quality/QD-V460-COMPLIANCE.md) | Gates against Specification 4.6.0, measured in CI |
 | [Compliance (QD-V433)](quality/QD-V433-COMPLIANCE.md) | Gate status of 2.1.0 — PASS |
 | [Review log](TEST-REVIEW.md) | Findings, fixes and decisions, pass by pass |
 | [Security policy](../SECURITY.md) | Reporting, ASVS scope, threat model |

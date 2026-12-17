@@ -65,10 +65,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
             throw InsecureCacheDirectoryException::uncreatable($this->cacheDirectory);
         }
 
-        $violation = $this->directoryViolation();
-        if ($violation !== null) {
-            throw InsecureCacheDirectoryException::because($this->cacheDirectory, $violation);
-        }
+        $this->refuseAnInsecureDirectory();
     }
 
     public function get(string $key): ?DiscoveryResultContract
@@ -86,7 +83,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
         if (!$entry['result'] instanceof DiscoveryResultContract) {
             $this->purge($path);
 
-            throw CacheIntegrityException::tampered($key, 'Invalid result type');
+            throw CacheIntegrityException::notAResult($key);
         }
 
         return self::isFaithful($entry['result']) ? $entry['result'] : $this->purge($path);
@@ -176,16 +173,17 @@ final readonly class FileCacheStrategy implements CacheStrategy
         return null;
     }
 
-    private function directoryViolation(): ?string
+    private function refuseAnInsecureDirectory(): void
     {
-        $permissions = fileperms($this->cacheDirectory);
+        $directory = $this->cacheDirectory;
+        $permissions = fileperms($directory);
 
-        return match (true) {
-            is_link($this->cacheDirectory) => 'it is a symbolic link',
-            $permissions === false => 'its permissions cannot be read',
-            ($permissions & 0o002) !== 0 => 'it is world-writable',
-            function_exists('posix_geteuid') && fileowner($this->cacheDirectory) !== posix_geteuid()
-                => 'it is owned by another user',
+        match (true) {
+            is_link($directory) => throw InsecureCacheDirectoryException::symbolicLink($directory),
+            $permissions === false => throw InsecureCacheDirectoryException::permissionsUnreadable($directory),
+            ($permissions & 0o002) !== 0 => throw InsecureCacheDirectoryException::worldWritable($directory),
+            function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid()
+                => throw InsecureCacheDirectoryException::ownedByAnotherUser($directory),
             default => null,
         };
     }

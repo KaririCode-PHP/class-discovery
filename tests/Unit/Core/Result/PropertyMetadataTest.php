@@ -8,13 +8,15 @@ use KaririCode\ClassDiscovery\Core\Result\{PropertyMetadata};
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PropertyMetadataTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testConstructionWithDefaults(): void
+    #[Test]
+    public function constructionWithDefaults(): void
     {
         $prop = new PropertyMetadata(name: 'id');
 
@@ -28,7 +30,8 @@ final class PropertyMetadataTest extends TestCase
         self::assertSame([], $prop->attributes);
     }
 
-    public function testConstructionWithAllParameters(): void
+    #[Test]
+    public function constructionWithAllParameters(): void
     {
         $attr = self::createAttributeMetadata(target: AttributeTarget::Property);
         $prop = new PropertyMetadata(
@@ -50,7 +53,8 @@ final class PropertyMetadataTest extends TestCase
         self::assertTrue($prop->isPromoted);
     }
 
-    public function testHasAttribute(): void
+    #[Test]
+    public function hasAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Column');
         $prop = new PropertyMetadata(
@@ -62,7 +66,8 @@ final class PropertyMetadataTest extends TestCase
         self::assertFalse($prop->hasAttribute('App\\Id'));
     }
 
-    public function testGetAttribute(): void
+    #[Test]
+    public function getAttribute(): void
     {
         $attr = self::createAttributeMetadata(name: 'App\\Column');
         $prop = new PropertyMetadata(
@@ -74,7 +79,8 @@ final class PropertyMetadataTest extends TestCase
         self::assertNull($prop->getAttribute('App\\Id'));
     }
 
-    public function testImmutability(): void
+    #[Test]
+    public function isAFinalReadonlyClass(): void
     {
         $prop = self::createPropertyMetadata();
         $ref = new \ReflectionClass($prop);

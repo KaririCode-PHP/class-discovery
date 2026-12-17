@@ -8,13 +8,15 @@ use KaririCode\ClassDiscovery\Contract\ClassFilter;
 use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContract;
 use KaririCode\ClassDiscovery\Core\Result\{ClassMetadata, DiscoveryResult};
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class DiscoveryResultTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testEmptyResult(): void
+    #[Test]
+    public function emptyResult(): void
     {
         $result = new DiscoveryResult();
 
@@ -25,7 +27,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertSame(0.0, $result->getScanDuration());
     }
 
-    public function testResultWithClasses(): void
+    #[Test]
+    public function resultWithClasses(): void
     {
         $classA = self::createClassMetadata(name: 'App\\A');
         $classB = self::createClassMetadata(name: 'App\\B');
@@ -45,7 +48,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertSame(0.05, $result->getScanDuration());
     }
 
-    public function testResultWithErrors(): void
+    #[Test]
+    public function resultWithErrors(): void
     {
         $result = new DiscoveryResult(
             [],
@@ -57,7 +61,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertSame(['/bad/file.php' => 'Parse error'], $result->getErrors());
     }
 
-    public function testFilter(): void
+    #[Test]
+    public function filterKeepsTheClassesTheFilterAccepts(): void
     {
         $final = self::createClassMetadata(name: 'App\\Final', isFinal: true);
         $nonFinal = self::createClassMetadata(name: 'App\\Open', isFinal: false);
@@ -82,7 +87,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertFalse($filtered->hasClass('App\\Open'));
     }
 
-    public function testMerge(): void
+    #[Test]
+    public function mergeReturnsANewResultWithBothClassesErrorsAndDurations(): void
     {
         $classA = self::createClassMetadata(name: 'App\\A');
         $classB = self::createClassMetadata(name: 'App\\B');
@@ -100,7 +106,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertTrue($merged->hasErrors());
     }
 
-    public function testMergeWithContractType(): void
+    #[Test]
+    public function mergeWithContractType(): void
     {
         $classA = self::createClassMetadata(name: 'App\\A');
         $classB = self::createClassMetadata(name: 'App\\B');
@@ -113,7 +120,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertCount(2, $merged);
     }
 
-    public function testCountable(): void
+    #[Test]
+    public function countsItsClasses(): void
     {
         $result = new DiscoveryResult([
             'A' => self::createClassMetadata(name: 'A'),
@@ -124,7 +132,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertCount(3, $result); // Via Countable
     }
 
-    public function testIteratorAggregate(): void
+    #[Test]
+    public function iteratorAggregate(): void
     {
         $classes = [
             'A' => self::createClassMetadata(name: 'A'),
@@ -140,7 +149,8 @@ final class DiscoveryResultTest extends TestCase
         self::assertSame($classes, $iterated);
     }
 
-    public function testImmutability(): void
+    #[Test]
+    public function isAFinalReadonlyClass(): void
     {
         $ref = new \ReflectionClass(DiscoveryResult::class);
 

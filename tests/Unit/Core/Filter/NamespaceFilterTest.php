@@ -6,13 +6,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Filter;
 
 use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class NamespaceFilterTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testAcceptsMatchingPrefix(): void
+    #[Test]
+    public function acceptsMatchingPrefix(): void
     {
         $meta = self::createClassMetadata(namespace: 'App\\Controller');
         $filter = new NamespaceFilter('App\\Controller');
@@ -20,7 +22,8 @@ final class NamespaceFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testAcceptsSubNamespace(): void
+    #[Test]
+    public function acceptsSubNamespace(): void
     {
         $meta = self::createClassMetadata(namespace: 'App\\Controller\\Admin');
         $filter = new NamespaceFilter('App\\Controller');
@@ -28,7 +31,8 @@ final class NamespaceFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testRejectsNonMatchingPrefix(): void
+    #[Test]
+    public function rejectsNonMatchingPrefix(): void
     {
         $meta = self::createClassMetadata(namespace: 'App\\Service');
         $filter = new NamespaceFilter('App\\Controller');
@@ -36,7 +40,8 @@ final class NamespaceFilterTest extends TestCase
         self::assertFalse($filter->accept($meta));
     }
 
-    public function testRootNamespaceMatchesAll(): void
+    #[Test]
+    public function rootNamespaceMatchesAll(): void
     {
         $meta = self::createClassMetadata(namespace: 'App\\Any\\Deep');
         $filter = new NamespaceFilter('App');
@@ -44,7 +49,8 @@ final class NamespaceFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testRejectsSiblingNamespaceSharingThePrefix(): void
+    #[Test]
+    public function rejectsSiblingNamespaceSharingThePrefix(): void
     {
         $filter = new NamespaceFilter('App\\Domain');
 
@@ -52,7 +58,8 @@ final class NamespaceFilterTest extends TestCase
         self::assertFalse($filter->accept(self::createClassMetadata(namespace: 'App\\DomainEvents\\Order')));
     }
 
-    public function testLeadingAndTrailingSeparatorsAreIgnored(): void
+    #[Test]
+    public function leadingAndTrailingSeparatorsAreIgnored(): void
     {
         foreach (['\\App\\Domain', 'App\\Domain\\', '\\App\\Domain\\'] as $prefix) {
             $filter = new NamespaceFilter($prefix);
@@ -63,7 +70,8 @@ final class NamespaceFilterTest extends TestCase
         }
     }
 
-    public function testEmptyPrefixKeepsEveryClass(): void
+    #[Test]
+    public function emptyPrefixKeepsEveryClass(): void
     {
         foreach (['', '\\'] as $prefix) {
             $filter = new NamespaceFilter($prefix);
@@ -73,7 +81,8 @@ final class NamespaceFilterTest extends TestCase
         }
     }
 
-    public function testGlobalNamespaceIsOutsideANamedPrefix(): void
+    #[Test]
+    public function globalNamespaceIsOutsideANamedPrefix(): void
     {
         self::assertFalse(new NamespaceFilter('App')->accept(self::createClassMetadata(namespace: '')));
     }

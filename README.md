@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Finds the classes of a code base, with attribute scanning, caching and dependency analysis.
 
@@ -298,7 +299,7 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 | `DirectoryScanner` | FileScanner + constraints | ❌ Never | ~24 ms | Depth/pattern/symlink-bounded scans |
 | `ReflectionScanner` | `ReflectionClass` | ✅ Required | ~48 ms (29 ms once loaded) | Types, attribute arguments and instances |
 
-\*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values. `composer perf-cachegrind` (kcode perf:cachegrind, where Valgrind is installed) counts the instructions of the same operations in [tools/quality/devkit-instructions.php](tools/quality/devkit-instructions.php) and fails when they grow more than 1% over the baseline committed in [tools/quality/devkit-instructions.json](tools/quality/devkit-instructions.json).
+\*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values. `composer perf-cachegrind` (kcode perf:cachegrind, where Valgrind is installed) counts the instructions of one cold `FileScanner` scan of 1,000 generated classes in [tools/quality/devkit-instructions.php](tools/quality/devkit-instructions.php), with OPcache and without the JIT, and fails when they grow more than 1% over the baseline committed in [tools/quality/devkit-instructions.json](tools/quality/devkit-instructions.json) ([ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md)).
 
 ## Filters
 
@@ -399,7 +400,7 @@ src/
 ├── Integration/   PSR-16 bridge · Configurator bridge
 ├── Provider/      ClassDiscoveryServiceProvider (kariricode/contract)
 ├── Enum/          AttributeTarget (backed) · Visibility
-└── Exception/     abstract DiscoveryException + 7 final exceptions (contract families, 8701–8740)
+└── Exception/     abstract DiscoveryException + 7 final exceptions (the family of who fixes it, 8701–8740)
 ```
 
 ### Key design decisions
@@ -412,6 +413,8 @@ src/
 | Backed enum for attribute targets | Values mirror `Attribute::TARGET_*` | [ADR-004](docs/adr/ADR-004-backed-enum-attribute-target.md) |
 | Composition over inheritance | Scanners compose `FileScanner`; no deep hierarchies | [ADR-005](docs/adr/ADR-005-composition-over-inheritance.md) |
 | Multi-tier cache strategy | Memory (L1) → File (L2), integrity-checked | [ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md) |
+| Failures of Specification 4.8.1 | The family of who fixes it, fixed texts, typed data; 4.0.0 completes the shape | [ADR-011](docs/adr/ADR-011-specification-4-8-1-failures.md) |
+| A generated corpus for the instruction lane | The gate follows the scanner's code, not the size of `src/` | [ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) |
 | Quality toolchain per Spec | Root configs, SHA-pinned CI, SBOM | [ADR-007](docs/adr/ADR-007-quality-toolchain-per-spec.md) |
 | No `SerializableData` on metadata | Attribute arguments and instances have no JSON form | [ADR-008](docs/adr/ADR-008-metadata-dpos-without-serializable-data.md) |
 | Parameter budget for readonly DPOs | Promoted constructors are the data shape | [ADR-009](docs/adr/ADR-009-parameter-budget-for-readonly-dpos.md) |
@@ -421,6 +424,7 @@ src/
 | Document | Covers |
 |---|---|
 | [SPEC-001](docs/spec/SPEC-001-component-specification.md) | Architecture, scanner strategies, security model, error codes, ARFA matrix, measured gate |
+| [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) | Spec 4.8.1 compliance, measured |
 | [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md) | Spec 4.6.0 compliance, measured |
 | [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md) | Spec V4.3.3 compliance status |
 | [Review log](docs/TEST-REVIEW.md) | Findings, fixes and decisions, pass by pass |
@@ -452,7 +456,7 @@ try {
         8701 => handlePathNotFound($e),
         8702 => handleSymlinkEscape($e),       // followed link resolves outside the scan root
         8710, 8711 => handleScanLimit($e),     // depth / file count
-        8720 => handleTamperedCache($e),
+        8720 => handleCorruptedCache($e),
         8721, 8722 => handleCacheDirectory($e),
         8730 => handleCircularDependency($e),
         8740 => handleInvalidConfiguration($e),
@@ -463,11 +467,11 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8700–8799 |
@@ -483,7 +487,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
 | Cache strategies | 3 (Memory, File, Chain) + PSR-16 bridge |
 | PHP version | 8.4+ |
-| ARFA compliance | 1.3 (level 1) · Spec 4.6.0 |
+| ARFA compliance | 1.3 (level 1) · Spec 4.8.1 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map).
@@ -529,6 +533,7 @@ Measured locally for this release; CI runs the same scripts on every push and ta
 
 - [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
 - [Architecture decision records](docs/adr) (10)
+- [QD-V480-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V4.3.3 Compliance — kariricode/class-discovery 2.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 - [Documentation — kariricode/class-discovery](docs/README.md)
@@ -552,9 +557,9 @@ composer quality   # must pass before opening a PR
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. Install it once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
 CI runs the same gate on every push and pull request; dependency changes in a PR also go through GitHub's dependency review. Security reports: see [SECURITY.md](SECURITY.md).

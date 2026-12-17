@@ -14,6 +14,7 @@ use KaririCode\ClassDiscovery\Core\Result\{
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\PureEnum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,7 +42,8 @@ final class ArfaComplianceTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('resultClassProvider')]
-    public function testResultClassesAreFinalAndReadonly(string $class): void
+    #[Test]
+    public function resultClassesAreFinalAndReadonly(string $class): void
     {
         $ref = new \ReflectionClass($class);
 
@@ -55,7 +57,8 @@ final class ArfaComplianceTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('resultClassProvider')]
-    public function testResultClassesHaveNoSerializationShims(string $class): void
+    #[Test]
+    public function resultClassesHaveNoSerializationShims(string $class): void
     {
         self::assertFalse(method_exists($class, 'toArray'), "{$class} must not declare toArray() (ARFA E-001)");
         self::assertFalse(method_exists($class, 'jsonSerialize'), "{$class} must not declare jsonSerialize() (ARFA E-001)");
@@ -68,7 +71,8 @@ final class ArfaComplianceTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('resultClassProvider')]
-    public function testResultClassesHaveNoPropertyHooks(string $class): void
+    #[Test]
+    public function resultClassesHaveNoPropertyHooks(string $class): void
     {
         $ref = new \ReflectionClass($class);
 
@@ -81,7 +85,8 @@ final class ArfaComplianceTest extends TestCase
      * E-001 (positive) — the four public DPOs are natively json-encodable through
      * their public readonly properties, with no serialization interface.
      */
-    public function testDpoJsonEncodesFromPublicProperties(): void
+    #[Test]
+    public function dpoJsonEncodesFromPublicProperties(): void
     {
         $class = self::createClassMetadata(name: 'App\\X', isFinal: true, interfaces: ['Countable']);
 
@@ -112,7 +117,8 @@ final class ArfaComplianceTest extends TestCase
      * @param class-string $class
      */
     #[DataProvider('resultClassProvider')]
-    public function testMetadataDposDoNotDeclareSerializableData(string $class): void
+    #[Test]
+    public function metadataDposDoNotDeclareSerializableData(string $class): void
     {
         self::assertNotContains('KaririCode\\Contract\\SerializableData', class_implements($class) ?: []);
     }
@@ -121,7 +127,8 @@ final class ArfaComplianceTest extends TestCase
      * ADR-008 rationale: a pure enum argument — legal in any attribute — has no JSON form,
      * so the marker's precondition cannot hold for every result.
      */
-    public function testPureEnumArgumentHasNoJsonForm(): void
+    #[Test]
+    public function pureEnumArgumentHasNoJsonForm(): void
     {
         $attribute = self::createAttributeMetadata(arguments: ['visibility' => PureEnum::Shown]);
 

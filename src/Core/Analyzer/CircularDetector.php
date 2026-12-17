@@ -46,10 +46,7 @@ final readonly class CircularDetector
         $cycles = $this->analyzer->detectCircularDependencies($graph);
 
         if ($cycles !== [] && $this->throwOnDetection) {
-            throw CircularDependencyException::chain(implode('; ', array_map(
-                static fn(DependencyCycle $cycle): string => $cycle->chain(),
-                $cycles,
-            )));
+            throw CircularDependencyException::among(...$cycles);
         }
 
         return $cycles;

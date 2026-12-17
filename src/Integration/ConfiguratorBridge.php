@@ -111,12 +111,24 @@ final readonly class ConfiguratorBridge
      */
     private static function arrayValue(string $key, mixed $value): array
     {
-        if (!is_array($value)) {
-            throw InvalidConfigurationException::option(option: $key, expected: 'array', actual: get_debug_type($value));
+        if (!is_array($value) || !self::namesEveryOption($value)) {
+            throw InvalidConfigurationException::notAnArray($key);
         }
 
-        /** @var array<string, mixed> $value */
         return $value;
+    }
+
+    /**
+     * An option has a name: an entry under an integer key names none.
+     *
+     * @param array<array-key, mixed> $value
+     *
+     * @phpstan-assert-if-true array<string, mixed> $value
+     * @psalm-assert-if-true array<string, mixed> $value
+     */
+    private static function namesEveryOption(array $value): bool
+    {
+        return array_all(array_keys($value), static fn(int|string $name): bool => is_string($name));
     }
 
     /**
@@ -131,7 +143,7 @@ final readonly class ConfiguratorBridge
     {
         $int = filter_var($value, FILTER_VALIDATE_INT);
         if ($int === false || is_bool($value)) {
-            throw InvalidConfigurationException::option(option: $key, expected: 'int', actual: get_debug_type($value));
+            throw InvalidConfigurationException::notAnInteger($key);
         }
 
         return $int;
@@ -149,7 +161,7 @@ final readonly class ConfiguratorBridge
     {
         $bool = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
         if ($bool === null) {
-            throw InvalidConfigurationException::option(option: $key, expected: 'bool', actual: get_debug_type($value));
+            throw InvalidConfigurationException::notABoolean($key);
         }
 
         return $bool;
@@ -166,7 +178,7 @@ final readonly class ConfiguratorBridge
     private static function optionalStringValue(string $key, mixed $value): ?string
     {
         if ($value !== null && !is_string($value)) {
-            throw InvalidConfigurationException::option(option: $key, expected: 'string', actual: get_debug_type($value));
+            throw InvalidConfigurationException::notAString($key);
         }
 
         return $value;

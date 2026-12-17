@@ -84,7 +84,7 @@ src/
 │   └── Visibility             Backed by the keyword: JSON form of the DPOs (E-001)
 └── Exception/          1 exception class
     ├── DiscoveryException      abstract; implements Contract\Exception\ExceptionInterface
-    └── 7  final exceptions      one contract family each; codes 8701–8740
+    └── 7  final exceptions      the family of who fixes it; codes 8701–8740
 ```
 
 ### §3.2 Composition Graph
@@ -148,15 +148,23 @@ Block allocated in the ecosystem registry: **8700–8799** (`extra.kariricode.er
 
 | Code | Exception (factory) | Family | Meaning |
 |---|---|---|---|
-| 8701 | `PathNotFoundException::at()` | NotFound | Scan path does not exist |
-| 8702 | `SymlinkEscapeException::outside()` | Runtime | Followed symlink resolves outside the scan root |
-| 8710 | `ScanLimitExceededException::depth()` | Runtime | Directory nesting exceeds the limit |
-| 8711 | `ScanLimitExceededException::files()` | Runtime | File count exceeds the limit |
-| 8720 | `CacheIntegrityException::tampered()` | Runtime | Cache entry decoded to a foreign type (purged first) |
-| 8721 | `InsecureCacheDirectoryException::because()` | Configuration | Cache directory is a symlink, world-writable or foreign-owned |
-| 8722 | `InsecureCacheDirectoryException::uncreatable()` | Configuration | Cache directory cannot be created |
-| 8730 | `CircularDependencyException::chain()` | Runtime | Circular dependency in the class graph |
-| 8740 | `InvalidConfigurationException::option()` | Configuration | Option of the wrong type |
+| 8701 | `PathNotFoundException::at()` | Configuration (NotFound until 4.0.0) | Scan path does not exist; `$path` |
+| 8702 | `SymlinkEscapeException::outside()` | Configuration (Runtime until 4.0.0) | Followed symlink resolves outside the scan root; `$link`, `$target`, `$root` |
+| 8710 | `ScanLimitExceededException::depth()` | Configuration (Runtime until 4.0.0) | Directory nesting exceeds the limit; `$reached`, `$limit` |
+| 8711 | `ScanLimitExceededException::files()` | Configuration (Runtime until 4.0.0) | File count exceeds the limit; `$reached`, `$limit` |
+| 8720 | `CacheIntegrityException::notAResult()` | Runtime | Cache entry decoded to a foreign type (purged first); `$key` |
+| 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, unreadable, world-writable or foreign-owned; `$directory` |
+| 8722 | `InsecureCacheDirectoryException::uncreatable()` | Configuration | Cache directory cannot be created; `$directory` |
+| 8730 | `CircularDependencyException::among()` | Configuration (Runtime until 4.0.0) | Circular dependency in the class graph; `$cycles` |
+| 8740 | `InvalidConfigurationException::notAnArray()`, `::notAnInteger()`, `::notABoolean()`, `::notAString()` | Configuration | Option of the wrong type; `$option` |
+
+Every failure states its rule in a fixed text and keeps what a handler needs
+in a typed property; no text repeats a rejected path or value (Specification
+4.8.1 §8.4, E-047). `CacheIntegrityException::tampered()`,
+`InsecureCacheDirectoryException::because()`, `InvalidConfigurationException::option()`
+and `CircularDependencyException::chain()` are deprecated since 3.1.0 and
+removed in 4.0.0, which also makes the constructors private and gives 8710,
+8711 and 8721, 8722 their own classes (ADR-011).
 
 Codes 1001–1011 of 1.x map as listed in the CHANGELOG; 1002, 1006, 1007 and 1008 were never raised and are retired.
 

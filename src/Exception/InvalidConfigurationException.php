@@ -23,8 +23,57 @@ final class InvalidConfigurationException extends DiscoveryException implements 
 {
     public const int CODE = 8740;
 
+    /** The option of the bridge whose value has the wrong type. */
+    public private(set) string $option = '';
+
+    /**
+     * @deprecated 3.1.0 Private in 4.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-011).
+     */
+    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    {
+        parent::__construct(message: $message, code: $code, previous: $previous);
+    }
+
+    public static function notAnArray(string $option): self
+    {
+        $failure = new self(message: "The option {$option} must be an array of named options.", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
+    }
+
+    public static function notAnInteger(string $option): self
+    {
+        $failure = new self(message: "The option {$option} must be an integer.", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
+    }
+
+    public static function notABoolean(string $option): self
+    {
+        $failure = new self(message: "The option {$option} must be a boolean.", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
+    }
+
+    public static function notAString(string $option): self
+    {
+        $failure = new self(message: "The option {$option} must be a string.", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
+    }
+
+    /**
+     * @deprecated 3.1.0 Removed in 4.0.0; use the named constructor of the type the option needs, which keeps the rejected value out of the text.
+     */
     public static function option(string $option, string $expected, string $actual): self
     {
-        return new self("Invalid configuration option '{$option}': expected {$expected}, got {$actual}", self::CODE);
+        $failure = new self(message: "Invalid configuration option '{$option}': expected {$expected}, got {$actual}", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
     }
 }

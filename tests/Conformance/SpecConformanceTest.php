@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Conformance;
 
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyCycle;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\Contract\Exception\ExceptionInterface;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +23,14 @@ final class SpecConformanceTest extends TestCase
     use FixturePaths;
 
     /** kariricode/contract 2.11.0 exception families (Spec §8.4). */
+    /** Exceptions that keep their 3.0 family beside Configuration until 4.0.0 (ADR-011). */
+    private const array FAMILIES_UNTIL_400 = [
+        'CircularDependencyException' => 2,
+        'PathNotFoundException' => 2,
+        'ScanLimitExceededException' => 2,
+        'SymlinkEscapeException' => 2,
+    ];
+
     private const array CONTRACT_FAMILIES = [
         \KaririCode\Contract\Exception\Validation::class,
         \KaririCode\Contract\Exception\NotFound::class,
@@ -39,7 +49,8 @@ final class SpecConformanceTest extends TestCase
     /** @var list<\ReflectionClass<object>>|null */
     private static ?array $types = null;
 
-    public function testEveryFileDeclaresStrictTypesAndExactlyOneType(): void
+    #[Test]
+    public function everyFileDeclaresStrictTypesAndExactlyOneType(): void
     {
         $files = self::sourceFiles();
 
@@ -50,7 +61,8 @@ final class SpecConformanceTest extends TestCase
         self::assertCount(count($files), self::types(), 'one type per file (PSR-4)');
     }
 
-    public function testNoInterfaceSuffixAndNoManagerHelperOrUtilNames(): void
+    #[Test]
+    public function noInterfaceSuffixAndNoManagerHelperOrUtilNames(): void
     {
         foreach (self::types() as $type) {
             $name = $type->getShortName();
@@ -59,7 +71,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testNoMagicMethodsBesidesTheConstructor(): void
+    #[Test]
+    public function noMagicMethodsBesidesTheConstructor(): void
     {
         foreach (self::types() as $type) {
             foreach ($type->getMethods() as $method) {
@@ -70,7 +83,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testNoSerializationShims(): void
+    #[Test]
+    public function noSerializationShims(): void
     {
         foreach (self::types() as $type) {
             foreach (['toArray', 'fromArray', 'jsonSerialize'] as $method) {
@@ -79,7 +93,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testNoStaticState(): void
+    #[Test]
+    public function noStaticState(): void
     {
         foreach (self::types() as $type) {
             self::assertSame([], $type->getProperties(\ReflectionProperty::IS_STATIC), "{$type->name} holds static state");
@@ -92,7 +107,8 @@ final class SpecConformanceTest extends TestCase
      * → \Exception) is stable. Same shape as the sibling components: abstract
      * base on \RuntimeException plus final family exceptions.
      */
-    public function testInheritanceDepthAtMostTwo(): void
+    #[Test]
+    public function inheritanceDepthAtMostTwo(): void
     {
         foreach (self::types() as $type) {
             $depth = 0;
@@ -104,7 +120,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testConcreteClassesAreFinal(): void
+    #[Test]
+    public function concreteClassesAreFinal(): void
     {
         foreach (self::types() as $type) {
             if (!$type->isInterface() && !$type->isTrait() && !$type->isEnum() && !$type->isAbstract()) {
@@ -113,7 +130,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testBackedEnumsAreJustified(): void
+    #[Test]
+    public function backedEnumsAreJustified(): void
     {
         foreach (self::types() as $type) {
             if ($type->implementsInterface(\BackedEnum::class)) {
@@ -122,28 +140,41 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testErrorCodesAreUniqueAndInsideTheDeclaredRange(): void
+    #[Test]
+    public function errorCodesAreUniqueAndInsideTheDeclaredRange(): void
     {
         [$low, $high] = self::declaredErrorRange();
         $codes = [];
 
+        $owners = [];
+
         foreach (self::concreteExceptions() as $exception) {
             foreach ($exception->getMethods(\ReflectionMethod::IS_STATIC) as $factory) {
+                if (!$factory->isPublic()) {
+                    continue;
+                }
+
                 $instance = $factory->invokeArgs(null, array_map(self::sampleArgument(...), $factory->getParameters()));
                 self::assertInstanceOf(DiscoveryException::class, $instance);
                 $codes["{$exception->getShortName()}::{$factory->name}"] = $instance->getCode();
+                $owners[$instance->getCode()][$exception->getShortName()] = true;
             }
         }
 
         self::assertNotEmpty($codes);
-        self::assertCount(count($codes), array_unique($codes), 'error codes must be unique');
+
+        // Every rule of a failure shares its class's code (§8.4); no code belongs to two classes.
+        foreach ($owners as $code => $classes) {
+            self::assertCount(1, $classes, "{$code} belongs to one class");
+        }
         foreach ($codes as $factory => $code) {
             self::assertGreaterThanOrEqual($low, $code, $factory);
             self::assertLessThanOrEqual($high, $code, $factory);
         }
     }
 
-    public function testEveryExceptionImplementsExactlyOneContractFamily(): void
+    #[Test]
+    public function everyExceptionImplementsExactlyOneContractFamily(): void
     {
         $base = new \ReflectionClass(DiscoveryException::class);
         self::assertTrue($base->isAbstract(), 'the base is abstract; families are concrete');
@@ -154,17 +185,21 @@ final class SpecConformanceTest extends TestCase
                 self::CONTRACT_FAMILIES,
                 static fn(string $family): bool => $exception->implementsInterface($family),
             );
-            self::assertCount(1, $families, "{$exception->name} must implement exactly one contract family (§8.4)");
+            // The family that says who fixes it, and until 4.0.0 the 3.0 family
+            // a caller may still catch (E-075, E-076; ADR-011).
+            $expected = self::FAMILIES_UNTIL_400[$exception->getShortName()] ?? 1;
+            self::assertCount($expected, $families, "{$exception->name}: the families of §8.4");
             self::assertTrue($exception->isFinal(), "{$exception->name} must be final");
         }
     }
 
-    public function testCanonicalMetadataBlockIsDeclared(): void
+    #[Test]
+    public function canonicalMetadataBlockIsDeclared(): void
     {
         $kariricode = self::kariricodeExtra();
 
         self::assertSame('class-discovery', $kariricode['component'] ?? null);
-        self::assertSame('4.6.0', $kariricode['spec'] ?? null);
+        self::assertSame('4.8.1', $kariricode['spec'] ?? null);
         self::assertIsArray($kariricode['arfa'] ?? null);
         self::assertSame('1.3', $kariricode['arfa']['version'] ?? null);
         self::assertContains($kariricode['arfa']['level'] ?? null, [1, 2], 'E-009 defines levels 1 and 2 only');
@@ -175,7 +210,8 @@ final class SpecConformanceTest extends TestCase
         self::assertArrayNotHasKey('arfa', $extra, 'legacy extra.arfa must be migrated (§33)');
     }
 
-    public function testEveryAdrReferenceResolvesToADocument(): void
+    #[Test]
+    public function everyAdrReferenceResolvesToADocument(): void
     {
         $referenced = [];
         foreach ([...self::sourceFiles(), ...(glob(self::projectRoot() . '/docs/*/*.md') ?: []), self::projectRoot() . '/README.md'] as $file) {
@@ -286,13 +322,14 @@ final class SpecConformanceTest extends TestCase
         return $exceptions;
     }
 
-    private static function sampleArgument(\ReflectionParameter $parameter): int|float|string
+    private static function sampleArgument(\ReflectionParameter $parameter): int|float|string|DependencyCycle
     {
         $type = $parameter->getType();
 
         return match ($type instanceof \ReflectionNamedType ? $type->getName() : 'string') {
             'int' => 1,
             'float' => 1.5,
+            DependencyCycle::class => new DependencyCycle(['A', 'A']),
             default => 'sample',
         };
     }

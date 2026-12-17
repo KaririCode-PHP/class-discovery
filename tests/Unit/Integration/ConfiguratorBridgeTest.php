@@ -11,6 +11,7 @@ use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ConfiguratorBridgeTest extends TestCase
@@ -18,7 +19,8 @@ final class ConfiguratorBridgeTest extends TestCase
     use FixturePaths;
     use TemporaryDirectories;
 
-    public function testBuildsAnAttributeScannerFromConfiguration(): void
+    #[Test]
+    public function buildsAnAttributeScannerFromConfiguration(): void
     {
         $scanner = ConfiguratorBridge::createScanner([
             'cache' => ['enabled' => false],
@@ -28,7 +30,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertCount(12, $scanner->scan([self::fixturePath()]));
     }
 
-    public function testNumericAndBooleanStringsFromTheEnvironmentAreAccepted(): void
+    #[Test]
+    public function numericAndBooleanStringsFromTheEnvironmentAreAccepted(): void
     {
         $scanner = ConfiguratorBridge::createScanner([
             'max_files' => '1',
@@ -42,7 +45,8 @@ final class ConfiguratorBridgeTest extends TestCase
         $scanner->scan([self::fixturePath()]);
     }
 
-    public function testCacheStrategyIsMemoryOverFile(): void
+    #[Test]
+    public function cacheStrategyIsMemoryOverFile(): void
     {
         $cache = ConfiguratorBridge::createCacheStrategy(['dir' => $this->temporaryDirectory() . '/cache']);
 
@@ -53,11 +57,12 @@ final class ConfiguratorBridgeTest extends TestCase
      * @param array<string, mixed> $config
      */
     #[DataProvider('invalidConfigurations')]
-    public function testInvalidOptionsFailFast(array $config, string $option): void
+    #[Test]
+    public function invalidOptionsFailFast(array $config, string $option): void
     {
         $this->expectException(DiscoveryException::class);
         $this->expectExceptionCode(8740);
-        $this->expectExceptionMessage("'{$option}'");
+        $this->expectExceptionMessage("The option {$option} must be");
 
         ConfiguratorBridge::createScanner($config + ['cache' => ['enabled' => false]]);
     }
@@ -71,6 +76,7 @@ final class ConfiguratorBridgeTest extends TestCase
         yield 'boolean max_file_size' => [['max_file_size' => true], 'max_file_size'];
         yield 'float max_files' => [['max_files' => 1.5], 'max_files'];
         yield 'scalar cache section' => [['cache' => 'yes'], 'cache'];
+        yield 'cache section without option names' => [['cache' => ['memory', 'file']], 'cache'];
         yield 'array cache.enabled' => [['cache' => ['enabled' => []]], 'enabled'];
         yield 'non-string cache.dir' => [['cache' => ['enabled' => true, 'dir' => 7]], 'dir'];
     }

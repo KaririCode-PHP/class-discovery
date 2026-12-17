@@ -13,6 +13,7 @@ use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
 use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\Support\InMemoryContainer;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ClassDiscoveryServiceProviderTest extends TestCase
@@ -31,7 +32,8 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         $provider->boot();
     }
 
-    public function testRegisterBindsWithoutBuilding(): void
+    #[Test]
+    public function registerBindsWithoutBuilding(): void
     {
         $container = new InMemoryContainer();
         // A wrong option type proves laziness: register() succeeds, the first get() fails.
@@ -44,7 +46,8 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         $container->get(AttributeScanner::class);
     }
 
-    public function testScannerIdsShareOneSingleton(): void
+    #[Test]
+    public function scannerIdsShareOneSingleton(): void
     {
         $scanner = $this->container->get(AttributeScanner::class);
 
@@ -53,7 +56,8 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         self::assertSame($scanner, $this->container->get(Scanner::class));
     }
 
-    public function testResolvedScannerFindsClassesByFqcn(): void
+    #[Test]
+    public function resolvedScannerFindsClassesByFqcn(): void
     {
         $scanner = $this->container->get(AttributeScanner::class);
         self::assertInstanceOf(AttributeScanner::class, $scanner);
@@ -64,7 +68,8 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         );
     }
 
-    public function testReflectionScannerUsesTheConfiguredResolver(): void
+    #[Test]
+    public function reflectionScannerUsesTheConfiguredResolver(): void
     {
         $scanner = $this->container->get(ReflectionScanner::class);
         self::assertInstanceOf(ReflectionScanner::class, $scanner);
@@ -73,7 +78,8 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         self::assertSame(self::fixtureClass('SampleAbstractClass'), $meta?->parent);
     }
 
-    public function testDetectorIsBuiltOverTheContainersAnalyzer(): void
+    #[Test]
+    public function detectorIsBuiltOverTheContainersAnalyzer(): void
     {
         $detector = $this->container->get(CircularDetector::class);
 

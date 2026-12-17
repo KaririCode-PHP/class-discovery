@@ -7,13 +7,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Cache;
 use KaririCode\ClassDiscovery\Core\Cache\{ChainCacheStrategy, MemoryCacheStrategy};
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ChainCacheStrategyTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testGetPromotesToEarlierTier(): void
+    #[Test]
+    public function getPromotesToEarlierTier(): void
     {
         $l1 = new MemoryCacheStrategy();
         $l2 = new MemoryCacheStrategy();
@@ -34,7 +36,8 @@ final class ChainCacheStrategyTest extends TestCase
         self::assertNotNull($l1->get('key'));
     }
 
-    public function testGetReturnsNullWhenAllMiss(): void
+    #[Test]
+    public function getReturnsNullWhenAllMiss(): void
     {
         $chain = new ChainCacheStrategy(
             new MemoryCacheStrategy(),
@@ -44,7 +47,8 @@ final class ChainCacheStrategyTest extends TestCase
         self::assertNull($chain->get('missing'));
     }
 
-    public function testSetWritesToAllTiers(): void
+    #[Test]
+    public function setWritesToAllTiers(): void
     {
         $l1 = new MemoryCacheStrategy();
         $l2 = new MemoryCacheStrategy();
@@ -57,7 +61,8 @@ final class ChainCacheStrategyTest extends TestCase
         self::assertTrue($l2->has('key'));
     }
 
-    public function testDeleteRemovesFromAllTiers(): void
+    #[Test]
+    public function deleteRemovesFromAllTiers(): void
     {
         $l1 = new MemoryCacheStrategy();
         $l2 = new MemoryCacheStrategy();
@@ -70,7 +75,8 @@ final class ChainCacheStrategyTest extends TestCase
         self::assertFalse($l2->has('key'));
     }
 
-    public function testClearClearsAllTiers(): void
+    #[Test]
+    public function clearClearsAllTiers(): void
     {
         $l1 = new MemoryCacheStrategy();
         $l2 = new MemoryCacheStrategy();
@@ -83,7 +89,8 @@ final class ChainCacheStrategyTest extends TestCase
         self::assertFalse($l2->has('a'));
     }
 
-    public function testHasChecksAllTiers(): void
+    #[Test]
+    public function hasChecksAllTiers(): void
     {
         $l1 = new MemoryCacheStrategy();
         $l2 = new MemoryCacheStrategy();

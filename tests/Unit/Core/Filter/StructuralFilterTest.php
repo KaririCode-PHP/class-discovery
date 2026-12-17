@@ -6,13 +6,15 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Filter;
 
 use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class StructuralFilterTest extends TestCase
 {
     use MetadataFactory;
 
-    public function testFilterByFinal(): void
+    #[Test]
+    public function filterByFinal(): void
     {
         $final = self::createClassMetadata(isFinal: true);
         $nonFinal = self::createClassMetadata(isFinal: false);
@@ -23,7 +25,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($nonFinal));
     }
 
-    public function testFilterByAbstract(): void
+    #[Test]
+    public function filterByAbstract(): void
     {
         $abstract = self::createClassMetadata(isAbstract: true);
         $concrete = self::createClassMetadata(isAbstract: false);
@@ -34,7 +37,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($concrete));
     }
 
-    public function testFilterByReadonly(): void
+    #[Test]
+    public function filterByReadonly(): void
     {
         $readonly = self::createClassMetadata(isReadonly: true);
         $mutable = self::createClassMetadata(isReadonly: false);
@@ -45,7 +49,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($mutable));
     }
 
-    public function testFilterByInterface(): void
+    #[Test]
+    public function filterByInterface(): void
     {
         $iface = self::createClassMetadata(isInterface: true);
         $cls = self::createClassMetadata(isInterface: false);
@@ -56,7 +61,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($cls));
     }
 
-    public function testFilterByEnum(): void
+    #[Test]
+    public function filterByEnum(): void
     {
         $enum = self::createClassMetadata(isEnum: true);
         $cls = self::createClassMetadata(isEnum: false);
@@ -67,7 +73,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($cls));
     }
 
-    public function testFilterByTrait(): void
+    #[Test]
+    public function filterByTrait(): void
     {
         $trait = self::createClassMetadata(isTrait: true);
         $cls = self::createClassMetadata(isTrait: false);
@@ -78,7 +85,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($cls));
     }
 
-    public function testCombinedFilters(): void
+    #[Test]
+    public function combinedFilters(): void
     {
         $finalReadonly = self::createClassMetadata(isFinal: true, isReadonly: true);
         $finalMutable = self::createClassMetadata(isFinal: true, isReadonly: false);
@@ -89,7 +97,8 @@ final class StructuralFilterTest extends TestCase
         self::assertFalse($filter->accept($finalMutable));
     }
 
-    public function testNullFiltersAcceptAll(): void
+    #[Test]
+    public function nullFiltersAcceptAll(): void
     {
         $meta = self::createClassMetadata();
         $filter = new StructuralFilter();
@@ -97,7 +106,8 @@ final class StructuralFilterTest extends TestCase
         self::assertTrue($filter->accept($meta));
     }
 
-    public function testNegativeFilter(): void
+    #[Test]
+    public function negativeFilter(): void
     {
         $nonFinal = self::createClassMetadata(isFinal: false);
         $final = self::createClassMetadata(isFinal: true);

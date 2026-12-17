@@ -8,6 +8,7 @@ use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\SettableClock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class MemoryCacheStrategyTest extends TestCase
@@ -21,12 +22,14 @@ final class MemoryCacheStrategyTest extends TestCase
         $this->cache = new MemoryCacheStrategy();
     }
 
-    public function testGetReturnsNullForMissingKey(): void
+    #[Test]
+    public function getReturnsNullForMissingKey(): void
     {
         self::assertNull($this->cache->get('nonexistent'));
     }
 
-    public function testSetAndGet(): void
+    #[Test]
+    public function setAndGet(): void
     {
         $result = new DiscoveryResult(
             ['App\\A' => self::createClassMetadata(name: 'App\\A')],
@@ -37,7 +40,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertSame($result, $this->cache->get('scan-1'));
     }
 
-    public function testHas(): void
+    #[Test]
+    public function hasTellsWhetherAKeyHoldsAResult(): void
     {
         self::assertFalse($this->cache->has('key'));
 
@@ -46,7 +50,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertTrue($this->cache->has('key'));
     }
 
-    public function testDelete(): void
+    #[Test]
+    public function deleteForgetsTheResultOfAKey(): void
     {
         $this->cache->set('key', new DiscoveryResult());
         $this->cache->delete('key');
@@ -55,7 +60,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertNull($this->cache->get('key'));
     }
 
-    public function testClear(): void
+    #[Test]
+    public function clearForgetsEveryResult(): void
     {
         $this->cache->set('a', new DiscoveryResult());
         $this->cache->set('b', new DiscoveryResult());
@@ -65,7 +71,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertFalse($this->cache->has('b'));
     }
 
-    public function testEntryWithinItsTtlIsServed(): void
+    #[Test]
+    public function entryWithinItsTtlIsServed(): void
     {
         $result = new DiscoveryResult();
         $this->cache->set('ttl-key', $result, 3600);
@@ -73,7 +80,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertSame($result, $this->cache->get('ttl-key'));
     }
 
-    public function testNonPositiveTtlMeansNoExpiry(): void
+    #[Test]
+    public function nonPositiveTtlMeansNoExpiry(): void
     {
         $result = new DiscoveryResult();
         $this->cache->set('forever', $result, 0);
@@ -82,7 +90,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertTrue($this->cache->has('forever'));
     }
 
-    public function testOverwriteExistingKey(): void
+    #[Test]
+    public function overwriteExistingKey(): void
     {
         $resultA = new DiscoveryResult([], [], 1.0);
         $resultB = new DiscoveryResult([], [], 2.0);
@@ -94,7 +103,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertSame(2.0, $cached?->getScanDuration());
     }
 
-    public function testEntryIsServedUntilItsTtlElapsesThenPurged(): void
+    #[Test]
+    public function entryIsServedUntilItsTtlElapsesThenPurged(): void
     {
         $clock = new SettableClock();
         $cache = new MemoryCacheStrategy($clock);
@@ -108,7 +118,8 @@ final class MemoryCacheStrategyTest extends TestCase
         self::assertFalse($cache->has('k'));
     }
 
-    public function testZeroTtlNeverExpires(): void
+    #[Test]
+    public function zeroTtlNeverExpires(): void
     {
         $clock = new SettableClock();
         $cache = new MemoryCacheStrategy($clock);

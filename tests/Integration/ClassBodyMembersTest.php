@@ -8,6 +8,7 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +48,8 @@ final class ClassBodyMembersTest extends TestCase
         }
         PHP;
 
-    public function testTraitListsAndAdaptationBlocksAreResolved(): void
+    #[Test]
+    public function traitListsAndAdaptationBlocksAreResolved(): void
     {
         self::assertSame(
             ['Lib\\Concerns\\Timestamps', 'Lib\\Concerns\\SoftDeletes', 'Lib\\Concerns\\Audits'],
@@ -55,7 +57,8 @@ final class ClassBodyMembersTest extends TestCase
         );
     }
 
-    public function testMethodsCarryModifiersAndEveryAttributeGroup(): void
+    #[Test]
+    public function methodsCarryModifiersAndEveryAttributeGroup(): void
     {
         $methods = $this->members()->methods;
 
@@ -70,7 +73,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertSame(Visibility::Public, $methods['make']->visibility);
     }
 
-    public function testConstantsAndTheirAttributesAreNotMembersOfTheNextDeclaration(): void
+    #[Test]
+    public function constantsAndTheirAttributesAreNotMembersOfTheNextDeclaration(): void
     {
         $meta = $this->members();
 
@@ -78,7 +82,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertSame(['Lib\\Traced'], array_keys($meta->properties['count']->attributes));
     }
 
-    public function testMultiPropertyDeclarationsShareModifiersAndAttributes(): void
+    #[Test]
+    public function multiPropertyDeclarationsShareModifiersAndAttributes(): void
     {
         $properties = $this->members()->properties;
 
@@ -91,7 +96,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertFalse($properties['peak']->hasDefault);
     }
 
-    public function testDefaultsWithNestedCommasDoNotSplitTheDeclaration(): void
+    #[Test]
+    public function defaultsWithNestedCommasDoNotSplitTheDeclaration(): void
     {
         $properties = $this->members()->properties;
 
@@ -103,7 +109,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertSame(Visibility::Private, $properties['tight']->visibility);
     }
 
-    public function testConstructorNameIsCaseInsensitiveAndPromotesItsParameters(): void
+    #[Test]
+    public function constructorNameIsCaseInsensitiveAndPromotesItsParameters(): void
     {
         $properties = $this->members()->properties;
 
@@ -116,7 +123,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertSame(Visibility::Public, $properties['tags']->visibility);
     }
 
-    public function testReadonlyClassMakesPromotedPropertiesReadonly(): void
+    #[Test]
+    public function readonlyClassMakesPromotedPropertiesReadonly(): void
     {
         $readonly = $this->scanSource('Value', "namespace T;\nfinal readonly class Value\n{\n    public function __construct(public int \$a, private string \$b,) {}\n}");
         $plain = $this->scanSource('Plain', "namespace T;\nfinal class Plain\n{\n    public function __construct(private int \$x) {}\n}");
@@ -128,14 +136,16 @@ final class ClassBodyMembersTest extends TestCase
         self::assertFalse($plain->properties['x']->isReadonly);
     }
 
-    public function testInterfaceMethodsAreAbstractLikeInReflection(): void
+    #[Test]
+    public function interfaceMethodsAreAbstractLikeInReflection(): void
     {
         $port = $this->scanSource('Port', "namespace T;\ninterface Port\n{\n    public function send(): void;\n}");
 
         self::assertTrue($port->methods['send']->isAbstract);
     }
 
-    public function testEnumCasesAndTheirAttributesStayOutOfMembers(): void
+    #[Test]
+    public function enumCasesAndTheirAttributesStayOutOfMembers(): void
     {
         $enum = $this->scanSource('Status', "namespace T;\nenum Status\n{\n    #[Label]\n    case On;\n\n    public function label(): string { return 'on'; }\n}");
 
@@ -144,7 +154,8 @@ final class ClassBodyMembersTest extends TestCase
         self::assertSame([], $enum->properties);
     }
 
-    public function testTruncatedBodyNeitherCrashesNorWarns(): void
+    #[Test]
+    public function truncatedBodyNeitherCrashesNorWarns(): void
     {
         $broken = $this->scanSource('Broken', "namespace T;\nfinal class Broken\n{\n    public function run(): void\n    {\n        \$x = [1, 2");
 
