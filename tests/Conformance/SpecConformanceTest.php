@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Conformance;
 
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\Contract\Exception\ExceptionInterface;
 use PHPUnit\Framework\TestCase;

@@ -71,7 +71,7 @@ composer require kariricode/class-discovery
 
 ```php
 // illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 
 // FQCNs of every class carrying #[Route] — on the class or on any action — without loading them
 $controllers = new AttributeScanner()->discover(Route::class, ['src/Controller']);
@@ -107,7 +107,7 @@ composer require kariricode/dependency-injection    # Container for ClassDiscove
 ### Discover all classes
 
 ```php
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 $result = new FileScanner()->scan(['src/']);
 
@@ -123,8 +123,8 @@ echo "Found " . count($result) . " classes in "
 
 ```php
 // illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 $scanner = new FileScanner();
 $scanner->addFilter(new AttributeFilter(Route::class)); // class, method or property attribute
@@ -135,7 +135,7 @@ $result = $scanner->scan(['src/Controller']);
 
 ```php
 // illustrative — $scanner comes from your application or an earlier example
-use KaririCode\ClassDiscovery\Cache\{ChainCacheStrategy, FileCacheStrategy, MemoryCacheStrategy};
+use KaririCode\ClassDiscovery\Core\Cache\{ChainCacheStrategy, FileCacheStrategy, MemoryCacheStrategy};
 
 $scanner->setCacheStrategy(new ChainCacheStrategy(
     new MemoryCacheStrategy(),
@@ -174,8 +174,8 @@ final readonly class Route
     ) {}
 }
 
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 
 // Reflection mode builds each #[Route] — path and method included
 $scanner = new ReflectionScanner();
@@ -198,7 +198,7 @@ foreach ($scanner->scan(['src/Controller']) as $fqcn => $metadata) {
 
 ```php
 // illustrative — $cache comes from your application or an earlier example
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 
 $scanner = new AttributeScanner();
 $scanner->setCacheStrategy($cache);
@@ -214,8 +214,8 @@ foreach ($scanner->discover(Service::class, ['src/Service', 'src/Repository']) a
 
 ```php
 // illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Filter\AttributeFilter;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 
 // ReflectionScanner instantiates the attribute: its constructor values are on ->instance
 $scanner = new ReflectionScanner();
@@ -240,8 +240,8 @@ foreach ($scanner->scan(['src/Listener']) as $fqcn => $metadata) {
 
 ```php
 // illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Filter\InterfaceFilter;
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Filter\InterfaceFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 $scanner = new FileScanner();
 $scanner->addFilter(new InterfaceFilter(PaymentGateway::class)); // declared directly by the class
@@ -256,8 +256,8 @@ foreach ($scanner->scan(['plugins/']) as $fqcn => $metadata) {
 ### Refactoring Guard — detect circular dependencies
 
 ```php
-use KaririCode\ClassDiscovery\Analyzer\{CircularDetector, DependencyAnalyzer};
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Core\Analyzer\{CircularDetector, DependencyAnalyzer};
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 
 $result = new ReflectionScanner()->scan(['src/']); // constructor types come from reflection
 
@@ -277,8 +277,8 @@ new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true)->check($r
 
 ```php
 // illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Filter\{AttributeFilter, NamespaceFilter};
-use KaririCode\ClassDiscovery\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Filter\{AttributeFilter, NamespaceFilter};
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 $scanner = new FileScanner();
 $scanner->addFilter(new AttributeFilter(Command::class));
@@ -304,7 +304,7 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 
 ```php
 // illustrative — $scanner comes from your application or an earlier example
-use KaririCode\ClassDiscovery\Filter\{
+use KaririCode\ClassDiscovery\Core\Filter\{
     AttributeFilter,
     CompositeFilter,
     InterfaceFilter,
@@ -337,10 +337,10 @@ Filters added with `addFilter()` combine with AND.
 
 ```php
 // illustrative — a fragment that needs the surrounding application
-use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 
-use KaririCode\ClassDiscovery\Cache\{
+use KaririCode\ClassDiscovery\Core\Cache\{
     ChainCacheStrategy,     // L1 → L2 chain with automatic promotion
     FileCacheStrategy,      // Atomic writes, private directory, allow-listed unserialize()
     MemoryCacheStrategy,    // In-process, process lifetime
@@ -390,11 +390,12 @@ The provider implements `KaririCode\Contract\DI\ServiceProvider`, so it works wi
 ```
 src/
 ├── Contract/      7 interfaces (ISP-compliant)
-├── Scanner/       4 scanners · PSR-4 resolver · token engine (TokenStream, ImportTable, ClassBodyParser)
-├── Result/        5 final readonly DPOs (ARFA 1.3 P1)
-├── Filter/        5 composable predicates (AND/OR)
-├── Cache/         3 cache strategies (Chain, Memory, File) · PSR-20 SystemClock
-├── Analyzer/      graph builder · cycle search · DependencyGraph/DependencyCycle value objects
+├── Core/
+│   ├── Scanner/   4 scanners · PSR-4 resolver · token engine (TokenStream, ImportTable, ClassBodyParser)
+│   ├── Result/    5 final readonly DPOs (ARFA 1.3 P1)
+│   ├── Filter/    5 composable predicates (AND/OR)
+│   ├── Cache/     3 cache strategies (Chain, Memory, File) · PSR-20 SystemClock
+│   └── Analyzer/  graph builder · cycle search · DependencyGraph/DependencyCycle value objects
 ├── Integration/   PSR-16 bridge · Configurator bridge
 ├── Provider/      ClassDiscoveryServiceProvider (kariricode/contract)
 ├── Enum/          AttributeTarget (backed) · Visibility
@@ -551,7 +552,7 @@ composer quality   # must pass before opening a PR
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. Install it once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

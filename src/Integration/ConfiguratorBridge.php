@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Integration;
 
-use KaririCode\ClassDiscovery\Cache\ChainCacheStrategy;
-use KaririCode\ClassDiscovery\Cache\FileCacheStrategy;
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Contract\AttributeScanner as AttributeScannerContract;
 use KaririCode\ClassDiscovery\Contract\CacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Exception\InsecureCacheDirectoryException;
 use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
-use KaririCode\ClassDiscovery\Scanner\AttributeScanner;
 
 /**
  * Bridge to KaririCode\Configurator for discovery configuration.
@@ -58,11 +58,11 @@ final readonly class ConfiguratorBridge
         $cacheConfig = self::section($config, 'cache');
 
         $scanner = new AttributeScanner(
-            maxFileSize: self::int($config, 'max_file_size', 10 * 1024 * 1024),
-            maxFiles: self::int($config, 'max_files', 10_000),
+            maxFileSize: self::int(config: $config, key: 'max_file_size', default: 10 * 1024 * 1024),
+            maxFiles: self::int(config: $config, key: 'max_files', default: 10_000),
         );
 
-        if (self::bool($cacheConfig, 'enabled', true)) {
+        if (self::bool(config: $cacheConfig, key: 'enabled', default: true)) {
             $scanner->setCacheStrategy(self::createCacheStrategy($cacheConfig));
         }
 
@@ -112,7 +112,7 @@ final readonly class ConfiguratorBridge
     private static function arrayValue(string $key, mixed $value): array
     {
         if (!is_array($value)) {
-            throw InvalidConfigurationException::option($key, 'array', get_debug_type($value));
+            throw InvalidConfigurationException::option(option: $key, expected: 'array', actual: get_debug_type($value));
         }
 
         /** @var array<string, mixed> $value */
@@ -131,7 +131,7 @@ final readonly class ConfiguratorBridge
     {
         $int = filter_var($value, FILTER_VALIDATE_INT);
         if ($int === false || is_bool($value)) {
-            throw InvalidConfigurationException::option($key, 'int', get_debug_type($value));
+            throw InvalidConfigurationException::option(option: $key, expected: 'int', actual: get_debug_type($value));
         }
 
         return $int;
@@ -149,7 +149,7 @@ final readonly class ConfiguratorBridge
     {
         $bool = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
         if ($bool === null) {
-            throw InvalidConfigurationException::option($key, 'bool', get_debug_type($value));
+            throw InvalidConfigurationException::option(option: $key, expected: 'bool', actual: get_debug_type($value));
         }
 
         return $bool;
@@ -166,7 +166,7 @@ final readonly class ConfiguratorBridge
     private static function optionalStringValue(string $key, mixed $value): ?string
     {
         if ($value !== null && !is_string($value)) {
-            throw InvalidConfigurationException::option($key, 'string', get_debug_type($value));
+            throw InvalidConfigurationException::option(option: $key, expected: 'string', actual: get_debug_type($value));
         }
 
         return $value;

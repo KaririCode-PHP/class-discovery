@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
+use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
-use KaririCode\ClassDiscovery\Filter\StructuralFilter;
-use KaririCode\ClassDiscovery\Scanner\DirectoryScanner;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\TestCase;

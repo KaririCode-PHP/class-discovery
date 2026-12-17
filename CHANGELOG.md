@@ -5,6 +5,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-16
+
+The folders of `src/` follow the project structure of the KaririCode
+Specification (§31). No behaviour changes: the moved classes keep their
+names and their code, and only their namespaces change.
+
+### Changed
+
+- **Breaking:** only the roles of §31 stay at the top of `src/`
+  (`Contract`, `ValueObject`, `Core`, `Configuration`, `Exception`,
+  `Event`, `Integration`, `Provider`, plus `Enum` and `Attribute`); the
+  folders of the domain move under `Core/`. Update the imports:
+
+  | 2.x | 3.0 |
+  |---|---|
+  | `KaririCode\ClassDiscovery\Analyzer\` | `KaririCode\ClassDiscovery\Core\Analyzer\` |
+  | `KaririCode\ClassDiscovery\Cache\` | `KaririCode\ClassDiscovery\Core\Cache\` |
+  | `KaririCode\ClassDiscovery\Filter\` | `KaririCode\ClassDiscovery\Core\Filter\` |
+  | `KaririCode\ClassDiscovery\Result\` | `KaririCode\ClassDiscovery\Core\Result\` |
+  | `KaririCode\ClassDiscovery\Scanner\` | `KaririCode\ClassDiscovery\Core\Scanner\` |
+
+- The tests mirror the new folders and `tests/` keeps only the three
+  suites of §31 with the prelude of the examples and the fixtures and
+  support they share (`Double` becomes `Support`, `Specimen` becomes
+  `Support/Specimen`).
+- Every method call, static call and `new` with three or more arguments
+  in `src/` names them (§30): 32 calls.
+- The lock moves to kariricode/contract 2.16.0.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31, and `NamedArgumentsTest.php` keeps the calls
+  to §30, on every run.
+
 ## [2.1.1] — 2026-12-16
 
 Declares KaririCode Specification 4.6.0. Nothing in the public API is
@@ -153,7 +188,8 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
-[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.1...v3.0.0
 [2.1.1]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v1.1.0...v2.0.0

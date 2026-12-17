@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Conformance;
 
-use KaririCode\ClassDiscovery\Result\{
+use KaririCode\ClassDiscovery\Core\Result\{
     AttributeMetadata,
     ClassMetadata,
     DiscoveryResult,
     MethodMetadata,
     PropertyMetadata,
 };
-use KaririCode\ClassDiscovery\Tests\Double\PureEnum;
 use KaririCode\ClassDiscovery\Tests\MetadataFactory;
+use KaririCode\ClassDiscovery\Tests\Support\PureEnum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

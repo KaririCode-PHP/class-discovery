@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Contract;
 
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 
 /**
  * Filter predicate for class discovery results.
@@ -14,7 +14,7 @@ use KaririCode\ClassDiscovery\Result\ClassMetadata;
  *
  * ```php
  * use KaririCode\ClassDiscovery\Contract\ClassFilter;
- * use KaririCode\ClassDiscovery\Result\ClassMetadata;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  *
  * final readonly class OnlyControllers implements ClassFilter
  * {

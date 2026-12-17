@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Provider;
 
-use KaririCode\ClassDiscovery\Analyzer\CircularDetector;
-use KaririCode\ClassDiscovery\Analyzer\DependencyAnalyzer;
 use KaririCode\ClassDiscovery\Contract\AttributeScanner;
 use KaririCode\ClassDiscovery\Contract\Scanner;
+use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 
@@ -56,11 +56,11 @@ final readonly class ClassDiscoveryServiceProvider implements ServiceProvider
     {
         $config = $this->config;
 
-        $container->bind(AttributeScanner::class, static fn(): AttributeScanner => ConfiguratorBridge::createScanner($config), singleton: true);
-        $container->bind(Scanner::class, static fn(BindableContainer $c): mixed => $c->get(AttributeScanner::class), singleton: true);
-        $container->bind(ReflectionScanner::class, static fn(): ReflectionScanner => new ReflectionScanner(), singleton: true);
-        $container->bind(DependencyAnalyzer::class, null, singleton: true);
-        $container->bind(CircularDetector::class, static fn(BindableContainer $c): CircularDetector => new CircularDetector(
+        $container->bind(abstract: AttributeScanner::class, concrete: static fn(): AttributeScanner => ConfiguratorBridge::createScanner($config), singleton: true);
+        $container->bind(abstract: Scanner::class, concrete: static fn(BindableContainer $c): mixed => $c->get(AttributeScanner::class), singleton: true);
+        $container->bind(abstract: ReflectionScanner::class, concrete: static fn(): ReflectionScanner => new ReflectionScanner(), singleton: true);
+        $container->bind(abstract: DependencyAnalyzer::class, concrete: null, singleton: true);
+        $container->bind(abstract: CircularDetector::class, concrete: static fn(BindableContainer $c): CircularDetector => new CircularDetector(
             self::analyzer($c),
         ), singleton: true);
     }

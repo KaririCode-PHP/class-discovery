@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
-use KaririCode\ClassDiscovery\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
+use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
-use KaririCode\ClassDiscovery\Filter\StructuralFilter;
-use KaririCode\ClassDiscovery\Result\ClassMetadata;
-use KaririCode\ClassDiscovery\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Tests\Fixture\MethodAttribute;
 use KaririCode\ClassDiscovery\Tests\Fixture\PropertyAttribute;
 use KaririCode\ClassDiscovery\Tests\Fixture\SampleAttribute;
@@ -127,8 +127,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
 
     public function testEveryMemberShapeIsMapped(): void
     {
-        $fqcn = 'KaririCode\\ClassDiscovery\\Tests\\Specimen\\MemberVariety';
-        $meta = $this->scanner->scan([self::projectRoot() . '/tests/Specimen/MemberVariety.php'])->getClass($fqcn);
+        $fqcn = 'KaririCode\\ClassDiscovery\\Tests\\Support\\Specimen\\MemberVariety';
+        $meta = $this->scanner->scan([self::projectRoot() . '/tests/Support/Specimen/MemberVariety.php'])->getClass($fqcn);
         self::assertNotNull($meta);
 
         self::assertTrue($meta->isAbstract);
@@ -162,8 +162,8 @@ final class ReflectionScannerIntegrationTest extends TestCase
 
     public function testAttributeThatCannotBeInstantiatedKeepsItsArguments(): void
     {
-        $result = $this->scanner->scan([self::projectRoot() . '/tests/Specimen/MisplacedAttribute.php']);
-        $method = $result->getClass('KaririCode\\ClassDiscovery\\Tests\\Specimen\\MisplacedAttribute')?->methods['run'];
+        $result = $this->scanner->scan([self::projectRoot() . '/tests/Support/Specimen/MisplacedAttribute.php']);
+        $method = $result->getClass('KaririCode\\ClassDiscovery\\Tests\\Support\\Specimen\\MisplacedAttribute')?->methods['run'];
         self::assertNotNull($method);
 
         $attribute = $method->getAttribute(self::fixtureClass('SampleAttribute'));
