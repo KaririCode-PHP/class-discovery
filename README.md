@@ -376,6 +376,13 @@ $controllers = $container->get(AttributeScanner::class)->discover(Route::class, 
 
 The provider implements `KaririCode\Contract\DI\ServiceProvider`, so it works with any `BindableContainer`. It binds `Contract\Scanner`, `Contract\AttributeScanner`, `ReflectionScanner`, `DependencyAnalyzer` and `CircularDetector`, lazily.
 
+kariricode/framework 6.1 boots `ClassDiscoveryServiceProvider` without being told: the
+package declares it under `extra.kariricode.providers` of its
+composer.json, and `PackageManifest` reads it from the installed
+packages. An application that needs another configuration passes its own
+instance to `PackageManifest::providers()`, which takes the place of the
+declared one.
+
 ## Limits
 
 - `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).

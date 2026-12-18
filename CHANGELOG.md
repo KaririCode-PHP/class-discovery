@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-18
+
+### Added
+
+- `ClassDiscoveryServiceProvider` is declared under `extra.kariricode.providers` of composer.json,
+  so kariricode/framework 6.1 boots it when the package is installed
+  (framework ADR-021); an application that builds it with its own
+  configuration passes that instance, which takes the place of the
+  declared class.
+
 ## [3.1.0] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.1. Its failures state
