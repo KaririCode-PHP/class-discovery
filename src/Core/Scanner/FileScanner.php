@@ -47,8 +47,8 @@ use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
  */
 final class FileScanner implements ScannerContract
 {
-    private const int MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private const int MAX_FILES_PER_SCAN = 10_000;
+    public const int MAX_FILE_SIZE = 10 * 1024 * 1024;
+    public const int MAX_FILES_PER_SCAN = 10_000;
 
     /** Keywords that open a class-like declaration. */
     private const array DECLARATION_TOKENS = [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM];

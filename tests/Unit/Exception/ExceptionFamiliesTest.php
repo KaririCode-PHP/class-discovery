@@ -58,6 +58,7 @@ final class ExceptionFamiliesTest extends TestCase
         yield 'option not an integer' => [InvalidConfigurationException::notAnInteger('max_files'), 8740, [Configuration::class], 'The option max_files must be an integer.'];
         yield 'option not a boolean' => [InvalidConfigurationException::notABoolean('follow_symlinks'), 8740, [Configuration::class], 'The option follow_symlinks must be a boolean.'];
         yield 'option not a string' => [InvalidConfigurationException::notAString('cache_dir'), 8740, [Configuration::class], 'The option cache_dir must be a string.'];
+        yield 'analyzer of another type' => [InvalidConfigurationException::notADependencyAnalyzer('App\\Analyzer'), 8740, [Configuration::class], 'The container entry App\\Analyzer must be a DependencyAnalyzer.'];
     }
 
     #[Test]

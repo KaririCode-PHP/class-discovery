@@ -26,6 +26,15 @@ final class InvalidConfigurationException extends DiscoveryException implements 
     /** The option of the bridge whose value has the wrong type. */
     public private(set) string $option = '';
 
+    /** @param string $option The id the container answered with another type. */
+    public static function notADependencyAnalyzer(string $option): self
+    {
+        $failure = new self(message: "The container entry {$option} must be a DependencyAnalyzer.", code: self::CODE);
+        $failure->option = $option;
+
+        return $failure;
+    }
+
     /**
      * @deprecated 3.1.0 Private in 4.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-011).
      */

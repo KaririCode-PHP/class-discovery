@@ -87,4 +87,15 @@ final class ClassDiscoveryServiceProviderTest extends TestCase
         self::assertInstanceOf(DependencyAnalyzer::class, $this->container->get(DependencyAnalyzer::class));
         self::assertSame($detector, $this->container->get(CircularDetector::class));
     }
+
+    #[Test]
+    public function anAnalyzerOfAnotherTypeIsRefused(): void
+    {
+        $this->container->bind(abstract: DependencyAnalyzer::class, concrete: static fn(): \stdClass => new \stdClass(), singleton: true);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionCode(8740);
+        $this->expectExceptionMessage('The container entry ' . DependencyAnalyzer::class . ' must be a DependencyAnalyzer.');
+        $this->container->get(CircularDetector::class);
+    }
 }

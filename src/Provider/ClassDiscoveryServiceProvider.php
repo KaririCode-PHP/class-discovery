@@ -9,6 +9,7 @@ use KaririCode\ClassDiscovery\Contract\Scanner;
 use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
 use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
 use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
+use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
@@ -67,13 +68,14 @@ final readonly class ClassDiscoveryServiceProvider implements ServiceProvider
 
     public function boot(): void {}
 
+    /** @throws InvalidConfigurationException when the container answers with something else (8740) */
     private static function analyzer(BindableContainer $container): DependencyAnalyzer
     {
-        return self::analyzerOrDefault($container->get(DependencyAnalyzer::class));
-    }
+        /** @var mixed $analyzer Psalm reports a mixed assignment without it; a container answers with any type, narrowed below (E-077). */
+        $analyzer = $container->get(DependencyAnalyzer::class);
 
-    private static function analyzerOrDefault(mixed $service): DependencyAnalyzer
-    {
-        return $service instanceof DependencyAnalyzer ? $service : new DependencyAnalyzer();
+        return $analyzer instanceof DependencyAnalyzer
+            ? $analyzer
+            : throw InvalidConfigurationException::notADependencyAnalyzer(DependencyAnalyzer::class);
     }
 }

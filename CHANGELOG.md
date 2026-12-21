@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Fixed
+
+- `ClassDiscoveryServiceProvider` refuses a container entry of another type
+  under `DependencyAnalyzer` with
+  `InvalidConfigurationException::notADependencyAnalyzer()` (8740). It used to
+  build `CircularDetector` over a new analyzer without a word, so an
+  application's own binding was ignored.
+
+### Changed
+
+- The default scan limits are written once, as `FileScanner::MAX_FILE_SIZE`
+  and `FileScanner::MAX_FILES_PER_SCAN`; `AttributeScanner` and
+  `ConfiguratorBridge` read them. The values are the same.
+
 ## [3.2.1] - 2026-12-20
 
 ### Changed

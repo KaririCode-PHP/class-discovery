@@ -156,7 +156,7 @@ Block allocated in the ecosystem registry: **8700–8799** (`extra.kariricode.er
 | 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, unreadable, world-writable or foreign-owned; `$directory` |
 | 8722 | `InsecureCacheDirectoryException::uncreatable()` | Configuration | Cache directory cannot be created; `$directory` |
 | 8730 | `CircularDependencyException::among()` | Configuration (Runtime until 4.0.0) | Circular dependency in the class graph; `$cycles` |
-| 8740 | `InvalidConfigurationException::notAnArray()`, `::notAnInteger()`, `::notABoolean()`, `::notAString()` | Configuration | Option of the wrong type; `$option` |
+| 8740 | `InvalidConfigurationException::notAnArray()`, `::notAnInteger()`, `::notABoolean()`, `::notAString()`, `::notADependencyAnalyzer()` | Configuration | Option, or container entry, of the wrong type; `$option` |
 
 Every failure states its rule in a fixed text and keeps what a handler needs
 in a typed property; no text repeats a rejected path or value (Specification
