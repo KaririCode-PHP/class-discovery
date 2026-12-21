@@ -10,6 +10,7 @@ use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Exception\InsecureCacheDirectoryException;
 use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
 
@@ -58,8 +59,8 @@ final readonly class ConfiguratorBridge
         $cacheConfig = self::section($config, 'cache');
 
         $scanner = new AttributeScanner(
-            maxFileSize: self::int(config: $config, key: 'max_file_size', default: 10 * 1024 * 1024),
-            maxFiles: self::int(config: $config, key: 'max_files', default: 10_000),
+            maxFileSize: self::int(config: $config, key: 'max_file_size', default: FileScanner::MAX_FILE_SIZE),
+            maxFiles: self::int(config: $config, key: 'max_files', default: FileScanner::MAX_FILES_PER_SCAN),
         );
 
         if (self::bool(config: $cacheConfig, key: 'enabled', default: true)) {

@@ -27,8 +27,8 @@ final class AttributeScanner implements AttributeScannerContract
     private ?CacheStrategy $cache = null;
 
     public function __construct(
-        private readonly int $maxFileSize = 10 * 1024 * 1024,
-        private readonly int $maxFiles = 10_000,
+        private readonly int $maxFileSize = FileScanner::MAX_FILE_SIZE,
+        private readonly int $maxFiles = FileScanner::MAX_FILES_PER_SCAN,
     ) {}
 
     public function scan(array $paths): DiscoveryResultContract
