@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-20
+
+### Changed
+
+- SECURITY.md: private vulnerability reports go to security@kariricode.org,
+  and a "Policy boundaries" section states what the policy covers.
+  Documentation only; no runtime changes.
+
 ## [3.2.0] - 2026-12-18
 
 ### Added
