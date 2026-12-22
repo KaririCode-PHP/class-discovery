@@ -129,4 +129,19 @@ final class CompositeFilterTest extends TestCase
         self::assertTrue(CompositeFilter::any()->accept(self::createClassMetadata()));
         self::assertTrue(CompositeFilter::all()->accept(self::createClassMetadata()));
     }
+
+    #[Test]
+    public function aTextIsRefusedAsTheFiltersTogetherWouldRefuseIt(): void
+    {
+        $one = new InterfaceFilter('One');
+        $two = new InterfaceFilter('Two');
+        $unknown = new StructuralFilter(isFinal: true);
+
+        self::assertTrue(CompositeFilter::any($one, $two)->mayAccept('implements One'));
+        self::assertFalse(CompositeFilter::any($one, $two)->mayAccept('implements Three'));
+        self::assertTrue(CompositeFilter::any($one, $unknown)->mayAccept('implements Three'), 'the other filter reads no text');
+        self::assertTrue(CompositeFilter::all($one, $unknown)->mayAccept('implements One'));
+        self::assertFalse(CompositeFilter::all($one, $two)->mayAccept('implements One'));
+        self::assertTrue(new CompositeFilter()->mayAccept('class A {}'), 'without filters every class is accepted');
+    }
 }

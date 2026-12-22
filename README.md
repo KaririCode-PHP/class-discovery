@@ -120,6 +120,17 @@ echo "Found " . count($result) . " classes in "
    . round($result->getScanDuration() * 1000, 1) . "ms\n";
 ```
 
+When the methods and properties do not matter, `members: false` reads each
+file up to the body of its type. The name, the parent, the interfaces, the
+modifiers and the class attributes are the same; `methods`, `properties` and
+`traits` stay empty:
+
+```php
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+
+$names = array_keys(new FileScanner(members: false)->scan(['src/'])->getClasses());
+```
+
 ### Filter by attribute
 
 ```php
@@ -295,12 +306,13 @@ foreach ($scanner->scan(['src/Console']) as $fqcn => $metadata) {
 
 | Scanner | Parser | Loads Classes | 1,000 classes, cold* | Best For |
 |---|---|---|---|---|
-| `FileScanner` | `PhpToken::tokenize()` | ❌ Never | ~23 ms | General listing, members and attributes |
-| `AttributeScanner` | FileScanner + per-call filter | ❌ Never | ~23 ms | Attribute-driven discovery, `discover()` |
-| `DirectoryScanner` | FileScanner + constraints | ❌ Never | ~24 ms | Depth/pattern/symlink-bounded scans |
-| `ReflectionScanner` | `ReflectionClass` | ✅ Required | ~48 ms (29 ms once loaded) | Types, attribute arguments and instances |
+| `FileScanner` | `PhpToken::tokenize()` | ❌ Never | ~47 ms | General listing, members and attributes |
+| `FileScanner(members: false)` | The same, up to the body | ❌ Never | ~18 ms | Names, hierarchy and class attributes |
+| `AttributeScanner` | FileScanner + per-call filter | ❌ Never | ~4 ms when none match, ~49 ms when all do | Attribute-driven discovery, `discover()` |
+| `DirectoryScanner` | FileScanner + constraints | ❌ Never | ~47 ms | Depth/pattern/symlink-bounded scans |
+| `ReflectionScanner` | `ReflectionClass` | ✅ Required | ~30 ms once loaded | Types, attribute arguments and instances |
 
-\*Medians on generated classes, PHP 8.4 CLI without OPcache ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values. `composer perf-cachegrind` (kcode perf:cachegrind, where Valgrind is installed) counts the instructions of one cold `FileScanner` scan of 1,000 generated classes in [tools/quality/devkit-instructions.php](tools/quality/devkit-instructions.php), with OPcache and without the JIT, and fails when they grow more than 1% over the baseline committed in [tools/quality/devkit-instructions.json](tools/quality/devkit-instructions.json) ([ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md)).
+\*Fastest of 15 runs on generated classes, PHP 8.4.28 CLI without OPcache, 2-core VM ([SPEC-001 §4](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)). A memory-cache hit returns in under 0.1 ms. Measure on your own codebase before relying on absolute values. Over the 426 files of six packages, finding every type takes 7.9 ms, against 14.3 in Composer's class-map-generator, 33.5 in Classy, 34.2 in Nette RobotLoader, 38.0 in League ConstructFinder and 84.6 in Spatie's StructureDiscoverer; finding an attribute takes 2.9 ms against Spatie's 72.1 ([benchmarks/competition](benchmarks/competition/README.md)). `composer perf-cachegrind` (kcode perf:cachegrind, where Valgrind is installed) counts the instructions of one cold `FileScanner` scan of 1,000 generated classes in [tools/quality/devkit-instructions.php](tools/quality/devkit-instructions.php), with OPcache and without the JIT, and fails when they grow more than 1% over the baseline committed in [tools/quality/devkit-instructions.json](tools/quality/devkit-instructions.json) ([ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md)).
 
 ## Filters
 
@@ -423,6 +435,7 @@ src/
 | Multi-tier cache strategy | Memory (L1) → File (L2), integrity-checked | [ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md) |
 | Failures of Specification 4.8.1 | The family of who fixes it, fixed texts, typed data; 4.0.0 completes the shape | [ADR-011](docs/adr/ADR-011-specification-4-8-1-failures.md) |
 | A generated corpus for the instruction lane | The gate follows the scanner's code, not the size of `src/` | [ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) |
+| A scan reads less of each file | A filter refuses a file by its text, and the header alone gives the names | [ADR-013](docs/adr/ADR-013-read-less-of-each-file.md) |
 | Quality toolchain per Spec | Root configs, SHA-pinned CI, SBOM | [ADR-007](docs/adr/ADR-007-quality-toolchain-per-spec.md) |
 | No `SerializableData` on metadata | Attribute arguments and instances have no JSON form | [ADR-008](docs/adr/ADR-008-metadata-dpos-without-serializable-data.md) |
 | Parameter budget for readonly DPOs | Promoted constructors are the data shape | [ADR-009](docs/adr/ADR-009-parameter-budget-for-readonly-dpos.md) |
@@ -502,7 +515,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 40 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 5 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 40 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
 

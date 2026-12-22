@@ -3,7 +3,7 @@
     "php_version": "8.4.28",
     "lanes": {
         "class-discovery/opcache": {
-            "instructions": 633589107,
+            "instructions": 485918296,
             "ratio": null
         }
     }

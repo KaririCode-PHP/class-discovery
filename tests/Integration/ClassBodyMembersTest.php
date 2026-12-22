@@ -6,8 +6,10 @@ namespace KaririCode\ClassDiscovery\Tests\Integration;
 
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -47,6 +49,108 @@ final class ClassBodyMembersTest extends TestCase
             public function __CONSTRUCT(#[Logged] #[Traced] private readonly int $id, public array $tags = ['a', 'b']) {}
         }
         PHP;
+
+    /** @return iterable<string, array{string, string}> The name of a class and its code */
+    public static function classes(): iterable
+    {
+        yield 'every form of member' => ['MemberForms', <<<'PHP'
+            class MemberForms
+            {
+                public const array LIMITS = ['a' => [1, 2], 'b' => [3]];
+
+                #[Marked]
+                public int $first = 1, $second, $third = 3;
+
+                /** @var array<string, list<int>> */
+                protected static array $table = ['x' => [1, 2], 'y' => [3]];
+
+                private ?string $untouched;
+
+                public private(set) string $narrow = 'a';
+
+                public string $hooked = 'h' {
+                    get => $this->hooked . '}';
+                    set(string $value) {
+                        $this->hooked = trim($value);
+                    }
+                }
+
+                final protected int $last = 0;
+
+                public function __construct(
+                    #[Marked]
+                    private readonly array $options = ['k' => [1, 2]],
+                    protected string $name = 'n',
+                    int $plain = 0,
+                ) {}
+
+                /** @return list<string> */
+                final public static function &reference(): array
+                {
+                    $text = implode(',', array_keys(self::$table));
+                    $text = "{$text} and }";
+                    $closure = static function (int $inner = 1): int { return $inner; };
+
+                    $list = [$text, (string) $closure()];
+
+                    return $list;
+                }
+
+                #[Marked]
+                protected function afterAll(): void {}
+
+                private function hidden(): void {}
+            }
+            PHP];
+        yield 'a readonly class, whose properties do not say it' => ['ReadonlyForms', <<<'PHP'
+            final readonly class ReadonlyForms
+            {
+                public int $declared;
+
+                public function __construct(
+                    public string $promoted = 'p',
+                ) {
+                    $this->declared = 1;
+                }
+            }
+            PHP];
+    }
+
+    #[Test]
+    #[DataProvider('classes')]
+    public function tokensGiveTheMembersThatReflectionGives(string $name, string $code): void
+    {
+        $path = $this->temporaryDirectory() . "/{$name}.php";
+        file_put_contents($path, "<?php\n\nnamespace KaririCode\\ClassDiscovery\\Tests\\Compared;\n\nuse Vendor\\Marked;\n\n{$code}\n");
+        require $path;
+        $class = "KaririCode\\ClassDiscovery\\Tests\\Compared\\{$name}";
+
+        $tokens = new FileScanner()->scan([$path])->getClass($class);
+        $reflection = new ReflectionScanner()->scan([$path])->getClass($class);
+
+        self::assertNotNull($tokens);
+        self::assertNotNull($reflection);
+        self::assertEqualsCanonicalizing(self::describe($reflection), self::describe($tokens));
+    }
+
+    /** @return list<string> One line per member, with all that both modes know of it */
+    private static function describe(ClassMetadata $class): array
+    {
+        $lines = [];
+
+        foreach ($class->methods as $method) {
+            $lines[] = json_encode([$method->name, $method->visibility, $method->isStatic, $method->isAbstract, array_keys($method->attributes)], JSON_THROW_ON_ERROR);
+        }
+
+        foreach ($class->properties as $property) {
+            $lines[] = json_encode([
+                '$' . $property->name, $property->visibility, $property->isReadonly, $property->isStatic,
+                $property->isPromoted || $property->hasDefault, $property->isPromoted, array_keys($property->attributes),
+            ], JSON_THROW_ON_ERROR);
+        }
+
+        return $lines;
+    }
 
     #[Test]
     public function traitListsAndAdaptationBlocksAreResolved(): void

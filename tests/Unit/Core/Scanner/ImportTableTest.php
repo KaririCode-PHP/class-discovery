@@ -82,8 +82,8 @@ final class ImportTableTest extends TestCase
     {
         $stream = TokenStream::of($source);
         $declaration = null;
-        foreach ($stream->tokens as $index => $token) {
-            if ($token->is(T_CLASS)) {
+        foreach ($stream->ids as $index => $id) {
+            if ($id === T_CLASS) {
                 $declaration = $index;
             }
         }

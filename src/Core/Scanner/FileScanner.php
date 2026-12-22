@@ -8,6 +8,7 @@ use KaririCode\ClassDiscovery\Contract\CacheStrategy;
 use KaririCode\ClassDiscovery\Contract\ClassFilter;
 use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContract;
 use KaririCode\ClassDiscovery\Contract\Scanner as ScannerContract;
+use KaririCode\ClassDiscovery\Core\Filter\SourceFilter;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
@@ -50,31 +51,38 @@ final class FileScanner implements ScannerContract
     public const int MAX_FILE_SIZE = 10 * 1024 * 1024;
     public const int MAX_FILES_PER_SCAN = 10_000;
 
+    /** A keyword with a name after it. A file whose text has none declares no type. */
+    private const string DECLARATION_TEXT = '~(?:class|interface|trait|enum)[\s/#]~i';
+
     /** Keywords that open a class-like declaration. */
-    private const array DECLARATION_TOKENS = [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM];
+    private const array DECLARATIONS = [T_CLASS => true, T_INTERFACE => true, T_TRAIT => true, T_ENUM => true];
 
     /** Modifiers that may precede a class declaration. */
-    private const array CLASS_MODIFIERS = [T_FINAL, T_ABSTRACT, T_READONLY];
+    private const array CLASS_MODIFIERS = [T_FINAL => true, T_ABSTRACT => true, T_READONLY => true];
 
     /** Tokens that end a statement: anything before them belongs to other code. */
-    private const array STATEMENT_BOUNDARIES = [';', '{', '}'];
+    private const array STATEMENT_BOUNDARIES = [TokenStream::SEMICOLON => true, TokenStream::BRACE_OPEN => true, TokenStream::BRACE_CLOSE => true];
 
     /** @var list<ClassFilter> */
     private array $filters = [];
     private ?CacheStrategy $cache = null;
 
     /**
-     * @param int $maxFileSize Maximum file size in bytes to parse (default 10MB)
-     * @param int $maxFiles    Maximum number of files per scan (default 10,000)
+     * @param int  $maxFileSize Maximum file size in bytes to parse (default 10MB)
+     * @param int  $maxFiles    Maximum number of files per scan (default 10,000)
+     * @param bool $members     Whether to read the body of each type. False leaves `methods`,
+     *                          `properties` and `traits` empty and takes about a quarter of the time
      */
     public function __construct(
         private readonly int $maxFileSize = self::MAX_FILE_SIZE,
         private readonly int $maxFiles = self::MAX_FILES_PER_SCAN,
+        private readonly bool $members = true,
     ) {}
 
     public function scan(array $paths): DiscoveryResultContract
     {
-        $cacheKey = ScanCacheKey::of(scanner: self::class, paths: $paths, filters: $this->filters)->value;
+        $scanner = $this->members ? self::class : self::class . '#header';
+        $cacheKey = ScanCacheKey::of(scanner: $scanner, paths: $paths, filters: $this->filters)->value;
         $cached = $this->cache?->get($cacheKey);
         if ($cached !== null) {
             return $cached;
@@ -130,12 +138,17 @@ final class FileScanner implements ScannerContract
     private function parseFile(string $filePath): ?ClassMetadata
     {
         $source = $this->readSource($filePath);
-        if ($source === null) {
+        if ($source === null || preg_match(self::DECLARATION_TEXT, $source) !== 1 || !$this->mayPassFilters($source)) {
             return null;
         }
 
-        $stream = TokenStream::of($source);
-        $declaration = $this->findDeclaration($stream);
+        $stream = $this->members ? null : TokenStream::ofHeader($source);
+        $declaration = $stream === null ? null : $this->findDeclaration($stream);
+
+        if ($stream === null || $declaration === null) {
+            $stream = TokenStream::of($source);
+            $declaration = $this->findDeclaration($stream);
+        }
 
         return $declaration === null ? null : $this->buildMetadata(stream: $stream, declaration: $declaration, filePath: $filePath);
     }
@@ -161,8 +174,8 @@ final class FileScanner implements ScannerContract
      */
     private function findDeclaration(TokenStream $stream): ?int
     {
-        foreach ($stream->tokens as $index => $token) {
-            if ($token->is(self::DECLARATION_TOKENS) && $this->isDeclaration($stream, $index)) {
+        foreach ($stream->ids as $index => $id) {
+            if (isset(self::DECLARATIONS[$id]) && $this->isDeclaration($stream, $index)) {
                 return $index;
             }
         }
@@ -179,21 +192,21 @@ final class FileScanner implements ScannerContract
     {
         $next = $stream->significantIndex($index, 1);
 
-        return $next !== null && $stream->tokens[$next]->is(T_STRING);
+        return $next !== null && $stream->ids[$next] === T_STRING;
     }
 
     private function buildMetadata(TokenStream $stream, int $declaration, string $filePath): ClassMetadata
     {
-        $keyword = $stream->tokens[$declaration];
+        $keyword = $stream->ids[$declaration];
         $nameIndex = (int) $stream->significantIndex($declaration, 1);
-        $shortName = $stream->tokens[$nameIndex]->text;
-        $isInterface = $keyword->is(T_INTERFACE);
+        $shortName = $stream->text($nameIndex);
+        $isInterface = $keyword === T_INTERFACE;
 
         $imports = ImportTable::at($stream, $declaration);
         $preamble = $this->preamble($stream, $declaration);
         $header = $this->header(stream: $stream, nameIndex: $nameIndex, isInterface: $isInterface, imports: $imports);
         $isReadonly = in_array(T_READONLY, $preamble['modifiers'], true);
-        $members = $header['open'] === null
+        $members = !$this->members || $header['open'] === null
             ? ['methods' => [], 'properties' => [], 'traits' => []]
             : new ClassBodyParser(stream: $stream, imports: $imports, readonlyClass: $isReadonly, interface: $isInterface)->parse($header['open']);
 
@@ -206,8 +219,8 @@ final class FileScanner implements ScannerContract
             isAbstract: in_array(T_ABSTRACT, $preamble['modifiers'], true),
             isReadonly: $isReadonly,
             isInterface: $isInterface,
-            isEnum: $keyword->is(T_ENUM),
-            isTrait: $keyword->is(T_TRAIT),
+            isEnum: $keyword === T_ENUM,
+            isTrait: $keyword === T_TRAIT,
             interfaces: $header['interfaces'],
             parent: $header['parent'],
             traits: $members['traits'],
@@ -232,16 +245,16 @@ final class FileScanner implements ScannerContract
         $modifiers = [];
 
         for ($i = 0; $i < $declaration; $i++) {
-            $token = $stream->tokens[$i];
+            $id = $stream->ids[$i];
 
-            if ($token->is(T_ATTRIBUTE)) {
+            if ($id === T_ATTRIBUTE) {
                 [$names, $i] = $stream->attributeGroup($i);
                 foreach ($names as $name) {
                     $attributes[] = $name;
                 }
-            } elseif ($token->is(self::CLASS_MODIFIERS)) {
-                $modifiers[] = $token->id;
-            } elseif ($token->is(self::STATEMENT_BOUNDARIES)) {
+            } elseif (isset(self::CLASS_MODIFIERS[$id])) {
+                $modifiers[] = $id;
+            } elseif (isset(self::STATEMENT_BOUNDARIES[$id])) {
                 $attributes = [];
                 $modifiers = [];
             }
@@ -263,19 +276,19 @@ final class FileScanner implements ScannerContract
         $interfaces = [];
         $clause = null;
 
-        for ($i = $nameIndex + 1, $count = count($stream->tokens); $i < $count; $i++) {
-            $token = $stream->tokens[$i];
+        for ($i = $nameIndex + 1; isset($stream->ids[$i]); $i++) {
+            $id = $stream->ids[$i];
 
-            if ($token->is('{')) {
+            if ($id === TokenStream::BRACE_OPEN) {
                 return ['parent' => $parent, 'interfaces' => $interfaces, 'open' => $i];
             }
 
-            if ($token->is([T_EXTENDS, T_IMPLEMENTS])) {
-                $clause = $token->id;
-            } elseif ($clause === T_EXTENDS && !$isInterface && $token->is(TokenStream::NAME_TOKENS)) {
-                $parent = $imports->resolve($token->text);
-            } elseif ($clause !== null && $token->is(TokenStream::NAME_TOKENS)) {
-                $interfaces[] = $imports->resolve($token->text);
+            if ($id === T_EXTENDS || $id === T_IMPLEMENTS) {
+                $clause = $id;
+            } elseif ($clause === T_EXTENDS && !$isInterface && isset(TokenStream::NAMES[$id])) {
+                $parent = $imports->resolve($stream->text($i));
+            } elseif ($clause !== null && isset(TokenStream::NAMES[$id])) {
+                $interfaces[] = $imports->resolve($stream->text($i));
             }
         }
 
@@ -316,20 +329,28 @@ final class FileScanner implements ScannerContract
             return;
         }
 
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+        /** @var iterable<string> $paths CURRENT_AS_PATHNAME gives strings, where the stub says mixed (E-077) */
+        $paths = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME),
         );
 
-        foreach ($iterator as $file) {
-            if (!$file instanceof \SplFileInfo || !$file->isFile() || $file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $realPath = $file->getRealPath();
+        foreach ($paths as $path) {
+            $realPath = str_ends_with($path, '.php') && is_file($path) ? realpath($path) : false;
             if ($realPath !== false) {
                 yield $realPath;
             }
         }
+    }
+
+    private function mayPassFilters(string $source): bool
+    {
+        foreach ($this->filters as $filter) {
+            if ($filter instanceof SourceFilter && !$filter->mayAccept($source)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function passesFilters(ClassMetadata $metadata): bool

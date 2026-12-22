@@ -48,7 +48,7 @@ src/
 │   │   ├── DirectoryScanner     Composes FileScanner + traversal constraints
 │   │   ├── ReflectionScanner    Runtime reflection (requires class loading)
 │   │   ├── ComposerNamespaceResolver  PSR-4 resolution from composer.json
-│   │   ├── TokenStream          Token navigation; extractors return the last consumed index (@internal)
+│   │   ├── TokenStream          Token ids and navigation; extractors return the last consumed index (@internal)
 │   │   ├── ImportTable          PHP class-name resolution for token mode (@internal)
 │   │   ├── ClassBodyParser      Members and their attributes from tokens (@internal)
 │   │   └── ScanCacheKey         Configuration-sensitive cache key (@internal)
@@ -63,7 +63,8 @@ src/
 │   │   ├── InterfaceFilter  Filter by interface implementation
 │   │   ├── NamespaceFilter  Filter by namespace, whole segments
 │   │   ├── StructuralFilter  Filter by class modifiers (final, abstract, readonly, etc.)
-│   │   └── CompositeFilter  Combine filters with AND/OR logic
+│   │   ├── CompositeFilter  Combine filters with AND/OR logic
+│   │   └── SourceFilter     A filter that can refuse a file by its text (@internal)
 │   ├── Cache/          3 strategies
 │   │   ├── MemoryCacheStrategy  Request-scoped (dev/test)
 │   │   ├── FileCacheStrategy   Disk-based with atomic writes (production)
@@ -101,7 +102,7 @@ FileScanner (final, token-based core engine)
 ### §3.3 Data Flow
 
 ```
-Paths → Scanner.scan() → collectPhpFiles() → parseFile() → token_get_all()
+Paths → Scanner.scan() → collectPhpFiles() → text (SourceFilter) → PhpToken::tokenize()
   → ClassMetadata → passesFilters() → DiscoveryResult (immutable)
   → CacheStrategy.set()
 ```
@@ -111,18 +112,25 @@ Paths → Scanner.scan() → collectPhpFiles() → parseFile() → token_get_all
 | Scanner | Mechanism | Class Loading | Use Case |
 |---|---|---|---|
 | FileScanner | `PhpToken::tokenize()`, declaration-anchored | Never | General class listing |
+| FileScanner(members: false) | The same, up to the `{` of the body | Never | Names, hierarchy and class attributes |
 | AttributeScanner | FileScanner + per-call attribute filter | Never | Attribute discovery |
 | DirectoryScanner | Constrained traversal + FileScanner | Never | Depth/pattern/symlink-bounded scans |
 | ReflectionScanner | FileScanner inventory + `ReflectionClass` | Required (executes files) | Resolved names and attribute arguments |
 
-**Measured** on 1,000 generated classes (PHP 8.4.23 CLI, no OPcache, median of 7 runs, CI sandbox; reproduce with any corpus before relying on absolute values):
+A file is read only as far as the request needs (ADR-013). `AttributeFilter`, `InterfaceFilter` and `CompositeFilter` refuse a file whose text does not name what they look for, before it is tokenized. With `members: false` a file is read up to the body of its type, and whole when its text does not tell where the body opens.
 
-| Scanner | Cold | Warm (MemoryCacheStrategy hit) |
-|---|---|---|
-| FileScanner | 22.8 ms | < 0.1 ms |
-| AttributeScanner (`scanForAttribute`) | 22.9 ms | < 0.1 ms |
-| DirectoryScanner | 24.0 ms | < 0.1 ms |
-| ReflectionScanner | 47.8 ms first run (autoload), 29.2 ms once loaded | < 0.1 ms |
+**Measured** on the 1,000 generated classes of the instruction lane (PHP 8.4.28 CLI, no OPcache, fastest of 15 runs, 2-core VM; reproduce with any corpus before relying on absolute values):
+
+| Scanner | Before ADR-013 | Cold | Warm (MemoryCacheStrategy hit) |
+|---|---|---|---|
+| FileScanner | 58.6 ms | 47.4 ms | < 0.1 ms |
+| FileScanner(members: false) | — | 18.1 ms | < 0.1 ms |
+| AttributeScanner, every class has the attribute | 61.1 ms | 48.7 ms | < 0.1 ms |
+| AttributeScanner, no class has it | 62.0 ms | 4.4 ms | < 0.1 ms |
+| DirectoryScanner | 70.5 ms | 47.1 ms | < 0.1 ms |
+| ReflectionScanner, classes already loaded | 73.7 ms | 29.8 ms | < 0.1 ms |
+
+`benchmarks/competition` compares the scans with five other packages; its README has the results and the protocol.
 
 Both modes record **fully qualified names**. Token mode resolves them with PHP's compile-time rules (`ImportTable`: imports, aliases, groups, relative names; no global fallback for classes) and reads class bodies (`ClassBodyParser`: methods, declared and promoted properties, trait uses, each with resolved attributes) — but no declared types. Reflection mode adds types and resolved attribute arguments.
 

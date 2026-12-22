@@ -25,7 +25,7 @@ namespace KaririCode\ClassDiscovery\Core\Scanner;
  *
  * @see https://www.php.net/manual/en/language.namespaces.rules.php
  *
- * @internal Built by FileScanner for the declaration it parses.
+ * @internal Built by FileScanner for the declaration it parses; the filters ask it whether a text can name a class.
  */
 final readonly class ImportTable
 {
@@ -48,11 +48,11 @@ final readonly class ImportTable
         $imports = [];
 
         for ($i = 0; $i < $end; $i++) {
-            $token = $stream->tokens[$i];
-            if ($token->is(T_NAMESPACE)) {
+            $id = $stream->ids[$i];
+            if ($id === T_NAMESPACE) {
                 $namespace = self::declaredNamespace($stream, $i);
                 $imports = [];
-            } elseif ($token->is(T_USE) && self::importsClasses($stream, $i)) {
+            } elseif ($id === T_USE && self::importsClasses($stream, $i)) {
                 [$statement, $i] = self::statement($stream, $i);
                 foreach (self::aliasesIn($statement) as $alias => $name) {
                     $imports[$alias] = $name;
@@ -84,6 +84,12 @@ final readonly class ImportTable
         return $separator === false ? $import : $import . substr($name, $separator);
     }
 
+    /** Whether $source can refer to $class: however a class is imported, the last segment of its name is written in the file. */
+    public static function mayName(string $source, string $class): bool
+    {
+        return str_contains($source, self::lastSegment($class));
+    }
+
     private function qualify(string $name): string
     {
         return $this->namespace === '' ? $name : $this->namespace . '\\' . $name;
@@ -93,14 +99,14 @@ final readonly class ImportTable
     {
         $next = $stream->significantIndex($keyword, 1);
 
-        return $next !== null && $stream->tokens[$next]->is([T_STRING, T_NAME_QUALIFIED]) ? $stream->tokens[$next]->text : '';
+        return $next !== null && in_array($stream->ids[$next], [T_STRING, T_NAME_QUALIFIED], true) ? $stream->text($next) : '';
     }
 
     private static function importsClasses(TokenStream $stream, int $use): bool
     {
         $next = $stream->significantIndex($use, 1);
 
-        return $next !== null && $stream->tokens[$next]->is([T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED]);
+        return $next !== null && in_array($stream->ids[$next], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true);
     }
 
     /**
@@ -109,9 +115,9 @@ final readonly class ImportTable
     private static function statement(TokenStream $stream, int $use): array
     {
         $parts = [];
-        for ($i = $use + 1; isset($stream->tokens[$i]) && !$stream->tokens[$i]->is(';'); $i++) {
-            if (!$stream->tokens[$i]->isIgnorable()) {
-                $parts[] = $stream->tokens[$i]->text;
+        for ($i = $use + 1; isset($stream->ids[$i]) && $stream->ids[$i] !== TokenStream::SEMICOLON; $i++) {
+            if (!$stream->isIgnorable($i)) {
+                $parts[] = $stream->text($i);
             }
         }
 

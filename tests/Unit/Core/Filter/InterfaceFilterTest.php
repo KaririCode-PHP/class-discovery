@@ -39,4 +39,13 @@ final class InterfaceFilterTest extends TestCase
 
         self::assertFalse($filter->accept($meta));
     }
+
+    #[Test]
+    public function aTextWithoutTheInterfaceCannotBeAccepted(): void
+    {
+        $filter = new InterfaceFilter('App\\Contract\\Handler');
+
+        self::assertTrue($filter->mayAccept('class A implements Contract\\Handler {}'));
+        self::assertFalse($filter->mayAccept('class A implements Contract\\Listener {}'));
+    }
 }

@@ -27,7 +27,7 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  *
  * @api
  */
-final readonly class CompositeFilter implements ClassFilter
+final readonly class CompositeFilter implements SourceFilter
 {
     /** @var array<ClassFilter> */
     private array $filters;
@@ -49,6 +49,14 @@ final readonly class CompositeFilter implements ClassFilter
     public static function all(ClassFilter ...$filters): self
     {
         return new self(true, ...$filters);
+    }
+
+    #[\Override]
+    public function mayAccept(string $source): bool
+    {
+        $may = static fn(ClassFilter $filter): bool => !$filter instanceof SourceFilter || $filter->mayAccept($source);
+
+        return $this->filters === [] || ($this->requireAll ? array_all($this->filters, $may) : array_any($this->filters, $may));
     }
 
     public function accept(ClassMetadata $metadata): bool

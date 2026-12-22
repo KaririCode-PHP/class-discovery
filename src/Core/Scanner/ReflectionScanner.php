@@ -65,7 +65,7 @@ final class ReflectionScanner implements ScannerContract
         $classes = [];
         $errors = [];
 
-        $declared = new FileScanner()->scan($paths)->getClasses();
+        $declared = new FileScanner(members: false)->scan($paths)->getClasses();
 
         foreach (array_keys($declared) as $fqcn) {
             try {

@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - `AttributeMetadata::occurrences()` lists every application of an attribute
   on an element, in source order, and `AttributeMetadata::$previous` links
   each one to the one before it.
+- `new FileScanner(members: false)` reads each file up to the body of its type
+  and leaves `methods`, `properties` and `traits` empty. Over 426 files it
+  takes 7.9 ms, where the complete scan takes 31.8 (ADR-013).
+- `benchmarks/competition`: the same directory scanned by Composer's
+  class-map-generator, Classy, Nette RobotLoader, League ConstructFinder and
+  Spatie's StructureDiscoverer.
 
 ### Fixed
 
@@ -31,6 +37,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - The default scan limits are written once, as `FileScanner::MAX_FILE_SIZE`
   and `FileScanner::MAX_FILES_PER_SCAN`; `AttributeScanner` and
   `ConfiguratorBridge` read them. The values are the same.
+- `AttributeFilter`, `InterfaceFilter` and `CompositeFilter` refuse a file by
+  its text, before it is tokenized. An attribute that three of 426 files have
+  is found in 2.9 ms instead of 42.0. A filter is no longer asked about a file
+  that another one refuses this way.
+- The complete scan runs 27% fewer instructions: the ids of the tokens are a
+  list of their own, looked up in tables.
+- `ReflectionScanner` reads only the names from the files: 29.8 ms instead of
+  73.7 for 1,000 classes already loaded.
 
 ## [3.2.1] - 2026-12-20
 
