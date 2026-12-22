@@ -223,6 +223,7 @@ final class ReflectionScanner implements ScannerContract
                 isRepeated: $attribute->isRepeated(),
                 targetName: $targetName,
                 instance: self::instantiate($attribute),
+                previous: $attributes[$attribute->getName()] ?? null,
             );
         }
 

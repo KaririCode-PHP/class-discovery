@@ -62,7 +62,7 @@ final class ClassBodyParser
     ) {}
 
     /**
-     * Identifiers → metadata, with repeated identifiers flagged.
+     * Identifiers → metadata, with repeated identifiers flagged and linked.
      *
      * @param list<string> $names Fully qualified attribute names
      *
@@ -70,13 +70,15 @@ final class ClassBodyParser
      */
     public static function attributesFrom(array $names, AttributeTarget $target, ?string $targetName = null): array
     {
+        $occurrences = array_count_values($names);
         $attributes = [];
-        foreach (array_count_values($names) as $name => $occurrences) {
+        foreach ($names as $name) {
             $attributes[$name] = new AttributeMetadata(
                 name: $name,
                 target: $target,
-                isRepeated: $occurrences > 1,
+                isRepeated: $occurrences[$name] > 1,
                 targetName: $targetName,
+                previous: $attributes[$name] ?? null,
             );
         }
 

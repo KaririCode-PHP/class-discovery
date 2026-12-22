@@ -48,6 +48,17 @@ final class AttributeMetadataTest extends TestCase
     }
 
     #[Test]
+    public function occurrencesListsEveryApplicationInSourceOrder(): void
+    {
+        $first = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Method, arguments: ['/'], isRepeated: true);
+        $second = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Method, arguments: ['/home'], isRepeated: true, previous: $first);
+        $third = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Method, arguments: ['/start'], isRepeated: true, previous: $second);
+
+        self::assertSame([$first], $first->occurrences());
+        self::assertSame([$first, $second, $third], $third->occurrences());
+    }
+
+    #[Test]
     public function isAFinalReadonlyClass(): void
     {
         $attr = self::createAttributeMetadata();

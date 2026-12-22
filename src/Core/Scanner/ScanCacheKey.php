@@ -19,6 +19,12 @@ use KaririCode\ClassDiscovery\Contract\ClassFilter;
  */
 final readonly class ScanCacheKey
 {
+    /**
+     * Raised when the metadata changes shape: an entry that an earlier release
+     * wrote is then a miss. 2: attributes keep every application (3.3.0).
+     */
+    private const string FORMAT = '2';
+
     private function __construct(
         public string $value,
     ) {}
@@ -29,7 +35,7 @@ final readonly class ScanCacheKey
      */
     public static function of(string $scanner, array $paths, array $filters): self
     {
-        $parts = [$scanner];
+        $parts = [self::FORMAT, $scanner];
 
         foreach ($paths as $path) {
             $realPath = realpath($path);

@@ -211,14 +211,10 @@ final readonly class FileCacheStrategy implements CacheStrategy
      */
     private static function attributesOf(ClassMetadata $class): iterable
     {
-        yield from $class->attributes;
-
-        foreach ($class->methods as $method) {
-            yield from $method->attributes;
-        }
-
-        foreach ($class->properties as $property) {
-            yield from $property->attributes;
+        foreach ([$class, ...array_values($class->methods), ...array_values($class->properties)] as $element) {
+            foreach ($element->attributes as $attribute) {
+                yield from $attribute->occurrences();
+            }
         }
     }
 

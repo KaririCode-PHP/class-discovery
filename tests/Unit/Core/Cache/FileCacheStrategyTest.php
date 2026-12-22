@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\ClassDiscovery\Tests\Unit\Core\Cache;
 
 use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
 use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
 use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
@@ -206,6 +207,21 @@ final class FileCacheStrategyTest extends TestCase
 
         self::assertNull($this->cache->get('method'));
         self::assertNull($this->cache->get('property'));
+    }
+
+    #[Test]
+    public function everyApplicationOfARepeatedAttributeIsStoredAndChecked(): void
+    {
+        foreach (['kept' => '/', 'refused' => new \ArrayObject()] as $key => $argument) {
+            $first = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Class_, arguments: [$argument], isRepeated: true);
+            $last = new AttributeMetadata(name: 'App\\Route', target: AttributeTarget::Class_, arguments: ['/home'], isRepeated: true, previous: $first);
+            $this->cache->set($key, new DiscoveryResult(['App\\A' => self::createClassMetadata(name: 'App\\A', attributes: ['App\\Route' => $last])]));
+        }
+
+        $occurrences = $this->cache->get('kept')?->getClass('App\\A')?->getAttribute('App\\Route')?->occurrences() ?? [];
+
+        self::assertSame([['/'], ['/home']], array_column($occurrences, 'arguments'));
+        self::assertNull($this->cache->get('refused'), 'the first application holds an object the cache cannot restore');
     }
 
     #[Test]

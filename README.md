@@ -155,6 +155,7 @@ Both modes report **fully qualified names** — `use` imports, aliases and group
 | Loads the scanned code | Never | Yes, through the autoloader — trusted code only |
 | Classes, parents, interfaces, traits | Yes | Yes (inherited interfaces too) |
 | Methods, properties and their attributes | Yes | Yes |
+| Every application of a repeated attribute, through `occurrences()` | Yes | Yes |
 | Declared types | No | Yes |
 | Attribute arguments / `instance` | No | Yes |
 

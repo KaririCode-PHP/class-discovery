@@ -24,6 +24,12 @@ final class ScanCacheKeyTest extends TestCase
     }
 
     #[Test]
+    public function aResultCachedBeforeTheMetadataChangedIsNotServed(): void
+    {
+        self::assertNotSame(hash('xxh128', "S\0" . __DIR__), ScanCacheKey::of('S', [__DIR__], [])->value, 'the key of 3.2');
+    }
+
+    #[Test]
     public function filterConfigurationParticipates(): void
     {
         self::assertNotSame(
