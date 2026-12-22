@@ -110,7 +110,9 @@ final class FileScannerIntegrationTest extends TestCase
         $meta = $this->scanSource('Tagged', "namespace T;\n#[Tag('a')]\n#[Tag('b')]\n#[Once]\nclass Tagged {}");
 
         self::assertTrue($meta->attributes['T\\Tag']->isRepeated);
+        self::assertCount(2, $meta->attributes['T\\Tag']->occurrences());
         self::assertFalse($meta->attributes['T\\Once']->isRepeated);
+        self::assertCount(1, $meta->attributes['T\\Once']->occurrences());
     }
 
     #[Test]

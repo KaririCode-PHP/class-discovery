@@ -5,8 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Added
+
+- `AttributeMetadata::occurrences()` lists every application of an attribute
+  on an element, in source order, and `AttributeMetadata::$previous` links
+  each one to the one before it.
+
 ### Fixed
 
+- `ReflectionScanner` keeps the arguments and the instance of every
+  application of a repeated attribute. The metadata maps attributes by name,
+  so of two `#[Route]` on a method only the last was there. The map still
+  gives the last one.
+- The scan cache key carries the format of the metadata: a result cached by
+  an earlier release is scanned again instead of served without the
+  repetitions.
 - `ClassDiscoveryServiceProvider` refuses a container entry of another type
   under `DependencyAnalyzer` with
   `InvalidConfigurationException::notADependencyAnalyzer()` (8740). It used to

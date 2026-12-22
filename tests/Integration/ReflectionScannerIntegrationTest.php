@@ -6,6 +6,7 @@ namespace KaririCode\ClassDiscovery\Tests\Integration;
 
 use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
+use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
@@ -13,6 +14,7 @@ use KaririCode\ClassDiscovery\Tests\Fixture\MethodAttribute;
 use KaririCode\ClassDiscovery\Tests\Fixture\PropertyAttribute;
 use KaririCode\ClassDiscovery\Tests\Fixture\SampleAttribute;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
+use KaririCode\ClassDiscovery\Tests\Support\Specimen\Tag;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -183,6 +185,33 @@ final class ReflectionScannerIntegrationTest extends TestCase
         self::assertNull($attribute->instance, 'a TARGET_CLASS attribute cannot be instantiated on a method');
         self::assertSame(['name' => 'misplaced'], $attribute->arguments);
         self::assertFalse($result->hasErrors(), 'a failed instantiation is not a scan error');
+    }
+
+    #[Test]
+    public function everyApplicationOfARepeatedAttributeIsKept(): void
+    {
+        $specimen = 'KaririCode\\ClassDiscovery\\Tests\\Support\\Specimen\\';
+        $meta = $this->scanner->scan([self::projectRoot() . '/tests/Support/Specimen/RepeatedAttribute.php'])->getClass($specimen . 'RepeatedAttribute');
+        self::assertNotNull($meta);
+
+        self::assertSame(['first', 'second', 'third'], self::tagsOf($meta->getAttribute($specimen . 'Tag')));
+        self::assertSame(['get', 'head'], self::tagsOf($meta->methods['run']->getAttribute($specimen . 'Tag')));
+        self::assertSame(['third'], $meta->getAttribute($specimen . 'Tag')?->arguments, 'the map keeps the last application');
+    }
+
+    /** @return list<string> */
+    private static function tagsOf(?AttributeMetadata $attribute): array
+    {
+        $tags = [];
+
+        foreach ($attribute?->occurrences() ?? [] as $occurrence) {
+            self::assertTrue($occurrence->isRepeated);
+            self::assertInstanceOf(Tag::class, $occurrence->instance);
+            self::assertSame([$occurrence->instance->name], $occurrence->arguments);
+            $tags[] = $occurrence->instance->name;
+        }
+
+        return $tags;
     }
 
     #[Test]

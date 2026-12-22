@@ -30,6 +30,8 @@ final readonly class AttributeMetadata
      * @param string|null     $targetName   Name of the annotated element (method/property name)
      * @param object|null     $instance     Attribute instantiated by ReflectionScanner; null in token mode
      *                                      or when it cannot be instantiated (wrong target, failing constructor)
+     * @param self|null       $previous     The application before this one on the same element, for a repeated
+     *                                      attribute; the maps of the metadata keep the last one (since 3.3.0)
      */
     public function __construct(
         public string $name,
@@ -38,5 +40,32 @@ final readonly class AttributeMetadata
         public bool $isRepeated = false,
         public ?string $targetName = null,
         public ?object $instance = null,
+        public ?self $previous = null,
     ) {}
+
+    /**
+     * Every application of this attribute on the element, in source order: one
+     * unless the attribute is repeated.
+     *
+     * ```php
+     * // illustrative — $method comes from your application or an earlier example
+     * foreach ($method->getAttribute(Route::class)?->occurrences() ?? [] as $route) {
+     *     $route->arguments; // of each #[Route], in reflection mode
+     * }
+     * ```
+     *
+     * @since 3.3.0
+     *
+     * @return non-empty-list<self>
+     */
+    public function occurrences(): array
+    {
+        $occurrences = [$this];
+
+        for ($attribute = $this->previous; $attribute !== null; $attribute = $attribute->previous) {
+            $occurrences[] = $attribute;
+        }
+
+        return array_reverse($occurrences);
+    }
 }

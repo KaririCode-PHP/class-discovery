@@ -126,6 +126,8 @@ Paths → Scanner.scan() → collectPhpFiles() → parseFile() → token_get_all
 
 Both modes record **fully qualified names**. Token mode resolves them with PHP's compile-time rules (`ImportTable`: imports, aliases, groups, relative names; no global fallback for classes) and reads class bodies (`ClassBodyParser`: methods, declared and promoted properties, trait uses, each with resolved attributes) — but no declared types. Reflection mode adds types and resolved attribute arguments.
 
+The metadata maps attributes by name, so a repeated attribute has one entry, the last application; `AttributeMetadata::occurrences()` lists every application in source order, in both modes (3.3.0).
+
 ## §5 — Security Model
 
 | Threat | Mitigation | Implementation |
