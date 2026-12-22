@@ -47,7 +47,9 @@ what nobody asked for.
 | `FileScanner`, complete | 36.8 ms | 31.8 ms |
 
 The instruction lane of ADR-012, 1,000 small classes read whole, falls from
-669.5 to 486.1 million instructions on the same machine (−27%).
+669.5 to 486.1 million instructions on the same machine (−27%). A second lane,
+`attribute-scan`, counts the same corpus scanned for an attribute that one
+class has.
 
 The results are the same: over 11,048 types of 13 repositories and their
 packages, the complete metadata, the headers and seven attribute scans equal
