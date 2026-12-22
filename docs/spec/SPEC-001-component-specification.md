@@ -1,6 +1,6 @@
 # SPEC-001: KaririCode\ClassDiscovery Component Specification
 
-**Version:** 3.2.0
+**Version:** 3.3.0
 **Status:** Active
 **Date:** 2026-02-28
 **Authors:** Walmir Silva <walmir.silva@kariricode.org>
