@@ -1,6 +1,6 @@
 # ADR-013: Read Less of Each File
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-22
 **Authors:** Walmir Silva <walmir.silva@kariricode.org>
 
