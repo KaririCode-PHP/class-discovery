@@ -35,8 +35,19 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
 final class ClassBodyParser
 {
     private const array MODIFIERS = [
-        T_PUBLIC, T_PROTECTED, T_PRIVATE, T_STATIC, T_ABSTRACT, T_FINAL, T_READONLY, T_VAR,
-        T_PUBLIC_SET, T_PROTECTED_SET, T_PRIVATE_SET,
+        T_PUBLIC => true, T_PROTECTED => true, T_PRIVATE => true, T_STATIC => true, T_ABSTRACT => true, T_FINAL => true,
+        T_READONLY => true, T_VAR => true, T_PUBLIC_SET => true, T_PROTECTED_SET => true, T_PRIVATE_SET => true,
+    ];
+
+    /** Tokens that mean something at the level of the members; the rest are types, names and whitespace. */
+    private const array MEANINGFUL = self::MODIFIERS + [
+        T_ATTRIBUTE => true, T_FUNCTION => true, T_VARIABLE => true, T_USE => true, T_CONST => true, T_CASE => true,
+        TokenStream::SEMICOLON => true,
+    ];
+
+    /** `,` leads to another property, `;` ends it, `{` opens its hooks, `}` closes a truncated body. */
+    private const array PROPERTY_ENDS = [
+        TokenStream::COMMA => true, TokenStream::SEMICOLON => true, TokenStream::BRACE_OPEN => true, TokenStream::BRACE_CLOSE => true,
     ];
 
     /** @var array<string, MethodMetadata> */
@@ -90,26 +101,27 @@ final class ClassBodyParser
      */
     public function parse(int $open): array
     {
-        for ($i = $open + 1; isset($this->stream->tokens[$i]) && !$this->stream->tokens[$i]->is('}'); $i++) {
-            $i = $this->member($i);
+        $ids = $this->stream->ids;
+
+        for ($i = $open + 1; isset($ids[$i]) && $ids[$i] !== TokenStream::BRACE_CLOSE; $i++) {
+            if (isset(self::MEANINGFUL[$ids[$i]])) {
+                $i = $this->member($i, $ids[$i]);
+            }
         }
 
         return ['methods' => $this->methods, 'properties' => $this->properties, 'traits' => $this->traits];
     }
 
-    private function member(int $i): int
+    private function member(int $i, int $id): int
     {
-        $token = $this->stream->tokens[$i];
-
-        return match (true) {
-            $token->is(T_ATTRIBUTE) => $this->attributeGroup($i),
-            $token->is(self::MODIFIERS) => $this->modifier($i),
-            $token->is(T_FUNCTION) => $this->method($i),
-            $token->is(T_VARIABLE) => $this->property($i),
-            $token->is(T_USE) => $this->traitUse($i),
-            $token->is([T_CONST, T_CASE]) => $this->reset($this->stream->declarationEnd($i)),
-            $token->is(';') => $this->reset($i),
-            default => $i,
+        return match ($id) {
+            T_ATTRIBUTE => $this->attributeGroup($i),
+            T_FUNCTION => $this->method($i),
+            T_VARIABLE => $this->property($i),
+            T_USE => $this->traitUse($i),
+            T_CONST, T_CASE => $this->reset($this->stream->declarationEnd($i)),
+            TokenStream::SEMICOLON => $this->reset($i),
+            default => $this->modifier($i, $id),
         };
     }
 
@@ -121,9 +133,9 @@ final class ClassBodyParser
         return $close;
     }
 
-    private function modifier(int $i): int
+    private function modifier(int $i, int $id): int
     {
-        $this->modifiers[] = $this->stream->tokens[$i]->id;
+        $this->modifiers[] = $id;
 
         return $i;
     }
@@ -131,11 +143,11 @@ final class ClassBodyParser
     private function method(int $function): int
     {
         $nameIndex = (int) $this->stream->significantIndex($function, 1);
-        if ($this->stream->tokens[$nameIndex]->text === '&') {
+        if ($this->stream->text($nameIndex) === '&') {
             $nameIndex = (int) $this->stream->significantIndex($nameIndex, 1);
         }
 
-        $name = $this->stream->tokens[$nameIndex]->text;
+        $name = $this->stream->text($nameIndex);
         $open = (int) $this->stream->significantIndex($nameIndex, 1);
         $close = $this->stream->closing($open);
 
@@ -165,16 +177,16 @@ final class ClassBodyParser
         $modifiers = [];
 
         for ($i = $start; $i <= $end; $i++) {
-            $token = $this->stream->tokens[$i];
-            if ($token->is(T_ATTRIBUTE)) {
+            $id = $this->stream->ids[$i];
+            if ($id === T_ATTRIBUTE) {
                 [$names, $i] = $this->stream->attributeGroup($i);
                 foreach ($names as $name) {
                     $attributes[] = $this->imports->resolve($name);
                 }
-            } elseif ($token->is(self::MODIFIERS)) {
-                $modifiers[] = $token->id;
-            } elseif ($token->is(T_VARIABLE)) {
-                $this->addPromoted(name: substr($token->text, 1), modifiers: $modifiers, attributes: $attributes);
+            } elseif (isset(self::MODIFIERS[$id])) {
+                $modifiers[] = $id;
+            } elseif ($id === T_VARIABLE) {
+                $this->addPromoted(name: substr($this->stream->text($i), 1), modifiers: $modifiers, attributes: $attributes);
 
                 return;
             }
@@ -206,7 +218,7 @@ final class ClassBodyParser
      */
     private function property(int $variable): int
     {
-        $name = substr($this->stream->tokens[$variable]->text, 1);
+        $name = substr($this->stream->text($variable), 1);
         $next = $this->stream->significantIndex($variable, 1);
 
         $this->properties[$name] = new PropertyMetadata(
@@ -214,7 +226,7 @@ final class ClassBodyParser
             visibility: self::visibility($this->modifiers),
             isReadonly: $this->readonlyClass || in_array(T_READONLY, $this->modifiers, true),
             isStatic: in_array(T_STATIC, $this->modifiers, true),
-            hasDefault: $next !== null && $this->stream->tokens[$next]->is('='),
+            hasDefault: $next !== null && $this->stream->ids[$next] === TokenStream::EQUALS,
             attributes: self::attributesFrom(names: $this->attributes, target: AttributeTarget::Property, targetName: $name),
         );
 
@@ -224,35 +236,35 @@ final class ClassBodyParser
     private function afterProperty(int $variable): int
     {
         $depth = 0;
-        for ($i = $variable + 1; isset($this->stream->tokens[$i]); $i++) {
-            $token = $this->stream->tokens[$i];
-            if ($depth === 0 && $token->is([',', ';', '{', '}'])) {
-                return match ($token->text) {
-                    ',' => $i,
-                    ';' => $this->reset($i),
-                    '{' => $this->reset($this->stream->closing($i)),
+        for ($i = $variable + 1; isset($this->stream->ids[$i]); $i++) {
+            $id = $this->stream->ids[$i];
+            if ($depth === 0 && isset(self::PROPERTY_ENDS[$id])) {
+                return match ($id) {
+                    TokenStream::COMMA => $i,
+                    TokenStream::SEMICOLON => $this->reset($i),
+                    TokenStream::BRACE_OPEN => $this->reset($this->stream->closing($i)),
                     default => $i - 1,
                 };
             }
 
-            $depth += $this->stream->nestingDelta($token);
+            $depth += $this->stream->nesting($i);
         }
 
-        return count($this->stream->tokens) - 1;
+        return count($this->stream->ids) - 1;
     }
 
     private function traitUse(int $use): int
     {
-        for ($i = $use + 1; isset($this->stream->tokens[$i]); $i++) {
-            $token = $this->stream->tokens[$i];
-            if ($token->is(TokenStream::NAME_TOKENS)) {
-                $this->traits[] = $this->imports->resolve($token->text);
-            } elseif ($token->is([';', '{'])) {
-                return $this->reset($token->is('{') ? $this->stream->closing($i) : $i);
+        for ($i = $use + 1; isset($this->stream->ids[$i]); $i++) {
+            $id = $this->stream->ids[$i];
+            if (isset(TokenStream::NAMES[$id])) {
+                $this->traits[] = $this->imports->resolve($this->stream->text($i));
+            } elseif ($id === TokenStream::SEMICOLON || $id === TokenStream::BRACE_OPEN) {
+                return $this->reset($id === TokenStream::BRACE_OPEN ? $this->stream->closing($i) : $i);
             }
         }
 
-        return count($this->stream->tokens) - 1;
+        return count($this->stream->ids) - 1;
     }
 
     private function reset(int $last): int

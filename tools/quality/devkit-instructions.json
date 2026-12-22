@@ -2,8 +2,12 @@
     "schema_version": "1.0",
     "php_version": "8.4.28",
     "lanes": {
+        "attribute-scan/opcache": {
+            "instructions": 18058229,
+            "ratio": null
+        },
         "class-discovery/opcache": {
-            "instructions": 633589107,
+            "instructions": 485807310,
             "ratio": null
         }
     }

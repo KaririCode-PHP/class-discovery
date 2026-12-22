@@ -13,6 +13,7 @@ return [
     'performance' => [
         'benchmarks' => [
             'class-discovery' => ['script' => 'tools/quality/devkit-instructions.php'],
+            'attribute-scan' => ['script' => 'tools/quality/devkit-instructions-attribute.php'],
         ],
         'modes' => ['opcache'],
         'tolerance' => 0.01,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Core\Filter;
 
-use KaririCode\ClassDiscovery\Contract\ClassFilter;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\ImportTable;
 
 /**
  * Filters classes by presence of one or more attributes (OR logic).
@@ -22,7 +22,7 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  *
  * @api
  */
-final readonly class AttributeFilter implements ClassFilter
+final readonly class AttributeFilter implements SourceFilter
 {
     /** @var array<string> */
     private array $attributeClasses;
@@ -30,6 +30,13 @@ final readonly class AttributeFilter implements ClassFilter
     public function __construct(string ...$attributeClasses)
     {
         $this->attributeClasses = $attributeClasses;
+    }
+
+    #[\Override]
+    public function mayAccept(string $source): bool
+    {
+        return str_contains($source, '#[')
+            && array_any($this->attributeClasses, static fn(string $attribute): bool => ImportTable::mayName($source, $attribute));
     }
 
     public function accept(ClassMetadata $metadata): bool

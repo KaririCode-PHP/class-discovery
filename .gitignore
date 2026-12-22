@@ -1,4 +1,5 @@
 /vendor/
+/benchmarks/competition/vendor
 /.phpunit.cache/
 /.php-cs-fixer.cache
 /.infection/

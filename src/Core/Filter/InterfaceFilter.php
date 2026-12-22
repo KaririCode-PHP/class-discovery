@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Core\Filter;
 
-use KaririCode\ClassDiscovery\Contract\ClassFilter;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\ImportTable;
 
 /**
  * Keeps classes that declare the given interface — the discovery side of
@@ -22,11 +22,17 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  *
  * @api
  */
-final readonly class InterfaceFilter implements ClassFilter
+final readonly class InterfaceFilter implements SourceFilter
 {
     public function __construct(
         private string $interfaceName,
     ) {}
+
+    #[\Override]
+    public function mayAccept(string $source): bool
+    {
+        return ImportTable::mayName($source, $this->interfaceName);
+    }
 
     public function accept(ClassMetadata $metadata): bool
     {

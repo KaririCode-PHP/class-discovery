@@ -1,0 +1,15 @@
+{
+    "name": "kariricode/class-discovery-benchmarks",
+    "description": "Competing discovery packages, pinned for benchmarks/competition",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "composer/class-map-generator": "*",
+        "ergebnis/classy": "*",
+        "league/construct-finder": "*",
+        "nette/robot-loader": "*",
+        "spatie/php-structure-discoverer": "*"
+    },
+    "config": { "allow-plugins": false, "sort-packages": true }
+}

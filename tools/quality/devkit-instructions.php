@@ -13,6 +13,7 @@ declare(strict_types=1);
  * (E-094), and a corpus not found whole fails the run.
  */
 
+use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -96,14 +97,24 @@ for ($group = 0; $group < LANE_GROUPS; ++$group) {
     }
 }
 
+// devkit-instructions-attribute.php scans the same corpus for an attribute that one more class has.
+$attribute = defined('LANE_ATTRIBUTE') ? constant('LANE_ATTRIBUTE') : null;
+$expected = LANE_GROUPS * LANE_CLASSES_PER_GROUP;
+if (is_string($attribute)) {
+    file_put_contents($corpus . '/Group0/Rare.php', "<?php\n\nnamespace Lane\\Corpus\\Group0;\n\n#[\\{$attribute}]\nfinal class Rare {}\n");
+    $expected = 1;
+}
+
 $found = 0;
 for ($pass = 0; $pass < $passes; ++$pass) {
-    $found += new FileScanner()->scan([$corpus])->count();
+    $found += is_string($attribute)
+        ? new AttributeScanner()->scanForAttribute($attribute, [$corpus])->count()
+        : new FileScanner()->scan([$corpus])->count();
 }
 
 laneRemoveCorpus($corpus);
 
-if ($found !== $passes * LANE_GROUPS * LANE_CLASSES_PER_GROUP) {
+if ($found !== $passes * $expected) {
     fwrite(STDERR, sprintf("The lane found %d classes in %d passes.\n", $found, $passes));
     exit(1);
 }

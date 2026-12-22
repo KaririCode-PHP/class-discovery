@@ -81,4 +81,17 @@ final class AttributeFilterTest extends TestCase
 
         self::assertFalse($filter->accept($meta));
     }
+
+    #[Test]
+    public function aTextWithoutTheAttributeCannotBeAccepted(): void
+    {
+        $filter = new AttributeFilter('App\\Route', 'Command');
+
+        self::assertTrue($filter->mayAccept('#[Route] class A {}'));
+        self::assertTrue($filter->mayAccept('use App\\Route as R; #[R] class A {}'));
+        self::assertTrue($filter->mayAccept('#[Command] class A {}'));
+        self::assertFalse($filter->mayAccept('new Route(); class A {}'), 'no attribute at all');
+        self::assertFalse($filter->mayAccept('#[App\\Other] class A {}'));
+        self::assertFalse(new AttributeFilter()->mayAccept('#[Route] class A {}'), 'accept() refuses every class too');
+    }
 }
