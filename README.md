@@ -578,8 +578,8 @@ composer quality   # must pass before opening a PR
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. Install it once (PHP 8.4+):
 
 ```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar.sha256
 sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 

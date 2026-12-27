@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt signed KaririCode DevKit 1.14.0 and its first-party cognitive complexity rule
+  (Specification 4.10.1, §13, E-099), replacing the abandoned dependency without
+  changing the remaining locked tools or existing quality thresholds. No runtime
+  or performance baseline changes.
+
 ## [3.3.0] - 2026-12-22
 
 ### Added
