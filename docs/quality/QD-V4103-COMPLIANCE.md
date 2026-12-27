@@ -1,11 +1,14 @@
 # QD-V4103-COMPLIANCE: kariricode/class-discovery
 
-**Status: INCOMPLETE — not admitted.** Release candidate 3.3.1, review on
+**Status: INCOMPLETE — not admitted.** Release candidate 3.4.0, review on
 2026-12-27. Measured revision: `674c02e470c857a89580a0b44d0759631c148835`
 ([PR #28](https://github.com/KaririCode-PHP/class-discovery/pull/28),
 [CI 52110999698](https://github.com/KaririCode-PHP/class-discovery/actions/runs/52110999698)).
 The candidate's release metadata is prepared; no release is asserted by this
-record. All applicable gates must be verified again for the revision published
+record. The next minor version covers the additive
+`InsecureCacheDirectoryException::groupWritable()` public named constructor.
+The historical quality measurements and hosted receipt below refer to the
+specific earlier revision, not to the pending release revision. All applicable gates must be verified again for the revision published
 under a signed tag.
 
 **Standards:** current normative Specification 4.10.3; existing package
@@ -27,14 +30,14 @@ conformance level is made.
 | Algorithmic cost | `kcode perf:audit` | no unaccepted findings | zero findings | PASS |
 | Instruction gate | `kcode perf:cachegrind --json` | 1% per lane | exact lanes below | PASS |
 | Unit and conformance tests | `kcode test` and configured suites | all pass | 390 / 1,761 tests / assertions | PASS |
-| Coverage | `kcode test --coverage` and `kcode run phpunit --coverage-text --path-coverage` | §19.5 line and branch floors | 98.20% lines (927/944); 92.86% branches (1001/1078), full 390-test Xdebug 3.4.5 run on PHP 8.4.28 | PASS (measured predecessor) |
+| Coverage | `kcode test --coverage` and `kcode run phpunit --coverage-text --path-coverage` | §19.5 line and branch floors | 98.16% lines (962/980); 93.09% branches (1037/1114); Core 98.11% lines and 93.02% branches, full 395-test Xdebug 3.4.5 run on PHP 8.4.29 | PASS (hardened predecessor; see below) |
 | Mutation | configured Infection command | MSI and covered MSI ≥ 80% | reported covered MSI 89%, 100% mutation code coverage; generated / directly killed / escaped / timeouts / errors: 1155 / 1036 / 116 / 3 / 0 | PASS (review anomalies separately) |
 | Specification | `kcode spec:check` | zero failures/incomplete | 7 passed, 1 version warning | PASS |
 | Examples | `kcode docs:examples:run` | no failed examples | 45 passed, 52 illustrative skipped | PASS (local documentation candidate) |
 | Secret scan and fail-closed | `kcode secret:scan`, `kcode test --group=fail-closed` | zero findings; all security rejection tests pass | CI passed; 18 / 51 tests / assertions | PASS |
 | Ordinary dependency audits | configured `composer security` | no advisory | CI passed on both locks | PASS |
 | SBOM | `kcode sbom` | zero unresolved requirements | 114 component(s) (2 runtime, 0 development, 113 toolchain), 212 dependency edge(s), 0 unresolved requirement(s) | PASS |
-| G6 combined security | `kcode security:scan` | all selected providers complete, zero blocking findings | six complete, zero findings; hosted independent verification passed | PASS (measured predecessor) |
+| G6 combined security | `kcode security:scan` | all selected providers complete, zero blocking findings | six complete, zero findings on both measured predecessors; new documentation revision requires separate proof | INCOMPLETE (release candidate) |
 
 ## Formal performance
 
@@ -82,7 +85,7 @@ information for 40 public API types: role, preconditions, thread safety, observa
 effects, usage and relevant decision records. Existing cookbook material is
 retained. New examples exercise real constructors, lookups, refusal
 diagnostics and adapters; application-dependent fragments remain labelled.
-No runtime statement changed. The independent reviewer must still determine
+No runtime statement changed in the documentation follow-up. The independent reviewer must still determine
 whether all domain-semantic member documentation satisfies §17.1.
 
 ## Remaining review
@@ -92,8 +95,8 @@ ADR-011 schedules seven public exception constructors and the separation of code
 The CI result does not establish independent review of all C1–C5
 documentation criteria (G2) or no P0 across the whole package (G3).
 The reported mutation timeouts/errors remain visible, not counted as direct
-kills in this record. Record and resolve their disposition, complete any
-remaining coverage evidence and rerun the full owner-governed G6 for the
+kills in this record. Record and resolve their disposition, retain the
+exact coverage evidence and rerun the full owner-governed G6 for the
 new documentation-bound revision. No release or signed
 tag should proceed until the applicable gates are satisfied.
 
@@ -108,5 +111,47 @@ array references on an explicit depth-first stack, distinguishing active
 cycles from already validated shared arrays. A cyclic repeated-attribute
 chain is also refused. The tests preserve shared acyclic references and
 deep valid arguments, while the cyclic and group-writable controls fail on
-the old code and pass on the correction. The exact corrected candidate
-requires new full quality, mutation, performance and G6 evidence.
+the old code and pass on the correction. The corrected public candidate is
+`9fc501bbafbb2cc88aaf19db3d6e9351f76e276a` (tree
+`6f4c66fccd864c0ee28e5acc0e0c189ed8497c1b`, source archive
+SHA-256 `a951100bb23dfe116812a5e14eae47cf80d79755b83777c819ce2e8a8c3a23f5`).
+Its [CI 52113927767](https://github.com/KaririCode-PHP/class-discovery/actions/runs/52113927767)
+passed the full quality and mutation steps, dependency review and SBOM.
+The full local PHPUnit suite passed with 395 tests and 1,777 assertions.
+
+An independently installed signed DevKit 1.14.1 PHAR (SHA-256
+`1a2d56325b0b4e39a29f942567ea176c87094dc2cbdd945f2d447c1bf269d62b`)
+executed the entire suite on PHP 8.4.29 and Xdebug 3.4.5:
+overall 962/980 lines (98.16%) and 1037/1114 branches (93.09%);
+Core domain 831/847 lines (98.11%) and 960/1032 branches (93.02%).
+FileCacheStrategy reached 91/97 lines (93.81%) and 118/125 branches
+(94.40%), and InsecureCacheDirectoryException reached 100% of lines
+and branches. Raw coverage log SHA-256:
+`b7c578f4c4e60f87f8193c759f05fa2814a07920f3fcee518ddfd780fda41ab8`.
+The full suite ran without coverage exclusions; path coverage is separately
+reported by PHPUnit and is not substituted for the specified branch floor.
+
+The identical hardened runtime tree also passed the formal instruction
+gate on PHP 8.4.28 and Valgrind 3.24.0; the original benchmark method,
+baseline and one-percent tolerance were preserved. The numerical table
+above belongs to the earlier measured predecessor and is not reused as an
+exact measurement of the hardened revision. The initial G6 refresh
+[52116727628](https://github.com/KaririCode-PHP/devkit/actions/runs/52116727628)
+stopped before the scanners started because its independent DevKit hash
+check still pinned 1.14.0. This is NOT_RUN for the security providers, not a
+finding or a passing result. The corrected owner-controlled
+[run 52117334513](https://github.com/KaririCode-PHP/devkit/actions/runs/52117334513)
+then completed all six required providers on the exact hardened predecessor
+`9fc501bbafbb2cc88aaf19db3d6e9351f76e276a`, without findings, and all
+five recorded exit statuses were zero. The separately recomputed decision
+was valid and passed with no reasons. The owner-control revision was
+`171c95f7597596b789452b472c9e940267c385dc`, manifest SHA-256
+`d57a450636f8fc9c2e08c3fa149cd646f0cf0940566ddaa2c2fbb4b1485e626d`;
+the approved configuration and policy hashes above were unchanged.
+The GitHub artifact 17979032254 has verified ZIP SHA-256
+`4cb7f844462e4a842593324154826c9bc36f783f3ed38984149b268563bbda19`
+and normalized security evidence SHA-256
+`e6a4dd3221101379ef192e49278f6fa39cf964472d4bf27c7484f9b9eff0d188`.
+The source, tree, lock hashes and archive manifest were independently
+checked. The final documentation revision still requires its own fresh
+complete G6 receipt and remaining applicable gates before signing.

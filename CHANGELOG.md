@@ -3,11 +3,25 @@
 All notable changes to `kariricode/class-discovery` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.3.1] - Unreleased
+## [3.4.0] - Unreleased
+
+### Added
+
+- `InsecureCacheDirectoryException::groupWritable()` provides a specific
+  named constructor for configuration failure 8721. This is an additive
+  public API change and therefore belongs to the next minor release.
 
 ### Security
 
-- Record the maintainer-approved risk-based vulnerability remediation targets (ASVS 5.0 V15.1.1).
+- Refuse group-writable cache directories in addition to world-writable
+  directories, symlinks and directories owned by another user. Preserve the
+  existing configuration failure family and code 8721.
+- Inspect restored attribute-argument arrays with an explicit depth-first
+  stack. Reject active reference cycles, preserve shared acyclic references
+  and deep valid arguments, and purge cyclic repeated-attribute histories.
+  An invalid cache entry is a miss rather than an unbounded traversal.
+- Record the maintainer-approved risk-based vulnerability remediation targets
+  (ASVS 5.0 V15.1.1).
 
 - Execute the existing fault-injection and rejection controls as the explicit
   `fail-closed` security group in the Composer security gate.
@@ -16,8 +30,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 - Adopt signed KaririCode DevKit 1.14.0 and its first-party cognitive complexity rule
   (Specification 4.10.1, §13, E-099), replacing the abandoned dependency without
-  changing the remaining locked tools or existing quality thresholds. No runtime
-  or performance baseline changes.
+  changing the remaining locked tools or existing quality thresholds.
+- Complete the class-level API reference with explicit preconditions,
+  thread-safety, effects, examples and decision references.
+- Keep the original performance reference, benchmark workloads, PHP modes and
+  one-percent tolerance. The cache-integrity changes are measured against
+  that unchanged methodology; no new performance baseline is introduced.
 
 ## [3.3.0] - 2026-12-22
 
