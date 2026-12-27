@@ -3,7 +3,12 @@
 All notable changes to `kariricode/class-discovery` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.3.1] - Unreleased
+
+### Security
+
+- Execute the existing fault-injection and rejection controls as the explicit
+  `fail-closed` security group in the Composer security gate.
 
 ### Changed
 

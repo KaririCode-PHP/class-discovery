@@ -57,7 +57,8 @@
             "@composer audit --locked",
             "@composer audit --locked --working-dir=.kcode",
             "kcode secret:scan",
-            "kcode secret:scan --self-test"
+            "kcode secret:scan --self-test",
+            "kcode test --group=fail-closed"
         ],
         "quality": [
             "@cs-check",

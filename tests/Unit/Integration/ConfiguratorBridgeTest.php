@@ -11,6 +11,7 @@ use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -58,6 +59,7 @@ final class ConfiguratorBridgeTest extends TestCase
      */
     #[DataProvider('invalidConfigurations')]
     #[Test]
+    #[Group('fail-closed')]
     public function invalidOptionsFailFast(array $config, string $option): void
     {
         $this->expectException(DiscoveryException::class);

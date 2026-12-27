@@ -15,6 +15,7 @@ use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\SettableClock;
 use KaririCode\ClassDiscovery\Tests\Support\WakeupProbe;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -80,6 +81,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function refusesAWorldWritableDirectory(): void
     {
         $dir = $this->temporaryDirectory();
@@ -93,6 +95,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function refusesASymlinkedDirectory(): void
     {
         $link = $this->temporaryDirectory() . '/link';
@@ -106,6 +109,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function objectInjectionPayloadIsNeverInstantiated(): void
     {
         WakeupProbe::$woken = false;
@@ -142,6 +146,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function keysCannotAddressPathsOutsideTheDirectory(): void
     {
         $this->cache->set('../../escape', new DiscoveryResult());
@@ -161,6 +166,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function malformedEntryIsPurged(): void
     {
         $file = $this->storeThenTamper('not a serialized entry');
@@ -267,6 +273,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function uncreatableDirectoryFailsClosedWithoutAWarning(): void
     {
         $blocker = $this->temporaryDirectory() . '/blocker';

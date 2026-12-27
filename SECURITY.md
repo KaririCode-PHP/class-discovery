@@ -67,3 +67,9 @@ with the application. Requirement texts:
 
 The lock file is committed, `composer security` audits the locked set, `composer sbom`
 emits a CycloneDX 1.5 SBOM, and CI pins every action by commit SHA (Spec §32).
+
+## Fail-closed regression suite
+
+Run `kcode test --group=fail-closed` to execute the fault-injection and
+rejection controls explicitly. The Composer security gate includes this group;
+it complements and does not replace the owner-governed G6 provider evidence.

@@ -12,6 +12,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -208,6 +209,7 @@ final class FileScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function maxFilesIsEnforced(): void
     {
         $scanner = new FileScanner(maxFiles: 2);
@@ -219,6 +221,7 @@ final class FileScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function filesAboveTheSizeLimitAreSkipped(): void
     {
         $scanner = new FileScanner(maxFileSize: 10);
