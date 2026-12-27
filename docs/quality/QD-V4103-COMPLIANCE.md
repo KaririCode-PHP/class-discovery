@@ -96,3 +96,17 @@ kills in this record. Record and resolve their disposition, complete any
 remaining coverage evidence and rerun the full owner-governed G6 for the
 new documentation-bound revision. No release or signed
 tag should proceed until the applicable gates are satisfied.
+
+
+## Independent cache integrity review
+
+On the preceding documentation candidate, a group-writable 0770 directory
+was incorrectly accepted and a circular array restored from a cache entry
+caused a native call-stack error under Xdebug. The correction refuses group
+write access with the existing configuration failure code 8721 and checks
+array references on an explicit depth-first stack, distinguishing active
+cycles from already validated shared arrays. A cyclic repeated-attribute
+chain is also refused. The tests preserve shared acyclic references and
+deep valid arguments, while the cyclic and group-writable controls fail on
+the old code and pass on the correction. The exact corrected candidate
+requires new full quality, mutation, performance and G6 evidence.

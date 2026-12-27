@@ -96,6 +96,21 @@ final class FileCacheStrategyTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
+    public function refusesAGroupWritableDirectory(): void
+    {
+        $directory = $this->temporaryDirectory();
+        chmod($directory, 0o770);
+        clearstatcache(true, $directory);
+
+        $this->expectException(InsecureCacheDirectoryException::class);
+        $this->expectExceptionCode(8721);
+        $this->expectExceptionMessage('writable by its group');
+
+        new FileCacheStrategy($directory);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function refusesASymlinkedDirectory(): void
     {
         $link = $this->temporaryDirectory() . '/link';
@@ -133,6 +148,64 @@ final class FileCacheStrategyTest extends TestCase
 
         self::assertNull($this->cache->get('k'), 'A partially restored result must never be served');
         self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function cyclicArgumentArrayIsPurged(): void
+    {
+        $cycle = [];
+        $cycle['self'] = &$cycle;
+        $this->cache->set('k', $this->resultWithArgument($cycle));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function cyclicAttributeOccurrenceIsPurged(): void
+    {
+        $attribute = new \ReflectionClass(AttributeMetadata::class)->newInstanceWithoutConstructor();
+        $attribute->__construct(name: 'App\\Route', target: AttributeTarget::Class_, previous: $attribute);
+
+        $this->cache->set('k', new DiscoveryResult(['App\\A' => self::createClassMetadata(
+            name: 'App\\A',
+            attributes: ['App\\Route' => $attribute],
+        )]));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
+    }
+
+    #[Test]
+    public function deeplyNestedArgumentDoesNotUseTheNativeStack(): void
+    {
+        $value = 'leaf';
+        for ($depth = 0; $depth < 128; ++$depth) {
+            $value = [$value];
+        }
+        $this->cache->set('k', $this->resultWithArgument($value));
+
+        self::assertSame(
+            $value,
+            $this->cache->get('k')?->getClass('App\\A')?->getAttribute('App\\Route')?->arguments['value'],
+        );
+    }
+
+    #[Test]
+    public function acyclicSharedReferencesRemainFaithful(): void
+    {
+        $shared = ['method' => 'GET'];
+        $value = ['first' => &$shared, 'second' => &$shared];
+        $this->cache->set('k', $this->resultWithArgument($value));
+
+        $cached = $this->cache->get('k');
+        self::assertNotNull($cached);
+        self::assertSame(
+            ['first' => ['method' => 'GET'], 'second' => ['method' => 'GET']],
+            $cached->getClass('App\\A')?->getAttribute('App\\Route')?->arguments['value'],
+        );
     }
 
     #[Test]

@@ -23,7 +23,7 @@ use Psr\Clock\ClockInterface;
  *
  * ## Security (fail closed)
  *
- * - The cache directory must be private: not a symlink, not world-writable and,
+ * - The cache directory must be private: not a symlink, not writable by group or other users and,
  *   where POSIX is available, owned by the current user — otherwise construction
  *   is refused. New directories are created 0700.
  * - Cache files are unserialized with an allow-list of this package's result
@@ -208,6 +208,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
             is_link($directory) => throw InsecureCacheDirectoryException::symbolicLink($directory),
             $permissions === false => throw InsecureCacheDirectoryException::permissionsUnreadable($directory),
             ($permissions & 0o002) !== 0 => throw InsecureCacheDirectoryException::worldWritable($directory),
+            ($permissions & 0o020) !== 0 => throw InsecureCacheDirectoryException::groupWritable($directory),
             function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid()
                 => throw InsecureCacheDirectoryException::ownedByAnotherUser($directory),
             default => null,
@@ -223,7 +224,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
     {
         foreach ($result->getClasses() as $class) {
             foreach (self::attributesOf($class) as $attribute) {
-                if ($attribute->instance instanceof \__PHP_Incomplete_Class || self::containsIncompleteObject($attribute->arguments)) {
+                if ($attribute === null || $attribute->instance instanceof \__PHP_Incomplete_Class || self::containsIncompleteObject($attribute->arguments)) {
                     return false;
                 }
             }
@@ -233,24 +234,94 @@ final readonly class FileCacheStrategy implements CacheStrategy
     }
 
     /**
-     * @return iterable<AttributeMetadata>
+     * @return iterable<AttributeMetadata|null> Null denotes a cyclic occurrence chain.
      */
     private static function attributesOf(ClassMetadata $class): iterable
     {
         foreach ([$class, ...array_values($class->methods), ...array_values($class->properties)] as $element) {
             foreach ($element->attributes as $attribute) {
-                yield from $attribute->occurrences();
+                yield from self::attributeHistory($attribute);
             }
+        }
+    }
+
+    /** @return iterable<AttributeMetadata|null> */
+    private static function attributeHistory(AttributeMetadata $attribute): iterable
+    {
+        $seen = [];
+        for ($item = $attribute; $item !== null; $item = $item->previous) {
+            $identity = spl_object_id($item);
+            if (isset($seen[$identity])) {
+                yield null;
+
+                return;
+            }
+
+            $seen[$identity] = true;
+            yield $item;
         }
     }
 
     private static function containsIncompleteObject(mixed $value): bool
     {
-        if ($value instanceof \__PHP_Incomplete_Class) {
-            return true;
+        return $value instanceof \__PHP_Incomplete_Class
+            || (is_array($value) && self::hasUnfaithfulArray($value));
+    }
+
+    /**
+     * Explicit depth-first frames avoid the PHP stack limit. Reference IDs
+     * distinguish an active cycle from an already inspected shared array.
+     * @param array<array-key, mixed> $value
+     */
+    private static function hasUnfaithfulArray(array $value): bool
+    {
+        $frames = [[$value, null]];
+        $active = [];
+        $complete = [];
+        while ($frames !== []) {
+            [$items, $identity] = array_pop($frames);
+            if ($items === null && $identity !== null) {
+                unset($active[$identity]);
+                $complete[$identity] = true;
+                continue;
+            }
+
+            if ($identity !== null) {
+                if (isset($active[$identity])) {
+                    return true;
+                }
+                if (isset($complete[$identity])) {
+                    continue;
+                }
+
+                $active[$identity] = true;
+                $frames[] = [null, $identity];
+            }
+
+            if ($items !== null && self::queueArrayChildren($items, $frames)) {
+                return true;
+            }
         }
 
-        return is_array($value)
-            && array_any($value, static fn(mixed $item): bool => self::containsIncompleteObject($item));
+        return false;
+    }
+
+    /**
+     * @param array<array-key, mixed>                           $items
+     * @param list<array{array<array-key, mixed>|null, ?string}> $frames
+     */
+    private static function queueArrayChildren(array $items, array &$frames): bool
+    {
+        foreach (array_keys($items) as $key) {
+            if ($items[$key] instanceof \__PHP_Incomplete_Class) {
+                return true;
+            }
+            if (is_array($items[$key])) {
+                $identity = \ReflectionReference::fromArrayElement($items, $key)?->getId();
+                $frames[] = [$items[$key], $identity];
+            }
+        }
+
+        return false;
     }
 }
