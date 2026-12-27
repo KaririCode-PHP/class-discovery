@@ -22,10 +22,29 @@ namespace KaririCode\ClassDiscovery\Contract;
  *
  * Ref: Gamma et al., "Design Patterns" (1994) — Strategy Pattern §5.9
  *
+ * Preconditions: Caller chooses permitted paths and explicit filtering/cache settings; implementations may have different execution trust requirements.
+ *
+ * Thread-safety: Configure mutable scanners before overlapping use; implementation owns cache synchronization.
+ *
+ * Side effects: scan may read or execute source depending on implementation; clearCache may remove entries.
+ *
+ * References: ADR-001; ADR-005; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * $result = $scanner->scan(['src/', 'modules/']);
  * $result->hasClass(HomeController::class);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Contract\Scanner;
+ * use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+ * $scanner = new FileScanner();
+ * assert($scanner instanceof Scanner && $scanner->scan([])->count() === 0);
  * ```
  *
  * @api

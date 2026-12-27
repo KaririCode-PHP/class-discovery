@@ -36,6 +36,16 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  * scope) is reported through DiscoveryResult::getErrors() instead of aborting
  * the scan.
  *
+ * Preconditions: Scan only trusted, autoloadable code; reflection can execute file scope and attribute constructors.
+ *
+ * Thread-safety: Configure filters/cache before sharing; concurrent use depends on autoloading and cache safety.
+ *
+ * Side effects: May autoload classes, instantiate attributes and read/write the configured cache; reports loading failures.
+ *
+ * References: ADR-001; ADR-005; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
  *

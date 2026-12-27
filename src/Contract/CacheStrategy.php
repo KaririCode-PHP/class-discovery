@@ -10,10 +10,31 @@ namespace KaririCode\ClassDiscovery\Contract;
  * Decouples scanning from caching strategy. Implementations range
  * from in-memory (dev) to file-based OPcache-friendly (production).
  *
+ * Preconditions: Cache only discovery snapshots under stable keys and specify TTL in seconds; a miss is null.
+ *
+ * Thread-safety: Backend lifetime and synchronization determine sharing; clear affects the backend scope.
+ *
+ * Side effects: set/delete/clear write or remove cache entries; retrieval may expire data.
+ *
+ * References: ADR-006; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $cache comes from your application or an earlier example
  * $cache->set($key, $result, ttl: 3600);
  * $cache->get($key)?->getClasses();
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Contract\CacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $cache = new MemoryCacheStrategy();
+ * $cache->set('scan', new DiscoveryResult(), ttl: 60);
+ * assert($cache instanceof CacheStrategy && $cache->has('scan'));
  * ```
  *
  * @api

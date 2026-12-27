@@ -14,6 +14,16 @@ use Psr\Clock\ClockInterface;
  * No persistence — cache lives only during the request lifecycle.
  * Zero I/O overhead. Ideal for dev mode with hot-reload.
  *
+ * Preconditions: Keys identify discovery results and TTL is in seconds; use a cache lifetime suited to the process.
+ *
+ * Thread-safety: Mutable per-instance entries; overlapping writers require application coordination.
+ *
+ * Side effects: Reads/writes/deletes in-memory entries; expired entries are removed on lookup.
+ *
+ * References: ADR-006; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
@@ -21,6 +31,19 @@ use Psr\Clock\ClockInterface;
  * $scanner->setCacheStrategy(new MemoryCacheStrategy());
  * $scanner->scan(['src/']); // parses
  * $scanner->scan(['src/']); // same instance, from memory
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $cache = new MemoryCacheStrategy();
+ * $result = new DiscoveryResult();
+ * $cache->set('scan', $result, ttl: 60);
+ * assert($cache->get('scan') === $result);
+ * $cache->delete('scan');
+ * assert($cache->get('scan') === null);
  * ```
  *
  * @api

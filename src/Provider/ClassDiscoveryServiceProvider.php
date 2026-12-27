@@ -31,6 +31,16 @@ use KaririCode\Contract\DI\ServiceProvider;
  * | DependencyAnalyzer   | stateless graph builder                    |
  * | CircularDetector     | non-throwing detector over that analyzer   |
  *
+ * Preconditions: Register against BindableContainer with valid discovery options before resolving scanners.
+ *
+ * Thread-safety: Container lifetime and bound mutable scanners determine sharing; complete registrations before concurrent use.
+ *
+ * Side effects: Registers lazy bindings and factories; boot is a no-op. Resolving bindings may initialize the cache.
+ *
+ * References: SPEC-001 §9; ADR-005
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $container comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
@@ -40,6 +50,20 @@ use KaririCode\Contract\DI\ServiceProvider;
  * $provider->boot();
  *
  * $container->get(AttributeScanner::class)->discover(Route::class, ['src/']);
+ * ```
+ *
+ * Executable demonstration using the repository in-memory test adapter:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Provider\ClassDiscoveryServiceProvider;
+ * use KaririCode\ClassDiscovery\Contract\AttributeScanner;
+ * use KaririCode\ClassDiscovery\Tests\Support\InMemoryContainer;
+ *
+ * $container = new InMemoryContainer();
+ * $provider = new ClassDiscoveryServiceProvider(['cache' => ['enabled' => false]]);
+ * $provider->register($container);
+ * assert($container->has(AttributeScanner::class) && $container->builds === 0);
+ * assert($container->get(AttributeScanner::class) instanceof AttributeScanner);
  * ```
  *
  * @api

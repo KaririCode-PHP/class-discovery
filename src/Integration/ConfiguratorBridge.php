@@ -35,6 +35,16 @@ use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
  * Integers accept numeric strings and booleans accept "true"/"false"/"1"/"0",
  * so values read from the environment work unchanged.
  *
+ * Preconditions: Options use documented types and names; invalid options are rejected instead of coerced.
+ *
+ * Thread-safety: Static factory methods hold no shared state; the returned scanner and cache have their own lifetimes.
+ *
+ * Side effects: Constructs scanner/cache; a file cache may create or inspect its directory.
+ *
+ * References: SPEC-001 §9; ADR-005; ADR-006
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — writes its cache under /var/cache/discovery
  * use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
@@ -43,6 +53,14 @@ use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
  *     'max_files' => 5000,
  *     'cache' => ['dir' => '/var/cache/discovery'],
  * ]); // InvalidConfigurationException (8740) on a wrong type
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
+ * $scanner = ConfiguratorBridge::createScanner(['cache' => ['enabled' => false]]);
+ * assert($scanner->scan([])->count() === 0);
  * ```
  *
  * @api

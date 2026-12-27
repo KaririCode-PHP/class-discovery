@@ -13,6 +13,16 @@ use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
  * Wraps DependencyAnalyzer with formatted output and optional
  * exception throwing on detection.
  *
+ * Preconditions: Supply a dependency analyzer and intentionally choose whether a detected cycle throws.
+ *
+ * Thread-safety: The configured detector does not mutate the input graph; sharing follows its analyzer.
+ *
+ * Side effects: Checks discovered metadata and optionally throws a circular-dependency failure.
+ *
+ * References: ADR-003; ADR-011; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $result comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
@@ -20,6 +30,16 @@ use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
  *
  * $detector = new CircularDetector(new DependencyAnalyzer(), throwOnDetection: true);
  * $detector->check($result); // CircularDependencyException (8730) when a cycle exists
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Analyzer\CircularDetector;
+ * use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $detector = new CircularDetector(new DependencyAnalyzer());
+ * assert($detector->check(new DiscoveryResult()) === []);
  * ```
  *
  * @api

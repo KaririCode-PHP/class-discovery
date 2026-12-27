@@ -15,11 +15,31 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  * `App\Domain` and `App\Domain\Order`, never `App\DomainEvents`. Leading
  * and trailing backslashes are ignored; an empty prefix keeps every class.
  *
+ * Preconditions: Supply a namespace prefix without relying on raw lexical prefix matches; empty accepts all namespaces.
+ *
+ * Thread-safety: Readonly predicate is safe to share.
+ *
+ * Side effects: None; compares namespace at a separator boundary.
+ *
+ * References: SPEC-001; ADR-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
  *
  * $scanner->addFilter(new NamespaceFilter('App\\Domain')); // App\Domain and below
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * $metadata = new ClassMetadata(name: 'App\\Orders\\Order', filePath: '/app/Order.php', namespace: 'App\\Orders', shortName: 'Order');
+ * assert(new NamespaceFilter('App')->accept($metadata));
+ * assert(!new NamespaceFilter('App\\Order')->accept($metadata));
  * ```
  *
  * @api

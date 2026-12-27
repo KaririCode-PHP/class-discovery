@@ -12,6 +12,16 @@ use KaririCode\ClassDiscovery\Contract\NamespaceResolver;
  * Parses composer.json from the project root to build namespace prefix
  * to directory mappings. Supports both autoload and autoload-dev sections.
  *
+ * Preconditions: Supply readable Composer metadata or explicit PSR-4 mappings; enable development mappings only when intended.
+ *
+ * Thread-safety: Mappings are mutable; finish configuration before sharing.
+ *
+ * Side effects: Construction may read composer.json; addMapping changes only the resolver mapping.
+ *
+ * References: SPEC-001; ADR-002
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
  *

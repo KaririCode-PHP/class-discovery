@@ -11,11 +11,28 @@ use KaririCode\Contract\Exception\Runtime;
  * A scan crossed one of its resource bounds — directory depth or file count.
  * The bounds cap the work a hostile or runaway tree can cause.
  *
+ * Preconditions: Provide the observed depth/count and its configured bound to the respective named constructor.
+ *
+ * Thread-safety: Construct and inspect one failure per rejected scan.
+ *
+ * Side effects: Reports the violated resource limit without continuing traversal.
+ *
+ * References: ADR-011; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — needs the setup of your application
  * use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
  *
  * throw ScanLimitExceededException::files(10_001, 10_000);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
+ * assert(ScanLimitExceededException::files(10001, 10000)->getCode() === ScanLimitExceededException::FILES);
  * ```
  *
  * @api

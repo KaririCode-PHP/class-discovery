@@ -12,6 +12,16 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  * Applied during scanning to exclude non-matching classes before
  * result construction. Multiple filters compose with AND logic.
  *
+ * Preconditions: Accept only on the supplied metadata; token-mode metadata is not equivalent to executing arbitrary source.
+ *
+ * Thread-safety: Implementations must document mutable dependencies; built-in immutable filters are shareable.
+ *
+ * Side effects: Contract itself does not perform I/O; predicates should not mutate discovery metadata.
+ *
+ * References: ADR-003; ADR-013
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ClassDiscovery\Contract\ClassFilter;
  * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;

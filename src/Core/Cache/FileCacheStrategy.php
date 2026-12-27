@@ -33,12 +33,38 @@ use Psr\Clock\ClockInterface;
  * - Keys are hashed into file names, so no key can address a path outside the
  *   cache directory (CWE-22). Temp files come from tempnam() (O_EXCL, 0600).
  *
+ * Preconditions: Use an owner-controlled private directory; symlinks, insecure permissions and unsafe entry paths are rejected.
+ *
+ * Thread-safety: Directory access must be restricted to trusted processes; coordinate shared cache clearing with readers/writers.
+ *
+ * Side effects: Creates/reads/writes/deletes cache files; purges malformed/expired data without instantiating untrusted classes.
+ *
+ * References: ADR-006; SPEC-001; CWE-377
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
  *
  * $cache = new FileCacheStrategy('/var/cache/discovery'); // 8721 if the directory is not private
  * $scanner->setCacheStrategy($cache);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $directory = sys_get_temp_dir() . '/discovery-example-' . bin2hex(random_bytes(8));
+ * $cache = new FileCacheStrategy($directory);
+ * try {
+ *     $cache->set('scan', new DiscoveryResult(), ttl: 60);
+ *     assert($cache->get('scan')?->count() === 0);
+ * } finally {
+ *     $cache->clear();
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api

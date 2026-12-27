@@ -37,6 +37,16 @@ use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
  * - Max file size and max files per scan are bounded
  * - Paths are resolved with realpath(); symlink policy lives in DirectoryScanner
  *
+ * Preconditions: Use paths within caller-selected trust boundaries and file size/count limits; no arbitrary source execution is required.
+ *
+ * Thread-safety: Filters and cache may be changed; configure before sharing and coordinate cache updates.
+ *
+ * Side effects: Reads source tokens and optionally writes cache; does not autoload or execute scanned files.
+ *
+ * References: ADR-001; ADR-012; ADR-013
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
  *

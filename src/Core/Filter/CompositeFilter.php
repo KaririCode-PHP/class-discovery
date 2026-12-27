@@ -13,6 +13,16 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  * Default: OR logic (any filter passes). When $requireAll is true: AND logic.
  * any() and all() name the two cases; with no filters, both accept every class.
  *
+ * Preconditions: Choose AND via all or OR via any; empty composition accepts the input.
+ *
+ * Thread-safety: Sharing requires each underlying filter to be safe for concurrent use.
+ *
+ * Side effects: Invokes constituent predicates; source prefilter cannot reject an unknown filter solely for lacking source support.
+ *
+ * References: ADR-005; ADR-013
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Filter\CompositeFilter;
@@ -23,6 +33,17 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  *     new NamespaceFilter('App\Http'),
  *     new StructuralFilter(isFinal: true),
  * ));
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Filter\CompositeFilter;
+ * use KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * $metadata = new ClassMetadata(name: 'App\\Order', filePath: '/app/Order.php', namespace: 'App', shortName: 'Order');
+ * assert(CompositeFilter::any(new NamespaceFilter('Other'), new NamespaceFilter('App'))->accept($metadata));
+ * assert(!CompositeFilter::all(new NamespaceFilter('Other'), new NamespaceFilter('App'))->accept($metadata));
  * ```
  *
  * @api

@@ -12,10 +12,30 @@ use KaririCode\ClassDiscovery\Enum\AttributeTarget;
  * Readonly DPO. Captures attribute class, target, arguments,
  * and repeatability without instantiating the attribute.
  *
+ * Preconditions: Use an FQCN and native target; previous links point to earlier occurrences on the same element.
+ *
+ * Thread-safety: Readonly metadata; an optional reflection instance may itself be mutable.
+ *
+ * Side effects: None; occurrences returns source-order links; token mode has no instantiated attribute.
+ *
+ * References: ADR-003; ADR-004; ADR-008; ADR-013
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $metadata comes from your application or an earlier example
  * $route = $metadata->getAttribute(Route::class);
  * $route?->arguments; // resolved in reflection mode; empty in token mode
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
+ * use KaririCode\ClassDiscovery\Enum\AttributeTarget;
+ * $first = new AttributeMetadata('App\\Tag', AttributeTarget::Class_, arguments: ['one']);
+ * $last = new AttributeMetadata('App\\Tag', AttributeTarget::Class_, arguments: ['two'], previous: $first);
+ * assert($last->occurrences() === [$first, $last]);
  * ```
  *
  * @api

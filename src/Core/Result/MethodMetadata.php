@@ -9,6 +9,16 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
 /**
  * Immutable metadata snapshot of a discovered method.
  *
+ * Preconditions: Use the declaration name and parameter/attribute maps with their documented keys.
+ *
+ * Thread-safety: Readonly snapshot; referenced attribute instances retain their own semantics.
+ *
+ * Side effects: None; lookup reads the method attribute map.
+ *
+ * References: ADR-003; ADR-008
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $metadata comes from your application or an earlier example
  * foreach ($metadata->methods as $method) {
@@ -16,6 +26,14 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  *         // instrument $method->name
  *     }
  * }
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Result\MethodMetadata;
+ * $method = new MethodMetadata(name: 'run', returnType: 'void');
+ * assert($method->name === 'run' && !$method->hasAttribute('Missing'));
  * ```
  *
  * @api
