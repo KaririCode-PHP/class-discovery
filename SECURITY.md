@@ -73,3 +73,24 @@ emits a CycloneDX 1.5 SBOM, and CI pins every action by commit SHA (Spec §32).
 Run `kcode test --group=fail-closed` to execute the fault-injection and
 rejection controls explicitly. The Composer security gate includes this group;
 it complements and does not replace the owner-governed G6 provider evidence.
+
+## Risk-based remediation targets
+
+For official supported releases, the maintainer applies these verified
+severity-based targets (ASVS 5.0 V15.1.1). The targets are calendar days
+from confirmed severity:
+
+| Priority | Triage and remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; remediation within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+Specification §24.6 remains binding, including acknowledgement, confidential
+handling, impact assessment, regression testing and coordinated disclosure.
+Where another approved policy imposes a stricter deadline, that deadline
+applies. A maintainer-approved exception must document the mitigating
+controls, reason, responsible owner and an expiry date; an expired exception
+requires renewed assessment. The target is a risk-based remediation
+objective, not a guarantee or a waiver of a failing security gate.

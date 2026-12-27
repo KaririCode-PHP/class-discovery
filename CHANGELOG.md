@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Security
 
+- Record the maintainer-approved risk-based vulnerability remediation targets (ASVS 5.0 V15.1.1).
+
 - Execute the existing fault-injection and rejection controls as the explicit
   `fail-closed` security group in the Composer security gate.
 
