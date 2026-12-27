@@ -50,8 +50,18 @@ use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
  *
- * $result = new FileScanner()->scan(['src/']);
- * $result->getClass(HomeController::class)?->parent; // a FQCN, read without loading the file
+ * $directory = sys_get_temp_dir() . '/token-scan-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $file = $directory . '/OrderController.php';
+ * try {
+ *     file_put_contents($file, '<?php namespace Example; final class OrderController extends \\stdClass {}');
+ *     $result = new FileScanner()->scan([$file]);
+ *     assert($result->getClass('Example\\OrderController')?->parent === stdClass::class);
+ *     assert(!class_exists('Example\\OrderController', false));
+ * } finally {
+ *     unlink($file);
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api

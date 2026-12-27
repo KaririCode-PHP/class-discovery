@@ -25,8 +25,20 @@ use KaririCode\ClassDiscovery\Contract\NamespaceResolver;
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
  *
- * $resolver = new ComposerNamespaceResolver('/app/composer.json', includeDevAutoload: true);
- * $resolver->resolve('/app/src/Http/HomeController.php'); // 'App\Http\HomeController'
+ * $directory = sys_get_temp_dir() . '/namespace-resolver-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $manifest = $directory . '/composer.json';
+ * $file = $directory . '/Order.php';
+ * try {
+ *     file_put_contents($manifest, json_encode(['autoload' => ['psr-4' => ['Example\\\\' => './']]], JSON_THROW_ON_ERROR));
+ *     touch($file);
+ *     $resolver = new ComposerNamespaceResolver($manifest);
+ *     assert($resolver->resolve($file) === 'Example\\Order');
+ * } finally {
+ *     unlink($manifest);
+ *     unlink($file);
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api

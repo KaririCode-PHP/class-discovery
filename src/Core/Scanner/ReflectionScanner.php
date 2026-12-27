@@ -49,10 +49,18 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
  *
- * $meta = new ReflectionScanner()
- *     ->scan(['src/'])
- *     ->getClass(HomeController::class);
- * $meta?->methods['index']->getAttribute(Route::class)?->arguments; // resolved values
+ * $directory = sys_get_temp_dir() . '/reflection-scan-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $file = $directory . '/ExampleAttribute.php';
+ * try {
+ *     file_put_contents($file, '<?php namespace Example; #[\\Attribute(\\Attribute::TARGET_CLASS)] final class ExampleAttribute {}');
+ *     require $file; // only the trusted fixture created above
+ *     $meta = new ReflectionScanner()->scan([$file])->getClass('Example\\ExampleAttribute');
+ *     assert($meta?->getAttribute(Attribute::class)?->arguments === [Attribute::TARGET_CLASS]);
+ * } finally {
+ *     unlink($file);
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api

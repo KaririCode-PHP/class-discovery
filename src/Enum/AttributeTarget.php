@@ -25,7 +25,7 @@ use Attribute;
  * ```php
  * use KaririCode\ClassDiscovery\Enum\AttributeTarget;
  *
- * AttributeTarget::from(\Attribute::TARGET_METHOD); // AttributeTarget::Method
+ * assert(AttributeTarget::from(\Attribute::TARGET_METHOD) === AttributeTarget::Method);
  * ```
  *
  * @api

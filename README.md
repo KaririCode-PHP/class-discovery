@@ -107,17 +107,34 @@ composer require kariricode/dependency-injection    # Container for ClassDiscove
 
 ### Discover all classes
 
+After installing the package, save this example as `discover.php` in the Composer project root and run `php -d zend.assertions=1 -d assert.exception=1 discover.php`. It creates an isolated source file, discovers a class without loading it, verifies the metadata, and removes the temporary file. The expected output is `App\Http\OrderController`.
+
 ```php
+<?php
+
+declare(strict_types=1);
+
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 
-$result = new FileScanner()->scan(['src/']);
+require_once 'vendor/autoload.php';
 
-foreach ($result as $fqcn => $metadata) {
-    echo "{$fqcn} — {$metadata->filePath}\n";
+$directory = sys_get_temp_dir() . '/class-discovery-' . bin2hex(random_bytes(8));
+mkdir($directory, 0700);
+$file = $directory . '/OrderController.php';
+
+try {
+    file_put_contents($file, '<?php namespace App\\Http; final class OrderController {}');
+    $result = new FileScanner()->scan([$directory]);
+    $metadata = $result->getClass('App\\Http\\OrderController');
+
+    assert($metadata !== null && $metadata->isFinal);
+    assert(count($result) === 1);
+    assert(!class_exists('App\\Http\\OrderController', false));
+    echo $metadata->name . PHP_EOL;
+} finally {
+    unlink($file);
+    rmdir($directory);
 }
-
-echo "Found " . count($result) . " classes in "
-   . round($result->getScanDuration() * 1000, 1) . "ms\n";
 ```
 
 When the methods and properties do not matter, `members: false` reads each
@@ -400,7 +417,7 @@ declared one.
 
 - `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
 - Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
-- The file cache restores only the result classes and enums: an entry with another object inside an attribute argument is a cache miss, so that scan always runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
+- The file cache requires a user-owned directory that is not a symlink and is not group- or world-writable. It restores only the result classes and enums; cyclic attribute arguments and unsupported objects within them cause a cache miss, so that scan runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
 - Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
 
@@ -488,7 +505,7 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The [current candidate quality record (QD-V4103)](docs/quality/QD-V4103-COMPLIANCE.md) distinguishes measured revisions, pending evidence and the existing declaration. The [4.8.1 quality record (QD-V480)](docs/quality/QD-V480-COMPLIANCE.md) is historical; earlier records remain in [docs/quality](docs/quality). The candidate is not admitted merely because its declaration is unchanged.
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -515,7 +532,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 40 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 40 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise. The next minor candidate adds `InsecureCacheDirectoryException::groupWritable()` and rejects group-writable cache directories under existing code 8721. Configure a user-owned cache directory with private write permissions before upgrading.
 
 ## Upgrading
 
