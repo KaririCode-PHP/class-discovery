@@ -85,8 +85,8 @@ application's work. KaririCode packages that act on the result are listed in
   OR, or write your own with one method.
 - **[Results](docs/adr/ADR-003-immutable-discovery-results.md).** Countable and
   iterable; filtering or merging returns a new result. The errors of the result
-  name the files on which a filter threw, in token mode, and the classes that
-  raised a PHP `Error` while loading, in reflection mode; the scan goes on.
+  name what the scan left out, such as a file over the size limit or a class
+  that the autoloader does not find, and the scan goes on ([Errors](#errors)).
 - **[Dependency analysis](#refactoring-guard--detect-circular-dependencies).** A
   graph from parents, interfaces, traits and constructor types, and its cycles,
   as a list or as an exception that fails a build. The constructor types need a
@@ -441,8 +441,9 @@ declared one.
 
 ## Limits
 
-- A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and not reported.
-- Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result without an error.
+- A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and named in `getErrors()`.
+- Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result and named in `getErrors()`.
+- `DirectoryScanner` skips a directory that it cannot read, without an entry in `getErrors()`.
 - In reflection mode, a filter that throws, or an exception thrown while a class loads, stops the scan; only a PHP `Error` is collected.
 - `clearCache()` with `CacheBridge` calls `clear()` of the PSR-16 cache, which empties all of it, not only the discovery entries: give discovery a cache or a namespace of its own.
 - The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
@@ -510,7 +511,27 @@ src/
 
 ## Errors
 
-Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
+A file or a class that a scan leaves out does not stop it. `getErrors()` maps each one to the reason, so check `hasErrors()` before you treat a result as complete:
+
+| Left out | Key | Mode |
+|---|---|---|
+| A file over the size limit, or one that cannot be read | file path | token and reflection |
+| A file whose class made a filter throw | file path | token |
+| A class that raises a PHP `Error` while it loads, or that the autoloader does not find | class name | reflection |
+
+```php
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+
+$file = sys_get_temp_dir() . '/Order' . bin2hex(random_bytes(8)) . '.php';
+file_put_contents($file, '<?php final class Order {}');
+
+$result = new FileScanner(maxFileSize: 10)->scan([$file]);
+assert($result->count() === 0 && $result->hasErrors());
+assert(array_values($result->getErrors()) === ['File size 26 exceeds the limit of 10 bytes.']);
+unlink($file);
+```
+
+A scan that cannot go on throws. Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
 
 ```php
 // illustrative — $scanner comes from your application or an earlier example
@@ -548,7 +569,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | Metric | Value |
 |---|---|
 | PHP source files | 49 |
-| Source lines (`wc -l`) | 5,520 |
+| Source lines (`wc -l`) | 5,537 |
 | Runtime dependencies | 2, interfaces only (kariricode/contract, psr/clock) |
 | Filter types | 5 (Attribute, Interface, Namespace, Structural, Composite) |
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
@@ -564,6 +585,8 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 The 43 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
+
+3.4.0 reports in `getErrors()` the files and classes that a scan leaves out. Code that refuses a result with errors, such as `ClassDiscoveryBridge::registerFromDiscovery()` of kariricode/dependency-injection, now refuses an incomplete scan: leave the file out of the scanned paths or raise the size limit.
 
 3.4.0 refuses two set-ups that 3.3.0 accepted. A file cache directory that its group can write is refused with code 8721: use a directory owned by the user, without write permission for the group or others. A discovery option set to `null` is refused with code 8740: leave the key out to get the default.
 

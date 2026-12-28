@@ -30,6 +30,12 @@ final class ScanCacheKeyTest extends TestCase
     }
 
     #[Test]
+    public function aResultCachedBeforeSkippedFilesWereReportedIsNotServed(): void
+    {
+        self::assertNotSame(hash('xxh128', "2\0S\0" . __DIR__), ScanCacheKey::of('S', [__DIR__], [])->value, 'the key of 3.3');
+    }
+
+    #[Test]
     public function filterConfigurationParticipates(): void
     {
         self::assertNotSame(

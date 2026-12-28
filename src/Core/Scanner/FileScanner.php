@@ -35,7 +35,8 @@ use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
  * ## Security
  *
  * - Never executes scanned code (token-only parsing)
- * - Max file size and max files per scan are bounded
+ * - Max file size and max files per scan are bounded. A file over the size limit,
+ *   or one that cannot be read, is left out and named in DiscoveryResult::getErrors()
  * - Paths are resolved with realpath(); symlink policy lives in DirectoryScanner
  *
  * Preconditions: Use paths within caller-selected trust boundaries and file size/count limits; no arbitrary source execution is required.
@@ -119,14 +120,21 @@ final class FileScanner implements ScannerContract
                 throw ScanLimitExceededException::files($fileCount, $this->maxFiles);
             }
 
+            $refusal = $this->refusalOf($filePath);
+            if ($refusal !== null) {
+                $errors[$filePath] = $refusal;
+
+                continue;
+            }
+
             try {
                 $metadata = $this->parseFile($filePath);
                 if ($metadata !== null && $this->passesFilters($metadata)) {
                     $classes[$metadata->name] = $metadata;
                 }
             } catch (\Throwable $e) {
-                // A user-supplied filter or an unreadable file must not abort the scan:
-                // the failure is reported per file through DiscoveryResult::getErrors().
+                // A user-supplied filter that throws must not abort the scan: the
+                // failure is reported per file through DiscoveryResult::getErrors().
                 $errors[$filePath] = $e->getMessage();
             }
         }
@@ -158,8 +166,8 @@ final class FileScanner implements ScannerContract
 
     private function parseFile(string $filePath): ?ClassMetadata
     {
-        $source = $this->readSource($filePath);
-        if ($source === null || preg_match(self::DECLARATION_TEXT, $source) !== 1 || !$this->mayPassFilters($source)) {
+        $source = file_get_contents($filePath);
+        if ($source === false || preg_match(self::DECLARATION_TEXT, $source) !== 1 || !$this->mayPassFilters($source)) {
             return null;
         }
 
@@ -174,20 +182,18 @@ final class FileScanner implements ScannerContract
         return $declaration === null ? null : $this->buildMetadata(stream: $stream, declaration: $declaration, filePath: $filePath);
     }
 
-    private function readSource(string $filePath): ?string
+    /**
+     * Why the scan leaves a file out before it reads it, or null when it reads it.
+     */
+    private function refusalOf(string $filePath): ?string
     {
-        if (!is_file($filePath)) {
-            return null;
-        }
+        $size = is_readable($filePath) ? filesize($filePath) : false;
 
-        $size = filesize($filePath);
-        if ($size === false || $size > $this->maxFileSize) {
-            return null;
-        }
-
-        $source = file_get_contents($filePath);
-
-        return $source === false ? null : $source;
+        return match (true) {
+            $size === false => 'The file cannot be read.',
+            $size > $this->maxFileSize => "File size {$size} exceeds the limit of {$this->maxFileSize} bytes.",
+            default => null,
+        };
     }
 
     /**

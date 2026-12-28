@@ -34,9 +34,10 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  *
  * Autoloading *executes* the scanned files. Point this scanner at trusted code
  * only. A class whose loading fails (missing parent, parse error, fatal in file
- * scope) is reported through DiscoveryResult::getErrors() instead of aborting
- * the scan. An \Exception thrown while a class loads, or by a filter, does
- * abort it.
+ * scope) or that the autoloader does not find is reported through
+ * DiscoveryResult::getErrors() under its name, and a file that the inventory
+ * leaves out under its path, instead of aborting the scan. An \Exception thrown
+ * while a class loads, or by a filter, does abort it.
  *
  * Preconditions: Scan only trusted, autoloadable code; reflection can execute file scope and attribute constructors.
  *
@@ -83,11 +84,10 @@ final class ReflectionScanner implements ScannerContract
 
         $startTime = hrtime(true);
         $classes = [];
-        $errors = [];
+        $inventory = new FileScanner(members: false)->scan($paths);
+        $errors = $inventory->getErrors();
 
-        $declared = new FileScanner(members: false)->scan($paths)->getClasses();
-
-        foreach (array_keys($declared) as $fqcn) {
+        foreach (array_keys($inventory->getClasses()) as $fqcn) {
             try {
                 $metadata = $this->reflect($fqcn);
             } catch (\ReflectionException|\Error $e) {
@@ -96,7 +96,9 @@ final class ReflectionScanner implements ScannerContract
                 continue;
             }
 
-            if ($metadata !== null && $this->passesFilters($metadata)) {
+            if ($metadata === null) {
+                $errors[$fqcn] = 'The autoloader does not find this type.';
+            } elseif ($this->passesFilters($metadata)) {
                 $classes[$fqcn] = $metadata;
             }
         }

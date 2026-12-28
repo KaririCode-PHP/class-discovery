@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Fixed
 
+- `getErrors()` names what a scan leaves out, so an incomplete scan can be told
+  from a complete one: a file over the size limit or one that cannot be read, by
+  its path, and in reflection mode a class that the autoloader does not find, by
+  its name. A result cached by an earlier release is scanned again.
 - Reject an explicitly supplied `null` for any documented discovery option
   with existing configuration failure 8740 (Specification §31.1, E-095).
   Omit the key for the default; the accepted environment string forms remain.

@@ -94,9 +94,13 @@ interface DiscoveryResult extends \Countable, \IteratorAggregate
     public function hasErrors(): bool;
 
     /**
-     * Non-fatal errors encountered during scanning.
+     * Non-fatal errors encountered during scanning: what the result may lack.
      *
-     * @return array<string, string> Keyed by file path, value is error message
+     * A file that cannot be read, is over the size limit or made a filter throw is
+     * keyed by its path. A type that reflection mode cannot load, or that the
+     * autoloader does not find, is keyed by its name.
+     *
+     * @return array<string, string> Keyed by file path or FQCN, value is error message
      */
     public function getErrors(): array;
 

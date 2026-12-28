@@ -107,6 +107,8 @@ Paths → Scanner.scan() → collectPhpFiles() → text (SourceFilter) → PhpTo
   → CacheStrategy.set()
 ```
 
+What a scan leaves out goes to `DiscoveryResult::getErrors()`, with the reason, and the scan goes on: by file path, a file over `maxFileSize`, one that cannot be read, or one whose metadata made a filter throw (token mode); by class name, in reflection mode, a type that raises an `\Error` while it loads or that the autoloader does not find. No entry repeats the content of a file. The cached result keeps its errors.
+
 ## §4 — Scanner Strategies
 
 | Scanner | Mechanism | Class Loading | Use Case |
@@ -143,7 +145,7 @@ The metadata maps attributes by name, so a repeated attribute has one entry, the
 | Code execution | Token-only parsing | FileScanner/AttributeScanner/DirectoryScanner never `require`; ReflectionScanner autoloads — trusted code only |
 | Path traversal | `realpath()` resolution | Every scan path resolved before processing |
 | Symlink escape (CWE-22) | Separator-aware containment, fail closed | Followed links must resolve to the root or below `root/`; `/app/src-evil` is outside `/app/src` → 8702 |
-| Resource exhaustion | Bounded work | `maxFileSize` (10 MB, inclusive), `maxFiles` (10k, inclusive), `maxDepth` (10, min 1) |
+| Resource exhaustion | Bounded work | `maxFileSize` (10 MB, inclusive; a larger file is skipped and reported in `getErrors()`), `maxFiles` (10k, inclusive), `maxDepth` (10, min 1) |
 | Cache object injection (CWE-502) | `unserialize()` allow-list | Only result classes are restored; foreign objects never instantiate → purge + 8720. An entry whose attribute `instance` (or an object inside its arguments) would come back incomplete is a miss, never served |
 | Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, group-writable, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()` |
 | Cache key traversal | Hashed file names | `discovery_<xxh128(key)>.cache` — no key reaches outside the directory |

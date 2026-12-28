@@ -46,7 +46,7 @@ final readonly class DiscoveryResult implements DiscoveryResultContract
 {
     /**
      * @param array<string, ClassMetadata> $classes Keyed by FQCN
-     * @param array<string, string>        $errors  Keyed by file path
+     * @param array<string, string>        $errors  Keyed by file path or FQCN
      * @param float                        $scanDuration Scan time in seconds
      */
     public function __construct(
