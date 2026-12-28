@@ -148,18 +148,24 @@ final readonly class FileCacheStrategy implements CacheStrategy
 
     public function set(string $key, DiscoveryResultContract $result, int $ttl = 3600): void
     {
+        // Best effort: a result that cannot be stored only costs a recomputation.
+        try {
+            $data = serialize([
+                'result' => $result,
+                'expires' => $ttl > 0 ? $this->clock->now()->getTimestamp() + $ttl : 0,
+            ]);
+        } catch (\Exception) {
+            $this->delete($key); // e.g. an attribute instance that holds a closure
+
+            return;
+        }
+
         $path = $this->keyToPath($key);
         $tempPath = tempnam($this->cacheDirectory, 'kc_');
         if ($tempPath === false) {
             return;
         }
 
-        $data = serialize([
-            'result' => $result,
-            'expires' => $ttl > 0 ? $this->clock->now()->getTimestamp() + $ttl : 0,
-        ]);
-
-        // Best effort: a cache that cannot be written only costs a recomputation.
         if (file_put_contents($tempPath, $data, LOCK_EX) === false || !rename($tempPath, $path)) {
             @unlink($tempPath);
         }

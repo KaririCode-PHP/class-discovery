@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   its name. A result cached by an earlier release is scanned again.
 - The scan cache key covers `maxFileSize` and `maxFiles`. After a limit was
   raised, the cache kept serving the incomplete result until it expired.
+- `FileCacheStrategy::set()` stores nothing when a result cannot be serialized,
+  such as one whose attribute instance holds a closure. A reflection scan with a
+  file cache used to end there with PHP's `Exception`.
 - Reject an explicitly supplied `null` for any documented discovery option
   with existing configuration failure 8740 (Specification §31.1, E-095).
   Omit the key for the default; the accepted environment string forms remain.

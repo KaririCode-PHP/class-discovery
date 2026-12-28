@@ -313,6 +313,24 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    public function aResultThatCannotBeSerializedIsNotStored(): void
+    {
+        $this->cache->set('k', $this->resultWithArgument(static fn(): int => 1));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame(['.', '..'], scandir($this->cacheDir), 'no temporary file stays behind');
+    }
+
+    #[Test]
+    public function aResultThatCannotBeSerializedLeavesNoOlderEntry(): void
+    {
+        $this->cache->set('k', new DiscoveryResult());
+        $this->cache->set('k', $this->resultWithArgument(static fn(): int => 1));
+
+        self::assertNull($this->cache->get('k'));
+    }
+
+    #[Test]
     public function scalarArgumentsAreServedFromCache(): void
     {
         $this->cache->set('k', $this->resultWithArgument(['methods' => ['GET', 'POST'], 'priority' => 5]));
