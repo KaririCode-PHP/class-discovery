@@ -15,6 +15,7 @@ use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\SettableClock;
 use KaririCode\ClassDiscovery\Tests\Support\WakeupProbe;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -95,18 +96,26 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
-    #[Group('fail-closed')]
-    public function refusesAGroupWritableDirectory(): void
+    #[DataProvider('groupWritableModes')]
+    public function acceptsADirectoryThatItsGroupCanWrite(int $mode): void
     {
         $directory = $this->temporaryDirectory();
-        chmod($directory, 0o770);
-        clearstatcache(true, $directory);
+        chmod($directory, $mode);
 
-        $this->expectException(InsecureCacheDirectoryException::class);
-        $this->expectExceptionCode(8721);
-        $this->expectExceptionMessage('writable by its group');
+        $cache = new FileCacheStrategy($directory);
+        $cache->set('k', new DiscoveryResult());
 
-        new FileCacheStrategy($directory);
+        self::assertSame($mode, fileperms($directory) & 0o7777);
+        self::assertTrue($cache->has('k'));
+    }
+
+    /**
+     * @return \Generator<string, array{int}>
+     */
+    public static function groupWritableModes(): \Generator
+    {
+        yield 'made under umask 002' => [0o775];
+        yield 'shared by a deployment group' => [0o2770];
     }
 
     #[Test]

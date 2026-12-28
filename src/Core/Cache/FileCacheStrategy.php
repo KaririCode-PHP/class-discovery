@@ -23,9 +23,10 @@ use Psr\Clock\ClockInterface;
  *
  * ## Security (fail closed)
  *
- * - The cache directory must be private: not a symlink, not writable by group or other users and,
+ * - The cache directory must be private: not a symlink, not world-writable and,
  *   where POSIX is available, owned by the current user — otherwise construction
- *   is refused. New directories are created 0700.
+ *   is refused. New directories are created 0700. A directory that its group can
+ *   write is accepted: every member of that group can then replace an entry.
  * - Cache files are unserialized with an allow-list of this package's result
  *   classes, closing the PHP object-injection vector (CWE-502). Enums are
  *   restored natively; any other object inside attribute arguments cannot be
@@ -33,7 +34,7 @@ use Psr\Clock\ClockInterface;
  * - Keys are hashed into file names, so no key can address a path outside the
  *   cache directory (CWE-22). Temp files come from tempnam() (O_EXCL, 0600).
  *
- * Preconditions: Use an owner-controlled private directory; symlinks, insecure permissions and unsafe entry paths are rejected.
+ * Preconditions: Use an owner-controlled directory without write permission for its group; symlinks, insecure permissions and unsafe entry paths are rejected.
  *
  * Thread-safety: Directory access must be restricted to trusted processes; coordinate shared cache clearing with readers/writers.
  *
@@ -208,7 +209,6 @@ final readonly class FileCacheStrategy implements CacheStrategy
             is_link($directory) => throw InsecureCacheDirectoryException::symbolicLink($directory),
             $permissions === false => throw InsecureCacheDirectoryException::permissionsUnreadable($directory),
             ($permissions & 0o002) !== 0 => throw InsecureCacheDirectoryException::worldWritable($directory),
-            ($permissions & 0o020) !== 0 => throw InsecureCacheDirectoryException::groupWritable($directory),
             function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid()
                 => throw InsecureCacheDirectoryException::ownedByAnotherUser($directory),
             default => null,

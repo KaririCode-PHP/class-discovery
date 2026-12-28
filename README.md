@@ -406,7 +406,7 @@ use KaririCode\ClassDiscovery\Core\Cache\{
 // Multi-tier: Memory (L1) → File (L2)
 $scanner->setCacheStrategy(new ChainCacheStrategy(
     new MemoryCacheStrategy(),
-    new FileCacheStrategy('/var/cache/discovery'), // refused (8721) if not private
+    new FileCacheStrategy('/var/cache/discovery'), // refused (8721) if it is not yours or everyone can write it
 ));
 ```
 
@@ -449,7 +449,7 @@ declared one.
 - The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
 - Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
-- The file cache requires a user-owned directory that is not a symlink and is not group- or world-writable. It restores only the result classes and enums; cyclic attribute arguments and unsupported objects within them cause a cache miss, so that scan runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
+- The file cache requires a user-owned directory that is not a symlink and is not world-writable. It accepts one that its group can write, where every member of the group can replace cached results: remove that permission. It restores only the result classes and enums; cyclic attribute arguments and unsupported objects within them cause a cache miss, so that scan runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
 - Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
 
@@ -588,7 +588,7 @@ The 43 public types tagged `@api` are covered: within a major version, a release
 
 3.4.0 reports in `getErrors()` the files and classes that a scan leaves out. Code that refuses a result with errors, such as `ClassDiscoveryBridge::registerFromDiscovery()` of kariricode/dependency-injection, now refuses an incomplete scan: leave the file out of the scanned paths or raise the size limit.
 
-3.4.0 refuses two set-ups that 3.3.0 accepted. A file cache directory that its group can write is refused with code 8721: use a directory owned by the user, without write permission for the group or others. A discovery option set to `null` is refused with code 8740: leave the key out to get the default.
+3.4.0 refuses a discovery option set to `null`, which 3.3.0 replaced by the default, with code 8740: leave the key out to get the default.
 
 2.0.0 is a major release. The full list is in the [CHANGELOG](CHANGELOG.md); the changes most code meets:
 

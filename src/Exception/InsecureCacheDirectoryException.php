@@ -8,7 +8,7 @@ use KaririCode\Contract\Exception\Configuration;
 
 /**
  * The file cache refuses a directory it cannot own privately (CWE-377):
- * a symlink, writable by group or other users, owned by another user, or impossible to create.
+ * a symlink, world-writable, owned by another user, or impossible to create.
  * A deployment problem, so it surfaces at construction — fail closed.
  *
  * Preconditions: Use the constructor matching the directory or permission condition that actually failed.
@@ -72,14 +72,6 @@ final class InsecureCacheDirectoryException extends DiscoveryException implement
     public static function worldWritable(string $directory): self
     {
         $failure = new self(message: 'The cache directory is writable by every user; it must not be.', code: self::REFUSED);
-        $failure->directory = $directory;
-
-        return $failure;
-    }
-
-    public static function groupWritable(string $directory): self
-    {
-        $failure = new self(message: 'The cache directory is writable by its group; it must not be.', code: self::REFUSED);
         $failure->directory = $directory;
 
         return $failure;

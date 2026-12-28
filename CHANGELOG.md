@@ -10,12 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - The README opens with what the package is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
 
-### Added
-
-- `InsecureCacheDirectoryException::groupWritable()` provides a specific
-  named constructor for configuration failure 8721. This is an additive
-  public API change and therefore belongs to the next minor release.
-
 ### Fixed
 
 - `getErrors()` names what a scan leaves out, so an incomplete scan can be told
@@ -28,9 +22,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Security
 
-- Refuse group-writable cache directories in addition to world-writable
-  directories, symlinks and directories owned by another user. Preserve the
-  existing configuration failure family and code 8721.
 - Inspect restored attribute-argument arrays with an explicit depth-first
   stack. Reject active reference cycles, preserve shared acyclic references
   and deep valid arguments, and purge cyclic repeated-attribute histories.
