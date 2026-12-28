@@ -13,12 +13,12 @@ namespace KaririCode\ClassDiscovery\Contract;
  *
  * ## Strategy Selection
  *
- * | Strategy       | Use Case                  | Performance (1k classes) |
- * |----------------|---------------------------|--------------------------|
- * | AttributeScanner | PHP 8+ attribute discovery | 50-100ms cold, <5ms warm |
- * | FileScanner      | Token-based class listing  | 30-80ms cold, <3ms warm  |
- * | DirectoryScanner | Recursive filesystem scan  | 200-500ms (I/O bound)    |
- * | ComposerScanner  | Autoload map-based         | <10ms (pre-indexed)      |
+ * | Strategy         | Use case                               |
+ * |------------------|----------------------------------------|
+ * | AttributeScanner | PHP 8+ attribute discovery            |
+ * | FileScanner      | Token-based class listing             |
+ * | DirectoryScanner | Recursive filesystem scan             |
+ * | ReflectionScanner | Runtime introspection of trusted code |
  *
  * Ref: Gamma et al., "Design Patterns" (1994) — Strategy Pattern §5.9
  *

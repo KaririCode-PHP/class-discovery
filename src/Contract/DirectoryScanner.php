@@ -7,13 +7,39 @@ namespace KaririCode\ClassDiscovery\Contract;
 /**
  * Scanner for recursive directory traversal with security constraints.
  *
- * Provides depth-limited, symlink-safe traversal following PSR-4 conventions.
- * Path traversal prevention via realpath() validation.
+ * Selects PHP files within caller-selected roots under a traversal depth,
+ * file pattern and symlink policy before applying the discovery strategy.
+ *
+ * Preconditions: Supply permitted roots; choose depth, file pattern and symlink policy before scanning.
+ *
+ * Thread-safety: Traversal settings and filters are mutable; do not change them during an overlapping scan.
+ *
+ * Side effects: Enumerates paths and reads source files; may read or write a configured cache. Following links is opt-in and resolved targets remain inside the scan root.
+ *
+ * References: ADR-001; ADR-005; SPEC-001
+ *
+ * Example:
  *
  * ```php
- * // illustrative — $scanner comes from your application or an earlier example
- * $result = $scanner->setMaxDepth(3)->setPattern('*Controller.php')->scan(['src/']);
+ * use KaririCode\ClassDiscovery\Contract\DirectoryScanner;
+ * use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner as TokenDirectoryScanner;
+ *
+ * $directory = sys_get_temp_dir() . '/directory-contract-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $file = $directory . '/OrderController.php';
+ * try {
+ *     file_put_contents($file, '<?php namespace Example; final class OrderController {}');
+ *     $scanner = new TokenDirectoryScanner();
+ *     assert($scanner instanceof DirectoryScanner);
+ *     $result = $scanner->setMaxDepth(3)->setPattern('*Controller.php')->setFollowSymlinks(false)->scan([$directory]);
+ *     assert($result->hasClass('Example\\OrderController'));
+ * } finally {
+ *     unlink($file);
+ *     rmdir($directory);
+ * }
  * ```
+ *
+ * @api
  */
 interface DirectoryScanner extends Scanner
 {

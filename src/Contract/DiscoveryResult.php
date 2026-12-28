@@ -9,17 +9,33 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 /**
  * Immutable container for class discovery scan results.
  *
- * All operations return new instances (ARFA 1.3 P1: Immutable State Transformation).
- * Supports iteration, counting, and filtering without mutation.
+ * Supports iteration, counting, filtering and merging without mutation.
+ * Filtering and merging return new snapshots (ARFA 1.3 P1).
+ *
+ * Preconditions: Class keys are FQCNs; duration is in seconds; errors describe non-fatal scan failures.
+ *
+ * Thread-safety: The result container is immutable; any nested attribute instance must provide its own safety guarantees.
+ *
+ * Side effects: None; filter and merge create new snapshots, and the other result wins for duplicate class keys.
+ *
+ * References: ADR-003; SPEC-001
+ *
+ * Example:
  *
  *
  * ```php
- * // illustrative — $result comes from your application or an earlier example
- * foreach ($result as $fqcn => $metadata) {
- *     // ...
- * }
- * $result->hasErrors(); // files that could not be read or reflected, keyed by path or FQCN
+ * use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult as Snapshot;
+ *
+ * $metadata = new ClassMetadata(name: 'Example\\Order', filePath: '/app/Order.php', namespace: 'Example', shortName: 'Order');
+ * $result = new Snapshot(classes: ['Example\\Order' => $metadata]);
+ * assert($result instanceof DiscoveryResult);
+ * assert($result->count() === 1 && $result->getClass('Example\\Order') === $metadata);
+ * assert(!$result->hasErrors());
  * ```
+ *
+ * @api
  *
  * @extends \IteratorAggregate<string, ClassMetadata>
  */

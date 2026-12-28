@@ -7,9 +7,9 @@ namespace KaririCode\ClassDiscovery\Contract;
 /**
  * Scanner specialized in PHP 8+ attribute discovery.
  *
- * Token-based parsing (no class loading required) provides 10x performance
- * over ReflectionScanner for attribute-heavy codebases. Supports all five
- * attribute targets: CLASS, METHOD, PROPERTY, PARAMETER, CLASS_CONSTANT.
+ * The token-based implementation discovers annotations without loading
+ * scanned classes. The contract supports PHP 8 attributes on class, method,
+ * property, parameter and class-constant declarations.
  *
  * ## Ecosystem Integration
  *
@@ -22,12 +22,35 @@ namespace KaririCode\ClassDiscovery\Contract;
  * | KaririCode\WebSocket  | #[WebSocketRoute], #[OnConnect], #[OnMessage] |
  * | KaririCode\I18n       | #[TranslatableResource]                     |
  *
+ * Preconditions: Supply attribute FQCNs and permitted source paths; configure filters and cache before scanning.
+ *
+ * Thread-safety: Coordinate changes to mutable scanner configuration before overlapping scans.
+ *
+ * Side effects: The token-based implementation reads source files and may update its configured cache; it does not instantiate attributes.
+ *
+ * References: ADR-001; ADR-013; SPEC-001
+ *
+ * Example:
+ *
  * ```php
- * function controllers(AttributeScanner $scanner): array
- * {
- *     return $scanner->discover(Route::class, ['src/']); // FQCNs, in either mode
+ * use KaririCode\ClassDiscovery\Contract\AttributeScanner;
+ * use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner as TokenScanner;
+ *
+ * $directory = sys_get_temp_dir() . '/attribute-contract-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $file = $directory . '/Annotated.php';
+ * try {
+ *     file_put_contents($file, '<?php namespace Example; #[\\Attribute] final class Annotated {}');
+ *     $scanner = new TokenScanner();
+ *     assert($scanner instanceof AttributeScanner);
+ *     assert($scanner->discover(Attribute::class, [$file]) === ['Example\\Annotated']);
+ * } finally {
+ *     unlink($file);
+ *     rmdir($directory);
  * }
  * ```
+ *
+ * @api
  */
 interface AttributeScanner extends Scanner
 {
