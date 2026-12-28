@@ -203,12 +203,9 @@ Codes 1001–1011 of 1.x map as listed in the CHANGELOG; 1002, 1006, 1007 and 10
 
 | Consumer Component | Discovered Attributes | Discovery Method |
 |---|---|---|
-| KaririCode\Router | `#[Route]`, `#[Middleware]`, `#[Guard]` | `scanForAttributes()` |
-| KaririCode\Console | `#[Command]`, `#[Argument]`, `#[Option]` | `scanForAttributes()` |
-| KaririCode\DI | `#[Singleton]`, `#[Scoped]`, `#[Tagged]` | `scanForAttributes()` |
-| KaririCode\EventDispatcher | `#[EventListener]`, `#[EventSubscriber]` | `scanForAttributes()` |
-| KaririCode\WebSocket | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` | `scanForAttributes()` |
-| KaririCode\I18n | `#[TranslatableResource]` | `scanForAttribute()` |
+| KaririCode\Console | `#[AsCommand]` | a callable that returns class names |
+| KaririCode\DI | `#[Singleton]`, `#[Scoped]`, `#[Transient]`, `#[Tagged]`, `#[Lazy]`, `#[Decorator]` | `scanForAttributes()` |
+| KaririCode\EventDispatcher | `#[EventListener]`, `#[OnEvent]` | a list of class names |
 | KaririCode\Observability | `#[Traced]` (on methods) | `discover(...)` as a typed closure |
 
 ## §9 — Configuration (via ConfiguratorBridge)
@@ -222,17 +219,17 @@ Values are validated, not coerced: a wrong type raises `InvalidConfigurationExce
 | `cache.enabled` | bool | `true` | Memory (L1) → File (L2) cache |
 | `cache.dir` | string | `<sys temp>/kariricode_discovery_<uid>` | Per-user default; must be private (§5) |
 
-## §10 — Quality Gate (Spec §29.1, measured locally)
+## §10 — Quality Gate (Spec §29.1)
 
-Local evidence, measured on 2026-12-07 at `8e63bf7` (line coverage on 2026-12-08), not the verdict (E-006): compliance is declared when the gate passes in CI (`.github/workflows/ci.yml`, same scripts). Status: [QD-V433](../quality/QD-V433-COMPLIANCE.md).
+CI (`.github/workflows/ci.yml`) runs the gate and decides it (E-006). These commands give the figures; the measured results of each release are in its [quality record](../quality/).
 
-| Check | Command | Result |
+| Check | Command | Threshold |
 |---|---|---|
-| Unit + Integration + Conformance | `composer test` | 319 tests, 1,462 assertions, green |
+| Unit + Integration + Conformance | `composer test` | every test passes |
 | Static analysis | `composer phpstan` | level max, 0 errors, no suppressions |
 | Type coverage | `composer psalm` | errorLevel 1, 0 errors |
 | Code style | `composer cs-check` | PER Coding Style, clean |
-| Complexity (§13) | `composer phpstan` + `composer complexity` | cognitive ≤ 15, cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 — pass (readonly DPO constructors exempt, ADR-009) |
-| Mutation | `composer infection` | MSI 86.93 %, covered MSI 86.93 %, mutation coverage 100 % (gate 80 %) |
-| Line coverage | PHPUnit + pcov | 97.88 % lines (830/848), 92.57 % methods |
-| Security | `composer security` | no advisories |
+| Complexity (§13) | `composer phpstan` + `composer complexity` | cognitive ≤ 15, cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 (readonly DPO constructors exempt, ADR-009) |
+| Mutation | `composer infection` | MSI ≥ 80 % |
+| Line coverage | `kcode test --coverage` | read in the report |
+| Security | `composer security` | no advisories, no secrets, the `fail-closed` group passes |
