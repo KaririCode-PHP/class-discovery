@@ -155,3 +155,55 @@ and normalized security evidence SHA-256
 The source, tree, lock hashes and archive manifest were independently
 checked. The final documentation revision still requires its own fresh
 complete G6 receipt and remaining applicable gates before signing.
+
+## Independent source review and E-095 correction — 2026-12-28
+
+An independent source review of all 49 tracked production files at
+`c7edecf071bef1e50bfbd7e5d9b13d0a863a4d22` found that the documented
+ConfiguratorBridge defaults were also applied to explicitly supplied `null`
+values. Specification §31.1 distinguishes an absent option from an invalid
+present option. The existing component SPEC-001 §9 defines the types and
+accepted environment string forms, without nullable options.
+
+Seven new rejection cases failed on the unchanged reviewed runtime. The
+corrected implementation, `108dcd499164a8b7fe69cd9082d6cf0a8be74e5c`
+(tree `603a99e9e391eddd48c2949cb88e6cd9fa613e24`), distinguishes an absent
+key from a present one, validates a supplied cache directory even when
+caching is disabled and retains `InvalidConfigurationException` (8740).
+The accepted valid environment strings and absent-option defaults remain.
+The changelog and component specification document the correction.
+
+The isolated local run used the signed DevKit 1.14.2 with Specification
+4.10.3, the committed locks, and PHP 8.4.29. Style, PHPStan max and serial
+Psalm passed; complexity 262 methods / zero accepted breaches, algorithm
+cost audit 49 files / zero findings, secret scan zero findings, spec check
+7 passed / 1 historical version warning. The focused suite passed 18
+cases / 50 assertions, the fail-closed group 28 / 79, the full suite 403 /
+1,799, and executable documentation examples 47 passed / 50 illustrative.
+Mutation, coverage, formal instruction gates and independent G6 on this
+new source revision are not established by the predecessor's results.
+The subsequent quality-record-only commit does not change runtime source.
+
+### Open independent G3 and G5 dispositions
+
+The source review does not establish G3 no-P0 or G5 zero known antipatterns.
+The existing ADR-011 exact exception compatibility inventory remains in
+force, including seven deprecated public constructors, four dual-family
+exceptions, the two multi-code classes and the scheduled legacy named
+constructors. It is not a waiver for any unrelated rule.
+
+The three public stored-state getters `DiscoveryResult::getClasses()`,
+`getErrors()` and `getScanDuration()` (contract and implementation) and
+scanner public stored-state setters (`setCacheStrategy()`, plus
+`DirectoryScanner::setMaxDepth()`, `setPattern()` and
+`setFollowSymlinks()`) are current §18/§29.2 compatibility debt. Removing or
+renaming these published contract methods or making a new constructor
+argument mandatory would breach the current major-version API promise.
+The proposed 4.0.0 migration is to replace stored-state getters with read-only
+metadata/result properties and configure scanner collaborators and traversal
+options at construction, adapting consumers to the new contract. This
+proposal requires explicit maintainer disposition; it is not an accepted
+exception or authorization to break API in 3.x. `getIterator()` is separately
+imposed by PHP's `IteratorAggregate` contract and is not a stored-state getter.
+Further component-boundary review, current exact-candidate evidence and
+approval remain required before admission; do not mark G3 or G5 as passing.
