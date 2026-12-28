@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Finds the classes of a code base, with attribute scanning, caching and dependency analysis.
 
@@ -451,7 +451,7 @@ declared one.
 - Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
 - The file cache requires a user-owned directory that is not a symlink and is not world-writable. It accepts one that its group can write, where every member of the group can replace cached results: remove that permission. It restores only the result classes and enums; cyclic attribute arguments and unsupported objects within them cause a cache miss, so that scan runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - A PSR-16 cache needs `CacheBridge` and `psr/simple-cache`; there are no adapters for other backends ([ADR-002](docs/adr/ADR-002-zero-external-dependencies.md)).
-- Windows paths are normalized but no Windows runner tests them ([QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md)).
+- Windows paths are normalized but no Windows runner tests them.
 
 ## Architecture
 
@@ -494,7 +494,8 @@ src/
 | Document | Covers |
 |---|---|
 | [SPEC-001](docs/spec/SPEC-001-component-specification.md) | Architecture, scanner strategies, security model, error codes, ARFA matrix, measured gate |
-| [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md) | Quality record of 3.4.0, measured |
+| [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md) | Quality record of 3.4.0, measured |
+| [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md) | Quality record of an earlier candidate of 3.4.0, measured |
 | [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) | Spec 4.8.1 compliance, measured |
 | [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md) | Spec 4.6.0 compliance, measured |
 | [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md) | Spec V4.3.3 compliance status |
@@ -555,11 +556,11 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8700–8799 |
@@ -575,7 +576,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
 | Cache strategies | 3 (Memory, File, Chain) + PSR-16 bridge |
 | PHP version | 8.4+ |
-| ARFA compliance | 1.3 (level 1) · Spec 4.8.1 |
+| ARFA compliance | 1.3 (level 1) · Spec 4.11.0 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map).
@@ -612,12 +613,13 @@ kcode init         # the toolchain pinned in devkit.php (KaririCode Devkit, ADR-
 composer quality   # cs-check · phpstan · psalm · complexity · test · infection · security · sbom
 ```
 
-`composer infection` needs a coverage driver (pcov or Xdebug). The measured results of each check are in the [quality record](docs/quality/QD-V4103-COMPLIANCE.md).
+`composer infection` needs a coverage driver (pcov or Xdebug). The measured results of each check are in the [quality record](docs/quality/QD-V4110-COMPLIANCE.md).
 
 ## Documentation
 
 - [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
 - [Architecture decision records](docs/adr) (13)
+- [QD-V4110-COMPLIANCE: kariricode/class-discovery 3.4.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V4103-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V460-COMPLIANCE.md)

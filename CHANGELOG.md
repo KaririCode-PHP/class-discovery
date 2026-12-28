@@ -3,7 +3,9 @@
 All notable changes to `kariricode/class-discovery` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [3.4.0] - Unreleased
+## [Unreleased]
+
+## [3.4.0] - 2026-12-28
 
 Two things change for code that works with 3.3 (README, *Upgrading*): a discovery
 option set to `null` is refused (8740), and `getErrors()` has entries for files
@@ -39,7 +41,7 @@ errors now refuses such a scan.
 
 ### Changed
 
-- Adopt signed KaririCode DevKit 1.14.0 and its first-party cognitive complexity rule
+- Adopt signed KaririCode DevKit 1.15.0 and its first-party cognitive complexity rule
   (Specification 4.10.1, §13, E-099), replacing the abandoned dependency without
   changing the remaining locked tools or existing quality thresholds.
 - Complete the class-level API reference with explicit preconditions,
@@ -47,6 +49,9 @@ errors now refuses such a scan.
 - Keep the original performance reference, benchmark workloads, PHP modes and
   one-percent tolerance. The cache-integrity changes are measured against
   that unchanged methodology; no new performance baseline is introduced.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 
@@ -362,7 +367,8 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
-[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.2.1...v3.3.0
 [3.2.1]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.1.0...v3.2.0
