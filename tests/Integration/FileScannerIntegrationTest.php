@@ -11,6 +11,7 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\Group;
@@ -171,6 +172,24 @@ final class FileScannerIntegrationTest extends TestCase
         foreach ($result as $meta) {
             self::assertTrue($meta->isFinal, "{$meta->name} should be final");
         }
+    }
+
+    #[Test]
+    public function aNewLimitIsNotAnsweredFromTheCache(): void
+    {
+        $file = $this->temporaryDirectory() . '/Order.php';
+        file_put_contents($file, '<?php final class Order {}');
+        $cache = new MemoryCacheStrategy();
+
+        $small = new FileScanner(maxFileSize: 10)->setCacheStrategy($cache)->scan([$file]);
+        self::assertTrue($small->hasErrors());
+
+        $raised = new FileScanner(maxFileSize: 1000)->setCacheStrategy($cache)->scan([$file]);
+        self::assertFalse($raised->hasErrors());
+        self::assertTrue($raised->hasClass('Order'));
+
+        $this->expectException(ScanLimitExceededException::class);
+        new FileScanner(maxFileSize: 1000, maxFiles: 0)->setCacheStrategy($cache)->scan([$file]);
     }
 
     #[Test]

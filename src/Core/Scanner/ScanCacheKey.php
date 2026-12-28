@@ -22,7 +22,7 @@ final readonly class ScanCacheKey
     /**
      * Raised when the result changes shape: an entry that an earlier release
      * wrote is then a miss. 2: attributes keep every application (3.3.0).
-     * 3: the errors name what the scan left out (3.4.0).
+     * 3: the errors name what the scan left out, and the limits are part of the key (3.4.0).
      */
     private const string FORMAT = '3';
 

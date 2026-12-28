@@ -149,8 +149,8 @@ The metadata maps attributes by name, so a repeated attribute has one entry, the
 | Cache object injection (CWE-502) | `unserialize()` allow-list | Only result classes are restored; foreign objects never instantiate → purge + 8720. An entry whose attribute `instance` (or an object inside its arguments) would come back incomplete is a miss, never served |
 | Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()`. A group-writable directory is accepted, as in 3.3: refusing it narrows what the constructor accepts, which needs a major version |
 | Cache key traversal | Hashed file names | `discovery_<xxh128(key)>.cache` — no key reaches outside the directory |
-| Cache cross-talk | Configuration-sensitive keys | `ScanCacheKey`: scanner + realpath'd paths + each filter's serialized state |
-| Misconfiguration | Fail fast | Wrong option types raise 8740 instead of being coerced to 0/false |
+| Cache cross-talk | Configuration-sensitive keys | `ScanCacheKey`: scanner and its limits + realpath'd paths + each filter's serialized state |
+| Misconfiguration | Fail fast | A wrong option type, `null` included, raises 8740 instead of becoming 0/false; numeric strings and boolean words are read as numbers and booleans |
 
 **ASVS level:** 1 (ASVS 5.0, declared in `composer.json` `extra.kariricode.asvs`). The component has no network, authentication or session surface; the controls above cover file handling and deserialization.
 

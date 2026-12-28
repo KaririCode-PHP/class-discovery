@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   from a complete one: a file over the size limit or one that cannot be read, by
   its path, and in reflection mode a class that the autoloader does not find, by
   its name. A result cached by an earlier release is scanned again.
+- The scan cache key covers `maxFileSize` and `maxFiles`. After a limit was
+  raised, the cache kept serving the incomplete result until it expired.
 - Reject an explicitly supplied `null` for any documented discovery option
   with existing configuration failure 8740 (Specification §31.1, E-095).
   Omit the key for the default; the accepted environment string forms remain.

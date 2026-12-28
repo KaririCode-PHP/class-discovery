@@ -103,7 +103,7 @@ final class FileScanner implements ScannerContract
 
     public function scan(array $paths): DiscoveryResultContract
     {
-        $scanner = $this->members ? self::class : self::class . '#header';
+        $scanner = sprintf('%s#%s#%d#%d', self::class, $this->members ? 'members' : 'header', $this->maxFileSize, $this->maxFiles);
         $cacheKey = ScanCacheKey::of(scanner: $scanner, paths: $paths, filters: $this->filters)->value;
         $cached = $this->cache?->get($cacheKey);
         if ($cached !== null) {

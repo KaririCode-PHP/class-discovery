@@ -80,8 +80,9 @@ interface Scanner
     /**
      * Set cache strategy for scan results.
      *
-     * Cache key is derived from hash of (paths + filters + scanner config).
-     * Default TTL: 3600s. Invalidation: file change detection in dev mode.
+     * The cache key covers the scanner with its limits, the paths and the filters.
+     * Default TTL: 3600s. A changed file is not noticed: clear the cache at each
+     * deploy.
      *
      * @param CacheStrategy $cache Cache implementation
      *
