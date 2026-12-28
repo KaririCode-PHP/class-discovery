@@ -11,6 +11,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   named constructor for configuration failure 8721. This is an additive
   public API change and therefore belongs to the next minor release.
 
+### Fixed
+
+- Reject an explicitly supplied `null` for any documented discovery option
+  with existing configuration failure 8740 (Specification §31.1, E-095).
+  Omit the key for the default; the accepted environment string forms remain.
+
 ### Security
 
 - Refuse group-writable cache directories in addition to world-writable

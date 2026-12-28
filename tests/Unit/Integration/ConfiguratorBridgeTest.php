@@ -7,6 +7,7 @@ namespace KaririCode\ClassDiscovery\Tests\Unit\Integration;
 use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
 use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
@@ -54,6 +55,15 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertInstanceOf(ChainCacheStrategy::class, $cache);
     }
 
+    #[Test]
+    public function absentCacheEnabledOptionTakesTheDefault(): void
+    {
+        $directory = $this->temporaryDirectory() . '/cache';
+        ConfiguratorBridge::createScanner(['cache' => ['dir' => $directory]]);
+
+        self::assertDirectoryExists($directory);
+    }
+
     /**
      * @param array<string, mixed> $config
      */
@@ -62,11 +72,22 @@ final class ConfiguratorBridgeTest extends TestCase
     #[Group('fail-closed')]
     public function invalidOptionsFailFast(array $config, string $option): void
     {
-        $this->expectException(DiscoveryException::class);
+        $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionCode(8740);
         $this->expectExceptionMessage("The option {$option} must be");
 
         ConfiguratorBridge::createScanner($config + ['cache' => ['enabled' => false]]);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function cacheStrategyRejectsAnExplicitNullDirectory(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionCode(8740);
+        $this->expectExceptionMessage('The option dir must be a string.');
+
+        ConfiguratorBridge::createCacheStrategy(['dir' => null]);
     }
 
     /**
@@ -81,5 +102,11 @@ final class ConfiguratorBridgeTest extends TestCase
         yield 'cache section without option names' => [['cache' => ['memory', 'file']], 'cache'];
         yield 'array cache.enabled' => [['cache' => ['enabled' => []]], 'enabled'];
         yield 'non-string cache.dir' => [['cache' => ['enabled' => true, 'dir' => 7]], 'dir'];
+        yield 'present null max_files' => [['max_files' => null], 'max_files'];
+        yield 'present null max_file_size' => [['max_file_size' => null], 'max_file_size'];
+        yield 'present null cache section' => [['cache' => null], 'cache'];
+        yield 'present null cache.enabled' => [['cache' => ['enabled' => null]], 'enabled'];
+        yield 'present null cache.dir' => [['cache' => ['enabled' => true, 'dir' => null]], 'dir'];
+        yield 'present null cache.dir when disabled' => [['cache' => ['enabled' => false, 'dir' => null]], 'dir'];
     }
 }

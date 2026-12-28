@@ -211,7 +211,7 @@ Codes 1001–1011 of 1.x map as listed in the CHANGELOG; 1002, 1006, 1007 and 10
 
 ## §9 — Configuration (via ConfiguratorBridge)
 
-Values are validated, not coerced: a wrong type raises `InvalidConfigurationException` (8740). Integers accept numeric strings and booleans accept `"true"`/`"false"`/`"1"`/`"0"`, so environment-sourced values work unchanged.
+Values are validated, not coerced: a wrong type raises `InvalidConfigurationException` (8740). Integers accept numeric strings and booleans accept `"true"`/`"false"`/`"1"`/`"0"`, so environment-sourced values work unchanged. Absent keys take their defaults; explicit `null` is not an allowed value for any of these keys, including the cache directory when caching is disabled.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
