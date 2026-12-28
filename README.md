@@ -10,13 +10,20 @@
 
 Finds the classes of a code base, with attribute scanning, caching and dependency analysis.
 
-Controllers, services and event listeners are found from the tokens of the
-source files, without loading a single class, and the results go to a multi-tier
-cache.
+Applications keep lists of their own classes by hand: routes, services,
+listeners, commands. The lists drift from the code. This package scans
+directories and returns the classes as data, so the registration follows the
+source. With it you can build a router driven by attributes, register services
+in a container, load plugins by the interface they implement, or fail a build
+when constructor dependencies form a cycle.
+
+It works in any PHP 8.4 project and needs no framework and no running service.
+By default it reads source files as tokens and never loads or runs them.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -41,44 +48,63 @@ cache.
 
 ## Overview
 
-### The problem
+A scanner reads the paths you give it, filters keep the classes you want, and
+the result is an immutable collection of metadata. A cache can keep that result
+between requests.
 
-Modern PHP applications rely on convention over configuration — routes registered from `#[Route]`, services injected from `#[Service]`, listeners wired from `#[EventListener]`. Without a discovery engine, teams end up writing this manually:
+| You want to | Use | See |
+|---|---|---|
+| List the classes of a directory | `FileScanner` | [Usage](#usage) |
+| Get the names of the classes that carry an attribute | `AttributeScanner::discover()` | [DI container](#di-container--auto-register-services-from-service) |
+| Read the values of an attribute, such as a path or a priority | `ReflectionScanner` | [HTTP router](#http-router--auto-register-controllers-from-route), [event dispatcher](#event-dispatcher--auto-wire-listeners-from-eventlistener) |
+| Find the classes that implement an interface | `InterfaceFilter` | [Plugin system](#plugin-system--discover-extensions-by-interface) |
+| Find circular constructor dependencies in CI | `CircularDetector` | [Refactoring guard](#refactoring-guard--detect-circular-dependencies) |
+| Avoid scanning again on each request | a cache strategy | [Caching](#caching) |
 
-```php
-// illustrative — Router is a class of your application
-// routes.php — manually maintained, drifts over time
-Router::get('/users', [UserController::class, 'index']);
-Router::post('/users', [UserController::class, 'store']);
-Router::get('/products', [ProductController::class, 'index']);
-// ... 300 more lines
-```
+The boundaries: this package finds and describes classes. Creating the objects,
+registering the routes and clearing the cache at each deploy are the
+application's work. KaririCode packages that act on the result are listed in
+[Ecosystem](#ecosystem).
 
-And for services:
+## Features
 
-```php
-// illustrative — $container comes from your application or an earlier example
-// bootstrap.php — duplicated, error-prone
-$container->bind(MailerService::class, MailerService::class);
-$container->bind(PaymentService::class, PaymentService::class);
-// ... one entry per class forever
-```
-
-### The solution
-
-```bash
-composer require kariricode/class-discovery
-```
-
-```php
-// illustrative — reads files or directories of your application
-use KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner;
-
-// FQCNs of every class carrying #[Route] — on the class or on any action — without loading them
-$controllers = new AttributeScanner()->discover(Route::class, ['src/Controller']);
-```
-
-One scan replaces hundreds of manual registrations. Results are **immutable** and **cacheable**: about 23 ms per 1,000 classes cold, and under 0.1 ms from the memory cache ([measured](docs/spec/SPEC-001-component-specification.md#4--scanner-strategies)).
+- **[Two ways to read code](#token-mode-and-reflection-mode).** Token mode never
+  loads the scanned classes, so you can scan code that you do not want to run.
+  Reflection mode loads them, and adds declared types, inherited interfaces,
+  attribute arguments and attribute instances.
+- **[Four scanners](#scanner-comparison).** Files and directories, attributes,
+  directories with rules for depth, file pattern and symbolic links, and
+  reflection. `members: false` reads only the names, the hierarchy and the class
+  attributes, for the cases that need no methods or properties.
+- **[Metadata](docs/spec/SPEC-001-component-specification.md).** Classes,
+  interfaces, traits and enums with their file, parent, interfaces, traits,
+  modifiers, methods, properties and attributes, every application of a repeated
+  attribute included. Names are fully qualified.
+- **[Filters](#filters).** By attribute on the class, a method or a property; by
+  interface; by namespace; by modifier or kind of type. Combine them with AND or
+  OR, or write your own with one method.
+- **[Results](docs/adr/ADR-003-immutable-discovery-results.md).** Countable and
+  iterable; filtering or merging returns a new result. A class that fails
+  to load in reflection mode, or a filter that throws, is reported in the errors
+  of the result and does not stop the scan.
+- **[Dependency analysis](#refactoring-guard--detect-circular-dependencies).** A
+  graph from parents, interfaces, traits and constructor types, and its cycles,
+  as a list or as an exception that fails a build. The constructor types need a
+  result of reflection mode.
+- **[Cache](#caching).** In memory, in files, or both in a chain, with a time to
+  live and an optional PSR-20 clock. `CacheBridge` accepts any PSR-16 cache, for
+  example [kariricode/cache](https://github.com/KaririCode-PHP/cache).
+- **[Bounded scans](docs/spec/SPEC-001-component-specification.md).** Limits for
+  file size, number of files and depth. Symbolic links are skipped by
+  `DirectoryScanner` unless you allow them, and a link that leaves the scanned
+  root is refused.
+- **[Container and configuration](#container-registration).** A service provider
+  for any container of the KaririCode contract, and `ConfiguratorBridge`, which
+  builds a cached scanner from an array of options, such as a section of
+  [kariricode/configurator](https://github.com/KaririCode-PHP/configurator).
+- **[Names from paths](docs/spec/SPEC-001-component-specification.md).**
+  `ComposerNamespaceResolver` turns a file path into its class name with the
+  PSR-4 mappings of `composer.json`, without reading the file.
 
 ## Requirements
 
@@ -415,6 +441,9 @@ declared one.
 
 ## Limits
 
+- A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and not reported.
+- Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result without an error.
+- The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
 - Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
 - The file cache requires a user-owned directory that is not a symlink and is not group- or world-writable. It restores only the result classes and enums; cyclic attribute arguments and unsupported objects within them cause a cache miss, so that scan runs again ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
@@ -462,6 +491,7 @@ src/
 | Document | Covers |
 |---|---|
 | [SPEC-001](docs/spec/SPEC-001-component-specification.md) | Architecture, scanner strategies, security model, error codes, ARFA matrix, measured gate |
+| [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md) | Quality record of 3.4.0, measured |
 | [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) | Spec 4.8.1 compliance, measured |
 | [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md) | Spec 4.6.0 compliance, measured |
 | [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md) | Spec V4.3.3 compliance status |
@@ -469,15 +499,12 @@ src/
 
 ## Ecosystem
 
-| Component | Attributes Discovered |
-|---|---|
-| `kariricode/router` | `#[Route]`, `#[Middleware]`, `#[Guard]` |
-| `kariricode/console` | `#[Command]`, `#[Argument]`, `#[Option]` |
-| `kariricode/dependency-injection` | `#[Singleton]`, `#[Scoped]`, `#[Tagged]` |
-| `kariricode/event-dispatcher` | `#[EventListener]`, `#[EventSubscriber]` |
-| `kariricode/observability` | `#[Traced]` (through `$scanner->discover(...)`) |
-| `kariricode/websocket` | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` |
-| `kariricode/i18n` | `#[TranslatableResource]` |
+| Component | Attributes discovered | How it receives them |
+|---|---|---|
+| `kariricode/dependency-injection` | `#[Singleton]`, `#[Scoped]`, `#[Transient]`, `#[Tagged]`, `#[Lazy]`, `#[Decorator]` | the result of a scan, or `DiscoveredContainer`, which scans for you |
+| `kariricode/event-dispatcher` | `#[EventListener]`, `#[OnEvent]` | a list of class names |
+| `kariricode/observability` | `#[Traced]`, `#[Metered]`, `#[Logged]`, `#[Observable]` | `$scanner->discover(...)` |
+| `kariricode/console` | `#[AsCommand]` | a callable that returns class names |
 
 ## Errors
 
@@ -505,7 +532,7 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The [current candidate quality record (QD-V4103)](docs/quality/QD-V4103-COMPLIANCE.md) distinguishes measured revisions, pending evidence and the existing declaration. The [4.8.1 quality record (QD-V480)](docs/quality/QD-V480-COMPLIANCE.md) is historical; earlier records remain in [docs/quality](docs/quality). The candidate is not admitted merely because its declaration is unchanged.
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -518,8 +545,8 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 | Metric | Value |
 |---|---|
-| PHP source files | 48 |
-| Source lines | 3,957 |
+| PHP source files | 49 |
+| Source lines (`wc -l`) | 5,520 |
 | Runtime dependencies | 2, interfaces only (kariricode/contract, psr/clock) |
 | Filter types | 5 (Attribute, Interface, Namespace, Structural, Composite) |
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
@@ -532,9 +559,11 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 40 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise. The next minor candidate adds `InsecureCacheDirectoryException::groupWritable()` and rejects group-writable cache directories under existing code 8721. Configure a user-owned cache directory with private write permissions before upgrading.
+The 43 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
+
+3.4.0 refuses two set-ups that 3.3.0 accepted. A file cache directory that its group can write is refused with code 8721: use a directory owned by the user, without write permission for the group or others. A discovery option set to `null` is refused with code 8740: leave the key out to get the default.
 
 2.0.0 is a major release. The full list is in the [CHANGELOG](CHANGELOG.md); the changes most code meets:
 
@@ -550,32 +579,27 @@ The 40 public types tagged `@api` are covered: within a major version, a release
 
 ## Development
 
+The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. `kcode` is the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`). Download `kcode.phar` from that [release](https://github.com/KaririCode-PHP/devkit/releases), check its SHA-256 against the pinned one and put it on your `PATH` as `kcode`, once. Then:
+
 ```bash
+composer install
 kcode init         # the toolchain pinned in devkit.php (KaririCode Devkit, ADR-010)
 composer quality   # cs-check · phpstan · psalm · complexity · test · infection · security · sbom
 ```
 
-| Check | Result |
-|---|---|
-| PHPUnit (Unit, Integration, Conformance) | 319 tests · 1,462 assertions |
-| PHPStan level max | 0 errors, no suppressions |
-| Psalm errorLevel 1 | 0 errors |
-| PER Coding Style | clean |
-| Complexity budgets (Spec §13) | pass |
-| Mutation testing (Infection) | MSI 86.93 % (gate 80 %) |
-| Line coverage | 97.88 % |
-
-Measured locally for this release; CI runs the same scripts on every push and tag. `composer infection` needs a coverage driver (pcov or Xdebug).
+`composer infection` needs a coverage driver (pcov or Xdebug). The measured results of each check are in the [quality record](docs/quality/QD-V4103-COMPLIANCE.md).
 
 ## Documentation
 
 - [SPEC-001: KaririCode\ClassDiscovery Component Specification](docs/spec/SPEC-001-component-specification.md)
-- [Architecture decision records](docs/adr) (10)
+- [Architecture decision records](docs/adr) (13)
+- [QD-V4103-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/class-discovery](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V4.3.3 Compliance — kariricode/class-discovery 2.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 - [Documentation — kariricode/class-discovery](docs/README.md)
 - [ClassDiscovery V3.2 — Test Suite Deep Review](docs/TEST-REVIEW.md)
+- [Comparison with five other packages](benchmarks/competition/README.md)
 
 ## Security
 
@@ -590,14 +614,6 @@ cd class-discovery
 composer install
 kcode init         # install the toolchain pinned in devkit.php into .kcode/
 composer quality   # must pass before opening a PR
-```
-
-The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`), which runs this repository's configs. Install it once (PHP 8.4+):
-
-```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar.sha256
-sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
 CI runs the same gate on every push and pull request; dependency changes in a PR also go through GitHub's dependency review. Security reports: see [SECURITY.md](SECURITY.md).
