@@ -5,8 +5,8 @@
 ([PR #28](https://github.com/KaririCode-PHP/class-discovery/pull/28),
 [CI 52110999698](https://github.com/KaririCode-PHP/class-discovery/actions/runs/52110999698)).
 The candidate's release metadata is prepared; no release is asserted by this
-record. The next minor version covers the additive
-`InsecureCacheDirectoryException::groupWritable()` public named constructor.
+record. The next minor version covers the refusal
+of options set to `null` and the new entries of `getErrors()`.
 The historical quality measurements and hosted receipt below refer to the
 specific earlier revision, not to the pending release revision. All applicable gates must be verified again for the revision published
 under a signed tag.
@@ -111,7 +111,9 @@ array references on an explicit depth-first stack, distinguishing active
 cycles from already validated shared arrays. A cyclic repeated-attribute
 chain is also refused. The tests preserve shared acyclic references and
 deep valid arguments, while the cyclic and group-writable controls fail on
-the old code and pass on the correction. The corrected public candidate is
+the old code and pass on the correction. The refusal of group write access
+was taken back before the release (commit `a17a741d`), because it narrows
+what 3.3.0 accepts. The corrected public candidate is
 `9fc501bbafbb2cc88aaf19db3d6e9351f76e276a` (tree
 `6f4c66fccd864c0ee28e5acc0e0c189ed8497c1b`, source archive
 SHA-256 `a951100bb23dfe116812a5e14eae47cf80d79755b83777c819ce2e8a8c3a23f5`).
