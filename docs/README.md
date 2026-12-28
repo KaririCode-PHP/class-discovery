@@ -17,7 +17,7 @@
 | [ADR-012](adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) | The instruction lane scans 1,000 generated classes, not this package's `src/` |
 | [ADR-013](adr/ADR-013-read-less-of-each-file.md) | A scan reads less of each file: tables of ids, the text before the tokens, the header alone |
 | [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 3.4.0 against Specification 4.11.0 |
-| [Compliance (QD-V4103)](quality/QD-V4103-COMPLIANCE.md) | Quality record of 3.4.0, reviewed against Specification 4.10.3 |
+| [Compliance (QD-V4103)](quality/QD-V4103-COMPLIANCE.md) | Quality record of an earlier revision of 3.4.0, reviewed against Specification 4.10.3 |
 | [Compliance (QD-V480)](quality/QD-V480-COMPLIANCE.md) | Gates against Specification 4.8.1, measured in CI |
 | [Compliance (QD-V460)](quality/QD-V460-COMPLIANCE.md) | Gates against Specification 4.6.0, measured in CI |
 | [Compliance (QD-V433)](quality/QD-V433-COMPLIANCE.md) | Gate status of 2.1.0 — PASS |
