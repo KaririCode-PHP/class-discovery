@@ -10,11 +10,28 @@ use KaririCode\Contract\Exception\Configuration;
  * A configuration option has the wrong type. Raised instead of coercing,
  * so `'abc'` never silently becomes `0`.
  *
+ * Preconditions: Choose the named constructor for the option type actually rejected.
+ *
+ * Thread-safety: No shared mutable configuration is changed by constructing the exception.
+ *
+ * Side effects: Reports the incorrect option type without coercing its value.
+ *
+ * References: ADR-011; SPEC-001 §9
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — shows the exception this call throws
  * use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
  *
  * throw InvalidConfigurationException::option('max_files', 'int', 'string');
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
+ * assert(InvalidConfigurationException::notAnInteger('max_files')->getCode() === InvalidConfigurationException::CODE);
  * ```
  *
  * @api

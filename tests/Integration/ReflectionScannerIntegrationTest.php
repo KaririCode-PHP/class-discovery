@@ -8,6 +8,7 @@ use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
 use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 use KaririCode\ClassDiscovery\Tests\Fixture\MethodAttribute;
@@ -105,15 +106,33 @@ final class ReflectionScannerIntegrationTest extends TestCase
     }
 
     #[Test]
-    public function classesTheAutoloaderCannotFindAreSkipped(): void
+    public function classesTheAutoloaderCannotFindAreSkippedAndReported(): void
     {
         $dir = $this->temporaryDirectory();
         file_put_contents($dir . '/Ghost.php', "<?php\nnamespace KcGhost;\nclass Ghost {}\n");
 
-        $result = $this->scanner->scan([$dir]);
+        $result = $this->scanner->scan([$dir, self::fixturePath('SampleEnum.php')]);
+
+        self::assertSame([self::fixtureClass('SampleEnum')], array_keys($result->getClasses()));
+        self::assertSame(['KcGhost\\Ghost' => 'The autoloader does not find this type.'], $result->getErrors());
+    }
+
+    #[Test]
+    public function filesTheInventoryLeavesOutAreReported(): void
+    {
+        $file = $this->temporaryDirectory() . '/Large.php';
+        $handle = fopen($file, 'w');
+        self::assertNotFalse($handle);
+        ftruncate($handle, FileScanner::MAX_FILE_SIZE + 1);
+        fclose($handle);
+
+        $result = $this->scanner->scan([$file]);
 
         self::assertCount(0, $result);
-        self::assertFalse($result->hasErrors());
+        self::assertSame(
+            [(string) realpath($file) => 'File size 10485761 exceeds the limit of 10485760 bytes.'],
+            $result->getErrors(),
+        );
     }
 
     #[Test]

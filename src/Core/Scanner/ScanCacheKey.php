@@ -20,10 +20,11 @@ use KaririCode\ClassDiscovery\Contract\ClassFilter;
 final readonly class ScanCacheKey
 {
     /**
-     * Raised when the metadata changes shape: an entry that an earlier release
+     * Raised when the result changes shape: an entry that an earlier release
      * wrote is then a miss. 2: attributes keep every application (3.3.0).
+     * 3: the errors name what the scan left out, and the limits are part of the key (3.4.0).
      */
-    private const string FORMAT = '2';
+    private const string FORMAT = '3';
 
     private function __construct(
         public string $value,

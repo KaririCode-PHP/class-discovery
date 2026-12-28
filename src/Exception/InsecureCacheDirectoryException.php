@@ -11,11 +11,28 @@ use KaririCode\Contract\Exception\Configuration;
  * a symlink, world-writable, owned by another user, or impossible to create.
  * A deployment problem, so it surfaces at construction — fail closed.
  *
+ * Preconditions: Use the constructor matching the directory or permission condition that actually failed.
+ *
+ * Thread-safety: Each instance reports one cache setup failure.
+ *
+ * Side effects: Construction creates a diagnostic only; directory checks and creation belong to FileCacheStrategy.
+ *
+ * References: ADR-006; ADR-011; CWE-377
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — needs the setup of your application
  * use KaririCode\ClassDiscovery\Exception\InsecureCacheDirectoryException;
  *
  * throw InsecureCacheDirectoryException::because('/tmp/cache', 'it is world-writable');
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\InsecureCacheDirectoryException;
+ * assert(InsecureCacheDirectoryException::worldWritable('/tmp/shared')->getCode() === InsecureCacheDirectoryException::REFUSED);
  * ```
  *
  * @api

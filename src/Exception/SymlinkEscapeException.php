@@ -11,11 +11,29 @@ use KaririCode\Contract\Exception\Runtime;
  * A followed symbolic link resolves outside the scan root (CWE-22).
  * Raised instead of silently skipping, so a hostile link fails closed.
  *
+ * Preconditions: Provide the rejected link, its resolved target and scan root to outside.
+ *
+ * Thread-safety: Construct and inspect a separate failure per operation.
+ *
+ * Side effects: Construction records a fixed failure diagnostic; it does not resolve or follow the link.
+ *
+ * References: ADR-011; SPEC-001; CWE-22
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — needs the setup of your application
  * use KaririCode\ClassDiscovery\Exception\SymlinkEscapeException;
  *
  * throw SymlinkEscapeException::outside('/app/src/link', '/etc', '/app/src');
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\SymlinkEscapeException;
+ * $failure = SymlinkEscapeException::outside('/app/src/link', '/elsewhere', '/app/src');
+ * assert($failure->getCode() === SymlinkEscapeException::CODE);
  * ```
  *
  * @api

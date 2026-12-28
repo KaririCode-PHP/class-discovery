@@ -25,12 +25,30 @@ use KaririCode\ClassDiscovery\Exception\SymlinkEscapeException;
  * the scan root — the containment check is separator-aware, so `/app/src-evil`
  * is not accepted as being inside `/app/src` (fail closed, CWE-22).
  *
+ * Preconditions: Select the root, pattern and depth before scan; following symlinks is opt-in and containment is checked.
+ *
+ * Thread-safety: Traversal settings and cache are mutable; avoid changing them during an overlapping scan.
+ *
+ * Side effects: Enumerates directories and delegates file reads/caching; out-of-root links fail closed.
+ *
+ * References: ADR-001; ADR-005; SPEC-001; CWE-22
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — a fragment: it needs the imports of the full example
  * $result = new DirectoryScanner()
  *     ->setMaxDepth(4)
  *     ->setFollowSymlinks(false)
  *     ->scan(['src/']);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
+ * $scanner = new DirectoryScanner()->setFollowSymlinks(false)->setMaxDepth(4);
+ * assert($scanner->scan([])->count() === 0);
  * ```
  *
  * @api

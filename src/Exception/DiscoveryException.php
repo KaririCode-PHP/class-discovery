@@ -32,6 +32,16 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * | 8730 | CircularDependencyException        | Configuration (Runtime)               |
  * | 8740 | InvalidConfigurationException      | Configuration                         |
  *
+ * Preconditions: Catch the root for component-wide failure handling; prefer concrete named constructors at throw sites.
+ *
+ * Thread-safety: A completed diagnostic belongs to a single failure.
+ *
+ * Side effects: No scanning or cache work on construction; exposes a code and diagnostic context.
+ *
+ * References: ADR-011; Specification §8.4
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Exception\DiscoveryException;
@@ -44,6 +54,14 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * ```
  *
  * @see docs/spec/SPEC-001-component-specification.md §6
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+ * use KaririCode\ClassDiscovery\Exception\PathNotFoundException;
+ * assert(PathNotFoundException::at('/missing') instanceof DiscoveryException);
+ * ```
  *
  * @api
  */

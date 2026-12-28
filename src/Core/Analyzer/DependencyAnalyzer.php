@@ -15,6 +15,16 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  * Declared types are decomposed: unions, intersections and DNF groups
  * contribute every class they name; built-ins and the nullable marker do not.
  *
+ * Preconditions: Use a discovery snapshot containing the metadata of interest; edges to classes outside the snapshot are not analyzed as nodes.
+ *
+ * Thread-safety: Stateless methods do not mutate either snapshot or graph.
+ *
+ * Side effects: None; builds and searches a graph in memory.
+ *
+ * References: ADR-003; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $result comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
@@ -23,6 +33,15 @@ use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
  * foreach ($analyzer->detectCircularDependencies($analyzer->buildGraph($result)) as $cycle) {
  *     echo $cycle->chain(); // App\A → App\B → App\A
  * }
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Analyzer\DependencyAnalyzer;
+ * use KaririCode\ClassDiscovery\Core\Analyzer\DependencyGraph;
+ * $graph = new DependencyGraph(['A' => ['B'], 'B' => ['A']]);
+ * assert(count(new DependencyAnalyzer()->detectCircularDependencies($graph)) === 1);
  * ```
  *
  * @api

@@ -15,6 +15,8 @@ use KaririCode\ClassDiscovery\Tests\MetadataFactory;
 use KaririCode\ClassDiscovery\Tests\Support\SettableClock;
 use KaririCode\ClassDiscovery\Tests\Support\WakeupProbe;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -80,6 +82,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function refusesAWorldWritableDirectory(): void
     {
         $dir = $this->temporaryDirectory();
@@ -93,6 +96,30 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('groupWritableModes')]
+    public function acceptsADirectoryThatItsGroupCanWrite(int $mode): void
+    {
+        $directory = $this->temporaryDirectory();
+        chmod($directory, $mode);
+
+        $cache = new FileCacheStrategy($directory);
+        $cache->set('k', new DiscoveryResult());
+
+        self::assertSame($mode, fileperms($directory) & 0o7777);
+        self::assertTrue($cache->has('k'));
+    }
+
+    /**
+     * @return \Generator<string, array{int}>
+     */
+    public static function groupWritableModes(): \Generator
+    {
+        yield 'made under umask 002' => [0o775];
+        yield 'shared by a deployment group' => [0o2770];
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function refusesASymlinkedDirectory(): void
     {
         $link = $this->temporaryDirectory() . '/link';
@@ -106,6 +133,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function objectInjectionPayloadIsNeverInstantiated(): void
     {
         WakeupProbe::$woken = false;
@@ -132,6 +160,64 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
+    public function cyclicArgumentArrayIsPurged(): void
+    {
+        $cycle = [];
+        $cycle['self'] = &$cycle;
+        $this->cache->set('k', $this->resultWithArgument($cycle));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function cyclicAttributeOccurrenceIsPurged(): void
+    {
+        $attribute = new \ReflectionClass(AttributeMetadata::class)->newInstanceWithoutConstructor();
+        $attribute->__construct(name: 'App\\Route', target: AttributeTarget::Class_, previous: $attribute);
+
+        $this->cache->set('k', new DiscoveryResult(['App\\A' => self::createClassMetadata(
+            name: 'App\\A',
+            attributes: ['App\\Route' => $attribute],
+        )]));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame([], glob($this->cacheDir . '/discovery_*.cache'));
+    }
+
+    #[Test]
+    public function deeplyNestedArgumentDoesNotUseTheNativeStack(): void
+    {
+        $value = 'leaf';
+        for ($depth = 0; $depth < 128; ++$depth) {
+            $value = [$value];
+        }
+        $this->cache->set('k', $this->resultWithArgument($value));
+
+        self::assertSame(
+            $value,
+            $this->cache->get('k')?->getClass('App\\A')?->getAttribute('App\\Route')?->arguments['value'],
+        );
+    }
+
+    #[Test]
+    public function acyclicSharedReferencesRemainFaithful(): void
+    {
+        $shared = ['method' => 'GET'];
+        $value = ['first' => &$shared, 'second' => &$shared];
+        $this->cache->set('k', $this->resultWithArgument($value));
+
+        $cached = $this->cache->get('k');
+        self::assertNotNull($cached);
+        self::assertSame(
+            ['first' => ['method' => 'GET'], 'second' => ['method' => 'GET']],
+            $cached->getClass('App\\A')?->getAttribute('App\\Route')?->arguments['value'],
+        );
+    }
+
+    #[Test]
     public function enumArgumentsSurviveTheRoundTrip(): void
     {
         $this->cache->set('k', $this->resultWithArgument(SampleEnum::Active));
@@ -142,6 +228,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function keysCannotAddressPathsOutsideTheDirectory(): void
     {
         $this->cache->set('../../escape', new DiscoveryResult());
@@ -161,6 +248,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function malformedEntryIsPurged(): void
     {
         $file = $this->storeThenTamper('not a serialized entry');
@@ -225,6 +313,24 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    public function aResultThatCannotBeSerializedIsNotStored(): void
+    {
+        $this->cache->set('k', $this->resultWithArgument(static fn(): int => 1));
+
+        self::assertNull($this->cache->get('k'));
+        self::assertSame(['.', '..'], scandir($this->cacheDir), 'no temporary file stays behind');
+    }
+
+    #[Test]
+    public function aResultThatCannotBeSerializedLeavesNoOlderEntry(): void
+    {
+        $this->cache->set('k', new DiscoveryResult());
+        $this->cache->set('k', $this->resultWithArgument(static fn(): int => 1));
+
+        self::assertNull($this->cache->get('k'));
+    }
+
+    #[Test]
     public function scalarArgumentsAreServedFromCache(): void
     {
         $this->cache->set('k', $this->resultWithArgument(['methods' => ['GET', 'POST'], 'priority' => 5]));
@@ -267,6 +373,7 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function uncreatableDirectoryFailsClosedWithoutAWarning(): void
     {
         $blocker = $this->temporaryDirectory() . '/blocker';

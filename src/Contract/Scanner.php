@@ -13,19 +13,38 @@ namespace KaririCode\ClassDiscovery\Contract;
  *
  * ## Strategy Selection
  *
- * | Strategy       | Use Case                  | Performance (1k classes) |
- * |----------------|---------------------------|--------------------------|
- * | AttributeScanner | PHP 8+ attribute discovery | 50-100ms cold, <5ms warm |
- * | FileScanner      | Token-based class listing  | 30-80ms cold, <3ms warm  |
- * | DirectoryScanner | Recursive filesystem scan  | 200-500ms (I/O bound)    |
- * | ComposerScanner  | Autoload map-based         | <10ms (pre-indexed)      |
+ * | Strategy         | Use case                               |
+ * |------------------|----------------------------------------|
+ * | AttributeScanner | PHP 8+ attribute discovery            |
+ * | FileScanner      | Token-based class listing             |
+ * | DirectoryScanner | Recursive filesystem scan             |
+ * | ReflectionScanner | Runtime introspection of trusted code |
  *
  * Ref: Gamma et al., "Design Patterns" (1994) — Strategy Pattern §5.9
+ *
+ * Preconditions: Caller chooses permitted paths and explicit filtering/cache settings; implementations may have different execution trust requirements.
+ *
+ * Thread-safety: Configure mutable scanners before overlapping use; implementation owns cache synchronization.
+ *
+ * Side effects: scan may read or execute source depending on implementation; clearCache may remove entries.
+ *
+ * References: ADR-001; ADR-005; SPEC-001
+ *
+ * Example:
  *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * $result = $scanner->scan(['src/', 'modules/']);
  * $result->hasClass(HomeController::class);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Contract\Scanner;
+ * use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+ * $scanner = new FileScanner();
+ * assert($scanner instanceof Scanner && $scanner->scan([])->count() === 0);
  * ```
  *
  * @api
@@ -61,8 +80,9 @@ interface Scanner
     /**
      * Set cache strategy for scan results.
      *
-     * Cache key is derived from hash of (paths + filters + scanner config).
-     * Default TTL: 3600s. Invalidation: file change detection in dev mode.
+     * The cache key covers the scanner with its limits, the paths and the filters.
+     * Default TTL: 3600s. A changed file is not noticed: clear the cache at each
+     * deploy.
      *
      * @param CacheStrategy $cache Cache implementation
      *

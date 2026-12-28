@@ -5,6 +5,62 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-28
+
+Two things change for code that works with 3.3 (README, *Upgrading*): a discovery
+option set to `null` is refused (8740), and `getErrors()` has entries for files
+and classes that 3.3 left out in silence, so code that refuses a result with
+errors now refuses such a scan.
+
+### Fixed
+
+- `getErrors()` names what a scan leaves out, so an incomplete scan can be told
+  from a complete one: a file over the size limit or one that cannot be read, by
+  its path, and in reflection mode a class that the autoloader does not find, by
+  its name. A result cached by an earlier release is scanned again.
+- The scan cache key covers `maxFileSize` and `maxFiles`. After a limit was
+  raised, the cache kept serving the incomplete result until it expired.
+- `FileCacheStrategy::set()` stores nothing when a result cannot be serialized,
+  such as one whose attribute instance holds a closure. A reflection scan with a
+  file cache used to end there with PHP's `Exception`.
+- Reject an explicitly supplied `null` for any documented discovery option
+  with existing configuration failure 8740 (Specification §31.1, E-095).
+  Omit the key for the default; the accepted environment string forms remain.
+
+### Security
+
+- Inspect restored attribute-argument arrays with an explicit depth-first
+  stack. Reject active reference cycles, preserve shared acyclic references
+  and deep valid arguments, and purge cyclic repeated-attribute histories.
+  An invalid cache entry is a miss rather than an unbounded traversal.
+- Record the maintainer-approved risk-based vulnerability remediation targets
+  (ASVS 5.0 V15.1.1).
+
+- Execute the existing fault-injection and rejection controls as the explicit
+  `fail-closed` security group in the Composer security gate.
+
+### Changed
+
+- Adopt signed KaririCode DevKit 1.15.0 and its first-party cognitive complexity rule
+  (Specification 4.10.1, §13, E-099), replacing the abandoned dependency without
+  changing the remaining locked tools or existing quality thresholds.
+- Complete the class-level API reference with explicit preconditions,
+  thread-safety, effects, examples and decision references.
+- Keep the original performance reference, benchmark workloads, PHP modes and
+  one-percent tolerance. The cache-integrity changes are measured against
+  that unchanged methodology; no new performance baseline is introduced.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- README, *Limits*, states that the file cache accepts a directory that its group
+  can write, and that an unreadable directory stops every scanner but
+  `DirectoryScanner` with PHP's `UnexpectedValueException`.
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ## [3.3.0] - 2026-12-22
 
 ### Added
@@ -311,7 +367,8 @@ A major release: it adopts kariricode/contract 2.11.0 (Spec V4.3.3 §31), and ch
 
 - First release: token-based `FileScanner`, `AttributeScanner`, `DirectoryScanner` and `ReflectionScanner`; PSR-4 `ComposerNamespaceResolver`; attribute, interface, namespace, structural and composite filters; memory, file and chain caches with a PSR-16 bridge; dependency graph and circular-dependency detection; immutable result objects (ARFA 1.3).
 
-[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.2.1...v3.3.0
 [3.2.1]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/KaririCode-PHP/class-discovery/compare/v3.1.0...v3.2.0

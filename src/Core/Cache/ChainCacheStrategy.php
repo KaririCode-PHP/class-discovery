@@ -13,6 +13,16 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  * Typical configuration: Memory (L1) → File (L2).
  * On L1 miss + L2 hit, result is promoted to L1.
  *
+ * Preconditions: Pass tiers in preferred lookup order with an appropriate TTL policy.
+ *
+ * Thread-safety: Underlying tiers determine concurrency safety; the chain does not add locking.
+ *
+ * Side effects: Reads tiers in order, repopulates earlier tiers on later hit, and delegates writes/deletes/clear to tiers.
+ *
+ * References: ADR-006; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
@@ -23,6 +33,20 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  *     new MemoryCacheStrategy(),
  *     new FileCacheStrategy('/var/cache/discovery'), // a file hit is promoted to memory
  * ));
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Cache\ChainCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $first = new MemoryCacheStrategy();
+ * $second = new MemoryCacheStrategy();
+ * $result = new DiscoveryResult();
+ * $second->set('scan', $result);
+ * assert(new ChainCacheStrategy($first, $second)->get('scan') === $result);
+ * assert($first->get('scan') === $result);
  * ```
  *
  * @api

@@ -199,7 +199,7 @@ final class SpecConformanceTest extends TestCase
         $kariricode = self::kariricodeExtra();
 
         self::assertSame('class-discovery', $kariricode['component'] ?? null);
-        self::assertSame('4.8.1', $kariricode['spec'] ?? null);
+        self::assertSame('4.11.0', $kariricode['spec'] ?? null);
         self::assertIsArray($kariricode['arfa'] ?? null);
         self::assertSame('1.3', $kariricode['arfa']['version'] ?? null);
         self::assertContains($kariricode['arfa']['level'] ?? null, [1, 2], 'E-009 defines levels 1 and 2 only');

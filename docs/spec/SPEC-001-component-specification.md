@@ -1,6 +1,6 @@
 # SPEC-001: KaririCode\ClassDiscovery Component Specification
 
-**Version:** 3.3.0
+**Version:** 3.4.0
 **Status:** Active
 **Date:** 2026-02-28
 **Authors:** Walmir Silva <walmir.silva@kariricode.org>
@@ -107,6 +107,8 @@ Paths → Scanner.scan() → collectPhpFiles() → text (SourceFilter) → PhpTo
   → CacheStrategy.set()
 ```
 
+What a scan leaves out goes to `DiscoveryResult::getErrors()`, with the reason, and the scan goes on: by file path, a file over `maxFileSize`, one that cannot be read, or one whose metadata made a filter throw (token mode); by class name, in reflection mode, a type that raises an `\Error` while it loads or that the autoloader does not find. No entry repeats the content of a file. The cached result keeps its errors.
+
 ## §4 — Scanner Strategies
 
 | Scanner | Mechanism | Class Loading | Use Case |
@@ -143,12 +145,12 @@ The metadata maps attributes by name, so a repeated attribute has one entry, the
 | Code execution | Token-only parsing | FileScanner/AttributeScanner/DirectoryScanner never `require`; ReflectionScanner autoloads — trusted code only |
 | Path traversal | `realpath()` resolution | Every scan path resolved before processing |
 | Symlink escape (CWE-22) | Separator-aware containment, fail closed | Followed links must resolve to the root or below `root/`; `/app/src-evil` is outside `/app/src` → 8702 |
-| Resource exhaustion | Bounded work | `maxFileSize` (10 MB, inclusive), `maxFiles` (10k, inclusive), `maxDepth` (10, min 1) |
+| Resource exhaustion | Bounded work | `maxFileSize` (10 MB, inclusive; a larger file is skipped and reported in `getErrors()`), `maxFiles` (10k, inclusive), `maxDepth` (10, min 1) |
 | Cache object injection (CWE-502) | `unserialize()` allow-list | Only result classes are restored; foreign objects never instantiate → purge + 8720. An entry whose attribute `instance` (or an object inside its arguments) would come back incomplete is a miss, never served |
-| Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()` |
+| Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()`. A group-writable directory is accepted, as in 3.3: refusing it narrows what the constructor accepts, which needs a major version |
 | Cache key traversal | Hashed file names | `discovery_<xxh128(key)>.cache` — no key reaches outside the directory |
-| Cache cross-talk | Configuration-sensitive keys | `ScanCacheKey`: scanner + realpath'd paths + each filter's serialized state |
-| Misconfiguration | Fail fast | Wrong option types raise 8740 instead of being coerced to 0/false |
+| Cache cross-talk | Configuration-sensitive keys | `ScanCacheKey`: scanner and its limits + realpath'd paths + each filter's serialized state |
+| Misconfiguration | Fail fast | A wrong option type, `null` included, raises 8740 instead of becoming 0/false; numeric strings and boolean words are read as numbers and booleans |
 
 **ASVS level:** 1 (ASVS 5.0, declared in `composer.json` `extra.kariricode.asvs`). The component has no network, authentication or session surface; the controls above cover file handling and deserialization.
 
@@ -163,7 +165,7 @@ Block allocated in the ecosystem registry: **8700–8799** (`extra.kariricode.er
 | 8710 | `ScanLimitExceededException::depth()` | Configuration (Runtime until 4.0.0) | Directory nesting exceeds the limit; `$reached`, `$limit` |
 | 8711 | `ScanLimitExceededException::files()` | Configuration (Runtime until 4.0.0) | File count exceeds the limit; `$reached`, `$limit` |
 | 8720 | `CacheIntegrityException::notAResult()` | Runtime | Cache entry decoded to a foreign type (purged first); `$key` |
-| 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, unreadable, world-writable or foreign-owned; `$directory` |
+| 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, has unreadable permissions, is world-writable, or is foreign-owned; `$directory` |
 | 8722 | `InsecureCacheDirectoryException::uncreatable()` | Configuration | Cache directory cannot be created; `$directory` |
 | 8730 | `CircularDependencyException::among()` | Configuration (Runtime until 4.0.0) | Circular dependency in the class graph; `$cycles` |
 | 8740 | `InvalidConfigurationException::notAnArray()`, `::notAnInteger()`, `::notABoolean()`, `::notAString()`, `::notADependencyAnalyzer()` | Configuration | Option, or container entry, of the wrong type; `$option` |
@@ -201,17 +203,14 @@ Codes 1001–1011 of 1.x map as listed in the CHANGELOG; 1002, 1006, 1007 and 10
 
 | Consumer Component | Discovered Attributes | Discovery Method |
 |---|---|---|
-| KaririCode\Router | `#[Route]`, `#[Middleware]`, `#[Guard]` | `scanForAttributes()` |
-| KaririCode\Console | `#[Command]`, `#[Argument]`, `#[Option]` | `scanForAttributes()` |
-| KaririCode\DI | `#[Singleton]`, `#[Scoped]`, `#[Tagged]` | `scanForAttributes()` |
-| KaririCode\EventDispatcher | `#[EventListener]`, `#[EventSubscriber]` | `scanForAttributes()` |
-| KaririCode\WebSocket | `#[WebSocketRoute]`, `#[OnConnect]`, `#[OnMessage]` | `scanForAttributes()` |
-| KaririCode\I18n | `#[TranslatableResource]` | `scanForAttribute()` |
+| KaririCode\Console | `#[AsCommand]` | a callable that returns class names |
+| KaririCode\DI | `#[Singleton]`, `#[Scoped]`, `#[Transient]`, `#[Tagged]`, `#[Lazy]`, `#[Decorator]` | `scanForAttributes()` |
+| KaririCode\EventDispatcher | `#[EventListener]`, `#[OnEvent]` | a list of class names |
 | KaririCode\Observability | `#[Traced]` (on methods) | `discover(...)` as a typed closure |
 
 ## §9 — Configuration (via ConfiguratorBridge)
 
-Values are validated, not coerced: a wrong type raises `InvalidConfigurationException` (8740). Integers accept numeric strings and booleans accept `"true"`/`"false"`/`"1"`/`"0"`, so environment-sourced values work unchanged.
+Values are validated, not coerced: a wrong type raises `InvalidConfigurationException` (8740). Integers accept numeric strings and booleans accept `"true"`/`"false"`/`"1"`/`"0"`, so environment-sourced values work unchanged. Absent keys take their defaults; explicit `null` is not an allowed value for any of these keys, including the cache directory when caching is disabled.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -220,17 +219,17 @@ Values are validated, not coerced: a wrong type raises `InvalidConfigurationExce
 | `cache.enabled` | bool | `true` | Memory (L1) → File (L2) cache |
 | `cache.dir` | string | `<sys temp>/kariricode_discovery_<uid>` | Per-user default; must be private (§5) |
 
-## §10 — Quality Gate (Spec §29.1, measured locally)
+## §10 — Quality Gate (Spec §29.1)
 
-Local evidence, measured on 2026-12-07 at `8e63bf7` (line coverage on 2026-12-08), not the verdict (E-006): compliance is declared when the gate passes in CI (`.github/workflows/ci.yml`, same scripts). Status: [QD-V433](../quality/QD-V433-COMPLIANCE.md).
+CI (`.github/workflows/ci.yml`) runs the gate and decides it (E-006). These commands give the figures; the measured results of each release are in its [quality record](../quality/).
 
-| Check | Command | Result |
+| Check | Command | Threshold |
 |---|---|---|
-| Unit + Integration + Conformance | `composer test` | 319 tests, 1,462 assertions, green |
+| Unit + Integration + Conformance | `composer test` | every test passes |
 | Static analysis | `composer phpstan` | level max, 0 errors, no suppressions |
 | Type coverage | `composer psalm` | errorLevel 1, 0 errors |
 | Code style | `composer cs-check` | PER Coding Style, clean |
-| Complexity (§13) | `composer phpstan` + `composer complexity` | cognitive ≤ 15, cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 — pass (readonly DPO constructors exempt, ADR-009) |
-| Mutation | `composer infection` | MSI 86.93 %, covered MSI 86.93 %, mutation coverage 100 % (gate 80 %) |
-| Line coverage | PHPUnit + pcov | 97.88 % lines (830/848), 92.57 % methods |
-| Security | `composer security` | no advisories |
+| Complexity (§13) | `composer phpstan` + `composer complexity` | cognitive ≤ 15, cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 (readonly DPO constructors exempt, ADR-009) |
+| Mutation | `composer infection` | MSI ≥ 80 % |
+| Line coverage | `kcode test --coverage` | read in the report |
+| Security | `composer security` | no advisories, no secrets, the `fail-closed` group passes |

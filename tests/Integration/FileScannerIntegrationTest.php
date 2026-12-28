@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace KaririCode\ClassDiscovery\Tests\Integration;
 
+use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Cache\MemoryCacheStrategy;
 use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
 use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
 use KaririCode\ClassDiscovery\Core\Scanner\ComposerNamespaceResolver;
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
+use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -172,6 +175,24 @@ final class FileScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    public function aNewLimitIsNotAnsweredFromTheCache(): void
+    {
+        $file = $this->temporaryDirectory() . '/Order.php';
+        file_put_contents($file, '<?php final class Order {}');
+        $cache = new MemoryCacheStrategy();
+
+        $small = new FileScanner(maxFileSize: 10)->setCacheStrategy($cache)->scan([$file]);
+        self::assertTrue($small->hasErrors());
+
+        $raised = new FileScanner(maxFileSize: 1000)->setCacheStrategy($cache)->scan([$file]);
+        self::assertFalse($raised->hasErrors());
+        self::assertTrue($raised->hasClass('Order'));
+
+        $this->expectException(ScanLimitExceededException::class);
+        new FileScanner(maxFileSize: 1000, maxFiles: 0)->setCacheStrategy($cache)->scan([$file]);
+    }
+
+    #[Test]
     public function cacheHitReturnsTheSameInstance(): void
     {
         $this->scanner->setCacheStrategy(new MemoryCacheStrategy());
@@ -208,6 +229,7 @@ final class FileScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function maxFilesIsEnforced(): void
     {
         $scanner = new FileScanner(maxFiles: 2);
@@ -219,11 +241,43 @@ final class FileScannerIntegrationTest extends TestCase
     }
 
     #[Test]
-    public function filesAboveTheSizeLimitAreSkipped(): void
+    #[Group('fail-closed')]
+    public function filesAboveTheSizeLimitAreSkippedAndReported(): void
     {
-        $scanner = new FileScanner(maxFileSize: 10);
+        $file = $this->temporaryDirectory() . '/Large.php';
+        file_put_contents($file, "<?php\nfinal class Large {}\n");
 
-        self::assertCount(0, $scanner->scan([self::fixturePath('SampleEnum.php')]));
+        $result = new FileScanner(maxFileSize: 10)->scan([$file]);
+
+        self::assertCount(0, $result);
+        self::assertSame([(string) realpath($file) => 'File size 27 exceeds the limit of 10 bytes.'], $result->getErrors());
+    }
+
+    #[Test]
+    public function aFileThatCannotBeReadIsReportedAndTheOthersAreScanned(): void
+    {
+        $directory = $this->temporaryDirectory();
+        file_put_contents($directory . '/Closed.php', "<?php\nfinal class Closed {}\n");
+        file_put_contents($directory . '/Open.php', "<?php\nfinal class Open {}\n");
+        chmod($directory . '/Closed.php', 0);
+        if (is_readable($directory . '/Closed.php')) {
+            self::markTestSkipped('Running as root: file permissions cannot make a file unreadable (exercised in CI).');
+        }
+
+        $result = $this->scanner->scan([$directory]);
+
+        self::assertSame(['Open'], array_keys($result->getClasses()));
+        self::assertSame([(string) realpath($directory . '/Closed.php') => 'The file cannot be read.'], $result->getErrors());
+    }
+
+    #[Test]
+    public function aCachedResultKeepsTheFilesItLeftOut(): void
+    {
+        $scanner = new FileScanner(maxFileSize: 10)->setCacheStrategy(new FileCacheStrategy($this->temporaryDirectory()));
+        $errors = $scanner->scan([self::fixturePath('SampleEnum.php')])->getErrors();
+
+        self::assertCount(1, $errors);
+        self::assertSame($errors, $scanner->scan([self::fixturePath('SampleEnum.php')])->getErrors());
     }
 
     #[Test]
@@ -244,7 +298,10 @@ final class FileScannerIntegrationTest extends TestCase
         $file = self::fixturePath('SampleEnum.php');
         $size = (int) filesize($file);
 
-        self::assertCount(1, new FileScanner(maxFileSize: $size)->scan([$file]));
+        $atTheLimit = new FileScanner(maxFileSize: $size)->scan([$file]);
+
+        self::assertCount(1, $atTheLimit);
+        self::assertFalse($atTheLimit->hasErrors());
         self::assertCount(0, new FileScanner(maxFileSize: $size - 1)->scan([$file]));
     }
 

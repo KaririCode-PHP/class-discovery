@@ -10,6 +10,7 @@ use KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner;
 use KaririCode\ClassDiscovery\Exception\DiscoveryException;
 use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +41,7 @@ final class DirectoryScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function maxDepthExceededThrows(): void
     {
         $root = $this->temporaryDirectory();
@@ -61,6 +63,7 @@ final class DirectoryScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function symlinksAreSkippedByDefault(): void
     {
         $root = $this->temporaryDirectory();
@@ -84,6 +87,7 @@ final class DirectoryScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function followedSymlinkToASiblingSharingThePrefixIsRejected(): void
     {
         // Regression (CWE-22): '/x/src-evil' used to pass a plain prefix check against root '/x/src'.

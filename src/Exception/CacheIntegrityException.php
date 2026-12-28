@@ -10,11 +10,28 @@ use KaririCode\Contract\Exception\Runtime;
  * A cache entry decoded to something other than a discovery result —
  * corruption or tampering. The entry is purged before this is thrown.
  *
+ * Preconditions: Use notAResult when a decoded entry is not a discovery result; the reader owns removal of the entry.
+ *
+ * Thread-safety: Construct per rejected cache entry; does not coordinate cache operations.
+ *
+ * Side effects: Construction reports an integrity error without mutating storage or interpreting payload contents.
+ *
+ * References: ADR-006; ADR-011
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — needs the setup of your application
  * use KaririCode\ClassDiscovery\Exception\CacheIntegrityException;
  *
  * throw CacheIntegrityException::tampered('scan-key', 'Invalid result type');
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\CacheIntegrityException;
+ * assert(CacheIntegrityException::notAResult('scan-key')->getCode() === CacheIntegrityException::CODE);
  * ```
  *
  * @api

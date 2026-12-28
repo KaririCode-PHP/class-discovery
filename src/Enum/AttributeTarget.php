@@ -12,10 +12,20 @@ use Attribute;
  * Backed enum: int values map to PHP's native Attribute::TARGET_* bitmask.
  * ARFA 1.3 E-003: backed enums permitted when external representation required.
  *
+ * Preconditions: Use a supported native Attribute target constant; arbitrary bitwise combinations need not be a declared enum case.
+ *
+ * Thread-safety: Enum cases are immutable and shareable.
+ *
+ * Side effects: None; the integer backing value is the PHP target identifier.
+ *
+ * References: ADR-004; Specification E-003
+ *
+ * Example:
+ *
  * ```php
  * use KaririCode\ClassDiscovery\Enum\AttributeTarget;
  *
- * AttributeTarget::from(\Attribute::TARGET_METHOD); // AttributeTarget::Method
+ * assert(AttributeTarget::from(\Attribute::TARGET_METHOD) === AttributeTarget::Method);
  * ```
  *
  * @api

@@ -11,11 +11,30 @@ use KaririCode\Contract\Exception\Runtime;
 /**
  * The discovered classes depend on each other in a cycle.
  *
+ * Preconditions: Supply detected cycles to among; each path represents a cycle discovered in the graph.
+ *
+ * Thread-safety: Each exception reports its own graph analysis.
+ *
+ * Side effects: Construction reports the cycles; does not alter graph edges.
+ *
+ * References: ADR-011; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — needs the setup of your application
  * use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
  *
  * throw CircularDependencyException::chain('App\A → App\B → App\A');
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Exception\CircularDependencyException;
+ * use KaririCode\ClassDiscovery\Core\Analyzer\DependencyCycle;
+ * $cycle = new DependencyCycle(['A', 'B', 'A']);
+ * assert(CircularDependencyException::among($cycle)->getCode() === CircularDependencyException::CODE);
  * ```
  *
  * @api

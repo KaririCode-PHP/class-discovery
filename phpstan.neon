@@ -1,6 +1,6 @@
 # kcode installs the toolchain, extensions included, into .kcode/ (ADR-010).
 includes:
-    - .kcode/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
+    - .kcode/cognitive/extension.neon
     - .kcode/vendor/phpstan/phpstan-phpunit/extension.neon
     - .kcode/vendor/phpstan/phpstan-phpunit/rules.neon
 

@@ -11,11 +11,29 @@ namespace KaririCode\ClassDiscovery\Core\Result;
  * no getters, no toArray(), no jsonSerialize(). PHP's native
  * json_encode() handles readonly public properties directly.
  *
+ * Preconditions: Use absolute file path, qualified class name and FQCN-keyed class attributes; flags describe the declaration.
+ *
+ * Thread-safety: Readonly snapshot; referenced attribute instances are only as immutable as their classes.
+ *
+ * Side effects: None; queries inspect metadata, not live reflection.
+ *
+ * References: ADR-003; ADR-008; ADR-009
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $metadata comes from your application or an earlier example
  * if ($metadata->isFinal && $metadata->implementsInterface(\Countable::class)) {
  *     // ...
  * }
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * $metadata = new ClassMetadata(name: 'App\\Order', filePath: '/app/Order.php', namespace: 'App', shortName: 'Order', isFinal: true);
+ * assert($metadata->isFinal && !$metadata->hasAttribute('Missing'));
  * ```
  *
  * @api

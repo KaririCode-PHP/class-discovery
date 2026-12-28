@@ -19,13 +19,14 @@ use Psr\Clock\ClockInterface;
 /**
  * File-based cache using PHP serialization.
  *
- * Production-grade: atomic writes (unique temp file → rename).
+ * Writes are atomic (unique temp file → rename).
  *
  * ## Security (fail closed)
  *
  * - The cache directory must be private: not a symlink, not world-writable and,
  *   where POSIX is available, owned by the current user — otherwise construction
- *   is refused. New directories are created 0700.
+ *   is refused. New directories are created 0700. A directory that its group can
+ *   write is accepted: every member of that group can then replace an entry.
  * - Cache files are unserialized with an allow-list of this package's result
  *   classes, closing the PHP object-injection vector (CWE-502). Enums are
  *   restored natively; any other object inside attribute arguments cannot be
@@ -33,12 +34,38 @@ use Psr\Clock\ClockInterface;
  * - Keys are hashed into file names, so no key can address a path outside the
  *   cache directory (CWE-22). Temp files come from tempnam() (O_EXCL, 0600).
  *
+ * Preconditions: Use an owner-controlled directory without write permission for its group; symlinks, insecure permissions and unsafe entry paths are rejected.
+ *
+ * Thread-safety: Directory access must be restricted to trusted processes; coordinate shared cache clearing with readers/writers.
+ *
+ * Side effects: Creates/reads/writes/deletes cache files; purges malformed/expired data without instantiating untrusted classes.
+ *
+ * References: ADR-006; SPEC-001; CWE-377
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
  *
  * $cache = new FileCacheStrategy('/var/cache/discovery'); // 8721 if the directory is not private
  * $scanner->setCacheStrategy($cache);
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Cache\FileCacheStrategy;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * $directory = sys_get_temp_dir() . '/discovery-example-' . bin2hex(random_bytes(8));
+ * $cache = new FileCacheStrategy($directory);
+ * try {
+ *     $cache->set('scan', new DiscoveryResult(), ttl: 60);
+ *     assert($cache->get('scan')?->count() === 0);
+ * } finally {
+ *     $cache->clear();
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api
@@ -121,18 +148,24 @@ final readonly class FileCacheStrategy implements CacheStrategy
 
     public function set(string $key, DiscoveryResultContract $result, int $ttl = 3600): void
     {
+        // Best effort: a result that cannot be stored only costs a recomputation.
+        try {
+            $data = serialize([
+                'result' => $result,
+                'expires' => $ttl > 0 ? $this->clock->now()->getTimestamp() + $ttl : 0,
+            ]);
+        } catch (\Exception) {
+            $this->delete($key); // e.g. an attribute instance that holds a closure
+
+            return;
+        }
+
         $path = $this->keyToPath($key);
         $tempPath = tempnam($this->cacheDirectory, 'kc_');
         if ($tempPath === false) {
             return;
         }
 
-        $data = serialize([
-            'result' => $result,
-            'expires' => $ttl > 0 ? $this->clock->now()->getTimestamp() + $ttl : 0,
-        ]);
-
-        // Best effort: a cache that cannot be written only costs a recomputation.
         if (file_put_contents($tempPath, $data, LOCK_EX) === false || !rename($tempPath, $path)) {
             @unlink($tempPath);
         }
@@ -197,7 +230,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
     {
         foreach ($result->getClasses() as $class) {
             foreach (self::attributesOf($class) as $attribute) {
-                if ($attribute->instance instanceof \__PHP_Incomplete_Class || self::containsIncompleteObject($attribute->arguments)) {
+                if ($attribute === null || $attribute->instance instanceof \__PHP_Incomplete_Class || self::containsIncompleteObject($attribute->arguments)) {
                     return false;
                 }
             }
@@ -207,24 +240,94 @@ final readonly class FileCacheStrategy implements CacheStrategy
     }
 
     /**
-     * @return iterable<AttributeMetadata>
+     * @return iterable<AttributeMetadata|null> Null denotes a cyclic occurrence chain.
      */
     private static function attributesOf(ClassMetadata $class): iterable
     {
         foreach ([$class, ...array_values($class->methods), ...array_values($class->properties)] as $element) {
             foreach ($element->attributes as $attribute) {
-                yield from $attribute->occurrences();
+                yield from self::attributeHistory($attribute);
             }
+        }
+    }
+
+    /** @return iterable<AttributeMetadata|null> */
+    private static function attributeHistory(AttributeMetadata $attribute): iterable
+    {
+        $seen = [];
+        for ($item = $attribute; $item !== null; $item = $item->previous) {
+            $identity = spl_object_id($item);
+            if (isset($seen[$identity])) {
+                yield null;
+
+                return;
+            }
+
+            $seen[$identity] = true;
+            yield $item;
         }
     }
 
     private static function containsIncompleteObject(mixed $value): bool
     {
-        if ($value instanceof \__PHP_Incomplete_Class) {
-            return true;
+        return $value instanceof \__PHP_Incomplete_Class
+            || (is_array($value) && self::hasUnfaithfulArray($value));
+    }
+
+    /**
+     * Explicit depth-first frames avoid the PHP stack limit. Reference IDs
+     * distinguish an active cycle from an already inspected shared array.
+     * @param array<array-key, mixed> $value
+     */
+    private static function hasUnfaithfulArray(array $value): bool
+    {
+        $frames = [[$value, null]];
+        $active = [];
+        $complete = [];
+        while ($frames !== []) {
+            [$items, $identity] = array_pop($frames);
+            if ($items === null && $identity !== null) {
+                unset($active[$identity]);
+                $complete[$identity] = true;
+                continue;
+            }
+
+            if ($identity !== null) {
+                if (isset($active[$identity])) {
+                    return true;
+                }
+                if (isset($complete[$identity])) {
+                    continue;
+                }
+
+                $active[$identity] = true;
+                $frames[] = [null, $identity];
+            }
+
+            if ($items !== null && self::queueArrayChildren($items, $frames)) {
+                return true;
+            }
         }
 
-        return is_array($value)
-            && array_any($value, static fn(mixed $item): bool => self::containsIncompleteObject($item));
+        return false;
+    }
+
+    /**
+     * @param array<array-key, mixed>                           $items
+     * @param list<array{array<array-key, mixed>|null, ?string}> $frames
+     */
+    private static function queueArrayChildren(array $items, array &$frames): bool
+    {
+        foreach (array_keys($items) as $key) {
+            if ($items[$key] instanceof \__PHP_Incomplete_Class) {
+                return true;
+            }
+            if (is_array($items[$key])) {
+                $identity = \ReflectionReference::fromArrayElement($items, $key)?->getId();
+                $frames[] = [$items[$key], $identity];
+            }
+        }
+
+        return false;
     }
 }

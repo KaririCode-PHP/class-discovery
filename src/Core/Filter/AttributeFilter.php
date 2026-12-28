@@ -12,12 +12,34 @@ use KaririCode\ClassDiscovery\Core\Scanner\ImportTable;
  *
  * Checks class-level, method-level, and property-level attributes.
  *
+ * Preconditions: Supply requested attribute FQCNs; presence on class, methods or properties is sufficient.
+ *
+ * Thread-safety: Readonly predicate is safe to share.
+ *
+ * Side effects: None; examines source hints and metadata, never constructs an attribute.
+ *
+ * References: ADR-013; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
  *
  * // accepted when the class, a method or a property carries either attribute
  * $scanner->addFilter(new AttributeFilter(Route::class, Command::class));
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * use KaririCode\ClassDiscovery\Core\Result\AttributeMetadata;
+ * use KaririCode\ClassDiscovery\Enum\AttributeTarget;
+ * $attribute = new AttributeMetadata('App\\Tagged', AttributeTarget::Class_);
+ * $metadata = new ClassMetadata(name: 'App\\Order', filePath: '/app/Order.php', namespace: 'App', shortName: 'Order', attributes: ['App\\Tagged' => $attribute]);
+ * assert(new AttributeFilter('App\\Tagged')->accept($metadata));
  * ```
  *
  * @api

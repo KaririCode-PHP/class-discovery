@@ -16,11 +16,34 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult;
  *
  * Optional dependency: kariricode/cache
  *
+ * Preconditions: Pass a PSR-16-compatible cache and a prefix reserved for discovery keys.
+ *
+ * Thread-safety: Depends on the injected cache implementation; concurrent clear and updates require application coordination.
+ *
+ * Side effects: Reads and writes prefixed entries; clear delegates to the backing cache and can affect its whole namespace.
+ *
+ * References: ADR-006; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $scanner comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Integration\CacheBridge;
  *
  * $scanner->setCacheStrategy(new CacheBridge($psr16Cache, 'app_discovery_'));
+ * ```
+ *
+ * Executable demonstration using the repository in-memory test adapter:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Integration\CacheBridge;
+ * use KaririCode\ClassDiscovery\Tests\Support\InMemorySimpleCache;
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ *
+ * $backing = new InMemorySimpleCache();
+ * $bridge = new CacheBridge($backing, 'discovery_');
+ * $bridge->set('scan', new DiscoveryResult(), ttl: 60);
+ * assert($backing->has('discovery_scan') && $bridge->get('scan')?->count() === 0);
  * ```
  *
  * @api

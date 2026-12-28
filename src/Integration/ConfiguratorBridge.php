@@ -33,7 +33,19 @@ use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
  * | cache.dir       | string                | <sys temp>/kariricode_discovery_<uid>    |
  *
  * Integers accept numeric strings and booleans accept "true"/"false"/"1"/"0",
- * so values read from the environment work unchanged.
+ * so values read from the environment work unchanged. Only absent options
+ * take their defaults; an explicitly supplied null is rejected, including
+ * an invalid cache directory when the cache is disabled.
+ *
+ * Preconditions: Options use documented types and names; invalid options are rejected instead of coerced.
+ *
+ * Thread-safety: Static factory methods hold no shared state; the returned scanner and cache have their own lifetimes.
+ *
+ * Side effects: Constructs scanner/cache; a file cache may create or inspect its directory.
+ *
+ * References: SPEC-001 §9; ADR-005; ADR-006
+ *
+ * Example:
  *
  * ```php
  * // illustrative — writes its cache under /var/cache/discovery
@@ -43,6 +55,14 @@ use KaririCode\ClassDiscovery\Exception\InvalidConfigurationException;
  *     'max_files' => 5000,
  *     'cache' => ['dir' => '/var/cache/discovery'],
  * ]); // InvalidConfigurationException (8740) on a wrong type
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Integration\ConfiguratorBridge;
+ * $scanner = ConfiguratorBridge::createScanner(['cache' => ['enabled' => false]]);
+ * assert($scanner->scan([])->count() === 0);
  * ```
  *
  * @api
@@ -57,6 +77,7 @@ final readonly class ConfiguratorBridge
     public static function createScanner(array $config = []): AttributeScannerContract
     {
         $cacheConfig = self::section($config, 'cache');
+        $cacheDirectory = self::optionalString($cacheConfig, 'dir');
 
         $scanner = new AttributeScanner(
             maxFileSize: self::int(config: $config, key: 'max_file_size', default: FileScanner::MAX_FILE_SIZE),
@@ -64,7 +85,7 @@ final readonly class ConfiguratorBridge
         );
 
         if (self::bool(config: $cacheConfig, key: 'enabled', default: true)) {
-            $scanner->setCacheStrategy(self::createCacheStrategy($cacheConfig));
+            $scanner->setCacheStrategy(self::cacheAt($cacheDirectory));
         }
 
         return $scanner;
@@ -82,11 +103,14 @@ final readonly class ConfiguratorBridge
      */
     public static function createCacheStrategy(array $cacheConfig = []): CacheStrategy
     {
-        $dir = self::optionalString($cacheConfig, 'dir') ?? self::defaultCacheDirectory();
+        return self::cacheAt(self::optionalString($cacheConfig, 'dir'));
+    }
 
+    private static function cacheAt(?string $directory): CacheStrategy
+    {
         return new ChainCacheStrategy(
             new MemoryCacheStrategy(),
-            new FileCacheStrategy($dir),
+            new FileCacheStrategy($directory ?? self::defaultCacheDirectory()),
         );
     }
 
@@ -104,7 +128,7 @@ final readonly class ConfiguratorBridge
      */
     private static function section(array $config, string $key): array
     {
-        return self::arrayValue($key, $config[$key] ?? []);
+        return self::arrayValue($key, self::configured(config: $config, key: $key, default: []));
     }
 
     /**
@@ -137,7 +161,7 @@ final readonly class ConfiguratorBridge
      */
     private static function int(array $config, string $key, int $default): int
     {
-        return self::intValue($key, $config[$key] ?? $default);
+        return self::intValue($key, self::configured(config: $config, key: $key, default: $default));
     }
 
     private static function intValue(string $key, mixed $value): int
@@ -155,13 +179,13 @@ final readonly class ConfiguratorBridge
      */
     private static function bool(array $config, string $key, bool $default): bool
     {
-        return self::boolValue($key, $config[$key] ?? $default);
+        return self::boolValue($key, self::configured(config: $config, key: $key, default: $default));
     }
 
     private static function boolValue(string $key, mixed $value): bool
     {
         $bool = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
-        if ($bool === null) {
+        if ($value === null || $bool === null) {
             throw InvalidConfigurationException::notABoolean($key);
         }
 
@@ -173,15 +197,23 @@ final readonly class ConfiguratorBridge
      */
     private static function optionalString(array $config, string $key): ?string
     {
-        return self::optionalStringValue($key, $config[$key] ?? null);
-    }
+        if (!array_key_exists($key, $config)) {
+            return null;
+        }
 
-    private static function optionalStringValue(string $key, mixed $value): ?string
-    {
-        if ($value !== null && !is_string($value)) {
+        $value = $config[$key];
+        if (!is_string($value)) {
             throw InvalidConfigurationException::notAString($key);
         }
 
         return $value;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private static function configured(array $config, string $key, mixed $default): mixed
+    {
+        return array_key_exists($key, $config) ? $config[$key] : $default;
     }
 }

@@ -9,11 +9,29 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
 /**
  * Immutable metadata snapshot of a discovered property.
  *
+ * Preconditions: Use the declaration name, visibility and type syntax; attribute map keys are FQCNs.
+ *
+ * Thread-safety: Readonly snapshot; any attribute instance referenced inside metadata keeps its own mutability.
+ *
+ * Side effects: None; attribute queries read the supplied map.
+ *
+ * References: ADR-003; ADR-008
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $metadata comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Enum\Visibility;
  *
  * $metadata->properties['id']->visibility === Visibility::Private;
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Result\PropertyMetadata;
+ * $property = new PropertyMetadata(name: 'id', type: 'int', isReadonly: true);
+ * assert($property->isReadonly && $property->type === 'int');
  * ```
  *
  * @api

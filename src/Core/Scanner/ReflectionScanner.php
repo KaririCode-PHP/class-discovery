@@ -17,7 +17,8 @@ use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 
 /**
- * Reflection-based scanner for runtime class introspection.
+ * Reads what only loaded classes can tell: attribute values, declared types
+ * and inherited interfaces.
  *
  * Unlike FileScanner, this scanner requires classes to be loaded
  * (via autoloader). It provides richer metadata including resolved
@@ -33,16 +34,36 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  *
  * Autoloading *executes* the scanned files. Point this scanner at trusted code
  * only. A class whose loading fails (missing parent, parse error, fatal in file
- * scope) is reported through DiscoveryResult::getErrors() instead of aborting
- * the scan.
+ * scope) or that the autoloader does not find is reported through
+ * DiscoveryResult::getErrors() under its name, and a file that the inventory
+ * leaves out under its path, instead of aborting the scan. An \Exception thrown
+ * while a class loads, or by a filter, does abort it.
+ *
+ * Preconditions: Scan only trusted, autoloadable code; reflection can execute file scope and attribute constructors.
+ *
+ * Thread-safety: Configure filters/cache before sharing; concurrent use depends on autoloading and cache safety.
+ *
+ * Side effects: May autoload classes, instantiate attributes and read/write the configured cache; reports loading failures.
+ *
+ * References: ADR-001; ADR-005; SPEC-001
+ *
+ * Example:
  *
  * ```php
  * use KaririCode\ClassDiscovery\Core\Scanner\ReflectionScanner;
  *
- * $meta = new ReflectionScanner()
- *     ->scan(['src/'])
- *     ->getClass(HomeController::class);
- * $meta?->methods['index']->getAttribute(Route::class)?->arguments; // resolved values
+ * $directory = sys_get_temp_dir() . '/reflection-scan-' . bin2hex(random_bytes(8));
+ * mkdir($directory, 0700);
+ * $file = $directory . '/ExampleAttribute.php';
+ * try {
+ *     file_put_contents($file, '<?php namespace Example; #[\\Attribute(\\Attribute::TARGET_CLASS)] final class ExampleAttribute {}');
+ *     require $file; // only the trusted fixture created above
+ *     $meta = new ReflectionScanner()->scan([$file])->getClass('Example\\ExampleAttribute');
+ *     assert($meta?->getAttribute(Attribute::class)?->arguments === [Attribute::TARGET_CLASS]);
+ * } finally {
+ *     unlink($file);
+ *     rmdir($directory);
+ * }
  * ```
  *
  * @api
@@ -63,11 +84,10 @@ final class ReflectionScanner implements ScannerContract
 
         $startTime = hrtime(true);
         $classes = [];
-        $errors = [];
+        $inventory = new FileScanner(members: false)->scan($paths);
+        $errors = $inventory->getErrors();
 
-        $declared = new FileScanner(members: false)->scan($paths)->getClasses();
-
-        foreach (array_keys($declared) as $fqcn) {
+        foreach (array_keys($inventory->getClasses()) as $fqcn) {
             try {
                 $metadata = $this->reflect($fqcn);
             } catch (\ReflectionException|\Error $e) {
@@ -76,7 +96,9 @@ final class ReflectionScanner implements ScannerContract
                 continue;
             }
 
-            if ($metadata !== null && $this->passesFilters($metadata)) {
+            if ($metadata === null) {
+                $errors[$fqcn] = 'The autoloader does not find this type.';
+            } elseif ($this->passesFilters($metadata)) {
                 $classes[$fqcn] = $metadata;
             }
         }

@@ -13,11 +13,31 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContrac
  * All mutation operations return new instances. Thread-safe by design.
  * ARFA 1.3 P1: Immutable State Transformation.
  *
+ * Preconditions: Key classes by FQCN and errors by file path; scan duration is in seconds.
+ *
+ * Thread-safety: Readonly container; sharing nested attribute instances requires their own safety guarantees.
+ *
+ * Side effects: filter and merge return new snapshots; merge prefers the later result for duplicate string keys.
+ *
+ * References: ADR-003; SPEC-001
+ *
+ * Example:
+ *
  * ```php
  * // illustrative — $result comes from your application or an earlier example
  * use KaririCode\ClassDiscovery\Core\Filter\StructuralFilter;
  *
  * $finalOnly = $result->filter(new StructuralFilter(isFinal: true)); // $result is unchanged
+ * ```
+ *
+ * The following example runs without application infrastructure:
+ *
+ * ```php
+ * use KaririCode\ClassDiscovery\Core\Result\DiscoveryResult;
+ * use KaririCode\ClassDiscovery\Core\Result\ClassMetadata;
+ * $metadata = new ClassMetadata(name: 'App\\Order', filePath: '/app/Order.php', namespace: 'App', shortName: 'Order');
+ * $result = new DiscoveryResult(classes: ['App\\Order' => $metadata]);
+ * assert($result->count() === 1 && $result->getClass('App\\Order') === $metadata);
  * ```
  *
  * @api
@@ -26,7 +46,7 @@ final readonly class DiscoveryResult implements DiscoveryResultContract
 {
     /**
      * @param array<string, ClassMetadata> $classes Keyed by FQCN
-     * @param array<string, string>        $errors  Keyed by file path
+     * @param array<string, string>        $errors  Keyed by file path or FQCN
      * @param float                        $scanDuration Scan time in seconds
      */
     public function __construct(
