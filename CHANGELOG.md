@@ -5,10 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [3.4.0] - Unreleased
 
-### Documentation
-
-- The README opens with what the package is for, its use cases and its feature
-  families (Specification 4.11.0 §17.2, E-101).
+Two things change for code that works with 3.3 (README, *Upgrading*): a discovery
+option set to `null` is refused (8740), and `getErrors()` has entries for files
+and classes that 3.3 left out in silence, so code that refuses a result with
+errors now refuses such a scan.
 
 ### Fixed
 
@@ -47,6 +47,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Keep the original performance reference, benchmark workloads, PHP modes and
   one-percent tolerance. The cache-integrity changes are measured against
   that unchanged methodology; no new performance baseline is introduced.
+
+### Documentation
+
+- README, *Limits*, states that the file cache accepts a directory that its group
+  can write, and that an unreadable directory stops every scanner but
+  `DirectoryScanner` with PHP's `UnexpectedValueException`.
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
 
 ## [3.3.0] - 2026-12-22
 

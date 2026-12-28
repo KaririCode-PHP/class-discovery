@@ -443,7 +443,7 @@ declared one.
 
 - A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and named in `getErrors()`.
 - Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result and named in `getErrors()`.
-- `DirectoryScanner` skips a directory that it cannot read, without an entry in `getErrors()`.
+- `DirectoryScanner` skips a directory that it cannot read, without an entry in `getErrors()`. The other scanners stop there with PHP's `UnexpectedValueException`, which is not a `DiscoveryException`.
 - In reflection mode, a filter that throws, or an exception thrown while a class loads, stops the scan; only a PHP `Error` is collected.
 - `clearCache()` with `CacheBridge` calls `clear()` of the PSR-16 cache, which empties all of it, not only the discovery entries: give discovery a cache or a namespace of its own.
 - The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
@@ -517,7 +517,7 @@ A file or a class that a scan leaves out does not stop it. `getErrors()` maps ea
 |---|---|---|
 | A file over the size limit, or one that cannot be read | file path | token and reflection |
 | A file whose class made a filter throw | file path | token |
-| A class that raises a PHP `Error` while it loads, or that the autoloader does not find | class name | reflection |
+| A class that raises a PHP `Error` while it loads, or that the autoloader does not find, even when a filter would have excluded it | class name | reflection |
 
 ```php
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
@@ -531,7 +531,7 @@ assert(array_values($result->getErrors()) === ['File size 26 exceeds the limit o
 unlink($file);
 ```
 
-A scan that cannot go on throws. Every failure extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
+A scan that cannot go on throws. Every failure of this package extends the abstract `DiscoveryException` and implements one family of kariricode/contract (`NotFound`, `Configuration`, `Runtime`), so an HTTP edge maps it without knowing this package. Codes live in the block 8700–8799:
 
 ```php
 // illustrative — $scanner comes from your application or an earlier example
@@ -569,7 +569,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | Metric | Value |
 |---|---|
 | PHP source files | 49 |
-| Source lines (`wc -l`) | 5,537 |
+| Source lines (`wc -l`) | 5,536 |
 | Runtime dependencies | 2, interfaces only (kariricode/contract, psr/clock) |
 | Filter types | 5 (Attribute, Interface, Namespace, Structural, Composite) |
 | Scanner strategies | 4 (File, Attribute, Directory, Reflection) |
