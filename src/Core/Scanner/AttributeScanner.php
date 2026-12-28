@@ -11,7 +11,8 @@ use KaririCode\ClassDiscovery\Contract\DiscoveryResult as DiscoveryResultContrac
 use KaririCode\ClassDiscovery\Core\Filter\AttributeFilter;
 
 /**
- * PHP 8+ attribute-specialized scanner.
+ * Finds the classes that carry an attribute, on the class or on a member,
+ * without loading them.
  *
  * Composes FileScanner (ADR-005). Filters registered with addFilter() persist
  * across calls; the attribute filter of scanForAttribute()/scanForAttributes()

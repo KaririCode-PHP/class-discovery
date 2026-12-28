@@ -17,7 +17,8 @@ use KaririCode\ClassDiscovery\Enum\AttributeTarget;
 use KaririCode\ClassDiscovery\Enum\Visibility;
 
 /**
- * Reflection-based scanner for runtime class introspection.
+ * Reads what only loaded classes can tell: attribute values, declared types
+ * and inherited interfaces.
  *
  * Unlike FileScanner, this scanner requires classes to be loaded
  * (via autoloader). It provides richer metadata including resolved
@@ -34,7 +35,8 @@ use KaririCode\ClassDiscovery\Enum\Visibility;
  * Autoloading *executes* the scanned files. Point this scanner at trusted code
  * only. A class whose loading fails (missing parent, parse error, fatal in file
  * scope) is reported through DiscoveryResult::getErrors() instead of aborting
- * the scan.
+ * the scan. An \Exception thrown while a class loads, or by a filter, does
+ * abort it.
  *
  * Preconditions: Scan only trusted, autoloadable code; reflection can execute file scope and attribute constructors.
  *

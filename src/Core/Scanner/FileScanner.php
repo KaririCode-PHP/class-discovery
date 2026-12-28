@@ -16,7 +16,8 @@ use KaririCode\ClassDiscovery\Exception\PathNotFoundException;
 use KaririCode\ClassDiscovery\Exception\ScanLimitExceededException;
 
 /**
- * Token-based PHP file scanner.
+ * Lists the classes, interfaces, traits and enums that PHP files declare,
+ * without loading them.
  *
  * Tokenizes with PhpToken::tokenize() — the object form of token_get_all() —
  * and never loads or executes the scanned code. This is the core engine composed
@@ -91,7 +92,7 @@ final class FileScanner implements ScannerContract
      * @param int  $maxFileSize Maximum file size in bytes to parse (default 10MB)
      * @param int  $maxFiles    Maximum number of files per scan (default 10,000)
      * @param bool $members     Whether to read the body of each type. False leaves `methods`,
-     *                          `properties` and `traits` empty and takes about a quarter of the time
+     *                          `properties` and `traits` empty and takes less time (SPEC-001 §4)
      */
     public function __construct(
         private readonly int $maxFileSize = self::MAX_FILE_SIZE,

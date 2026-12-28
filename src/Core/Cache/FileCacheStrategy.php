@@ -19,7 +19,7 @@ use Psr\Clock\ClockInterface;
 /**
  * File-based cache using PHP serialization.
  *
- * Production-grade: atomic writes (unique temp file → rename).
+ * Writes are atomic (unique temp file → rename).
  *
  * ## Security (fail closed)
  *

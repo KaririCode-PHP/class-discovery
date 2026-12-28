@@ -84,9 +84,9 @@ application's work. KaririCode packages that act on the result are listed in
   interface; by namespace; by modifier or kind of type. Combine them with AND or
   OR, or write your own with one method.
 - **[Results](docs/adr/ADR-003-immutable-discovery-results.md).** Countable and
-  iterable; filtering or merging returns a new result. A class that fails
-  to load in reflection mode, or a filter that throws, is reported in the errors
-  of the result and does not stop the scan.
+  iterable; filtering or merging returns a new result. The errors of the result
+  name the files on which a filter threw, in token mode, and the classes that
+  raised a PHP `Error` while loading, in reflection mode; the scan goes on.
 - **[Dependency analysis](#refactoring-guard--detect-circular-dependencies).** A
   graph from parents, interfaces, traits and constructor types, and its cycles,
   as a list or as an exception that fails a build. The constructor types need a
@@ -95,9 +95,9 @@ application's work. KaririCode packages that act on the result are listed in
   live and an optional PSR-20 clock. `CacheBridge` accepts any PSR-16 cache, for
   example [kariricode/cache](https://github.com/KaririCode-PHP/cache).
 - **[Bounded scans](docs/spec/SPEC-001-component-specification.md).** Limits for
-  file size, number of files and depth. Symbolic links are skipped by
-  `DirectoryScanner` unless you allow them, and a link that leaves the scanned
-  root is refused.
+  file size, number of files and depth. `DirectoryScanner` skips symbolic links
+  unless you allow them, and then refuses a link that leaves the scanned root;
+  the other scanners read a linked file wherever it points.
 - **[Container and configuration](#container-registration).** A service provider
   for any container of the KaririCode contract, and `ConfiguratorBridge`, which
   builds a cached scanner from an array of options, such as a section of
@@ -443,6 +443,8 @@ declared one.
 
 - A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and not reported.
 - Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result without an error.
+- In reflection mode, a filter that throws, or an exception thrown while a class loads, stops the scan; only a PHP `Error` is collected.
+- `clearCache()` with `CacheBridge` calls `clear()` of the PSR-16 cache, which empties all of it, not only the discovery entries: give discovery a cache or a namespace of its own.
 - The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
 - `FileScanner` reads tokens and never loads code, so it cannot resolve what only runtime knows; `ReflectionScanner` loads and runs every scanned file, so do not point it at code with missing dependencies or side effects ([ADR-001](docs/adr/ADR-001-token-based-scanning.md)).
 - Results are built once and are immutable: a scan cannot be extended incrementally ([ADR-003](docs/adr/ADR-003-immutable-discovery-results.md)).
@@ -454,7 +456,7 @@ declared one.
 
 ### Component layout
 
-```
+```text
 src/
 ├── Contract/      7 interfaces (ISP-compliant)
 ├── Core/
