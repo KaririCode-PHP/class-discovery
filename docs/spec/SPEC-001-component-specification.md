@@ -1,6 +1,6 @@
 # SPEC-001: KaririCode\ClassDiscovery Component Specification
 
-**Version:** 3.3.0
+**Version:** 3.4.0
 **Status:** Active
 **Date:** 2026-02-28
 **Authors:** Walmir Silva <walmir.silva@kariricode.org>
@@ -145,7 +145,7 @@ The metadata maps attributes by name, so a repeated attribute has one entry, the
 | Symlink escape (CWE-22) | Separator-aware containment, fail closed | Followed links must resolve to the root or below `root/`; `/app/src-evil` is outside `/app/src` → 8702 |
 | Resource exhaustion | Bounded work | `maxFileSize` (10 MB, inclusive), `maxFiles` (10k, inclusive), `maxDepth` (10, min 1) |
 | Cache object injection (CWE-502) | `unserialize()` allow-list | Only result classes are restored; foreign objects never instantiate → purge + 8720. An entry whose attribute `instance` (or an object inside its arguments) would come back incomplete is a miss, never served |
-| Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()` |
+| Cache tampering / shared temp (CWE-377) | Private directory, fail closed | Refuses symlinked, group-writable, world-writable or foreign-owned directories (8721) or uncreatable ones (8722); creates 0700; temp files via `tempnam()` |
 | Cache key traversal | Hashed file names | `discovery_<xxh128(key)>.cache` — no key reaches outside the directory |
 | Cache cross-talk | Configuration-sensitive keys | `ScanCacheKey`: scanner + realpath'd paths + each filter's serialized state |
 | Misconfiguration | Fail fast | Wrong option types raise 8740 instead of being coerced to 0/false |
@@ -163,7 +163,7 @@ Block allocated in the ecosystem registry: **8700–8799** (`extra.kariricode.er
 | 8710 | `ScanLimitExceededException::depth()` | Configuration (Runtime until 4.0.0) | Directory nesting exceeds the limit; `$reached`, `$limit` |
 | 8711 | `ScanLimitExceededException::files()` | Configuration (Runtime until 4.0.0) | File count exceeds the limit; `$reached`, `$limit` |
 | 8720 | `CacheIntegrityException::notAResult()` | Runtime | Cache entry decoded to a foreign type (purged first); `$key` |
-| 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, unreadable, world-writable or foreign-owned; `$directory` |
+| 8721 | `InsecureCacheDirectoryException::symbolicLink()`, `::permissionsUnreadable()`, `::worldWritable()`, `::groupWritable()`, `::ownedByAnotherUser()` | Configuration | Cache directory is a symlink, has unreadable permissions, is writable by its group or by every user, or is foreign-owned; `$directory` |
 | 8722 | `InsecureCacheDirectoryException::uncreatable()` | Configuration | Cache directory cannot be created; `$directory` |
 | 8730 | `CircularDependencyException::among()` | Configuration (Runtime until 4.0.0) | Circular dependency in the class graph; `$cycles` |
 | 8740 | `InvalidConfigurationException::notAnArray()`, `::notAnInteger()`, `::notABoolean()`, `::notAString()`, `::notADependencyAnalyzer()` | Configuration | Option, or container entry, of the wrong type; `$option` |
