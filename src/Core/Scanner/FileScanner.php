@@ -115,7 +115,7 @@ final class FileScanner implements ScannerContract
         $errors = [];
         $fileCount = 0;
 
-        foreach ($this->collectPhpFiles($paths) as $filePath) {
+        foreach ($this->collectPhpFiles($paths, $errors) as $filePath) {
             if (++$fileCount > $this->maxFiles) {
                 throw ScanLimitExceededException::files($fileCount, $this->maxFiles);
             }
@@ -325,9 +325,11 @@ final class FileScanner implements ScannerContract
     /**
      * @param array<string> $paths
      *
+     * @param array<string, string> $errors
+     *
      * @return \Generator<int, string>
      */
-    private function collectPhpFiles(array $paths): \Generator
+    private function collectPhpFiles(array $paths, array &$errors): \Generator
     {
         foreach ($paths as $path) {
             $realPath = realpath($path);
@@ -343,28 +345,29 @@ final class FileScanner implements ScannerContract
                 continue;
             }
 
-            yield from $this->phpFilesUnder($realPath);
+            yield from $this->phpFilesUnder($realPath, $errors);
         }
     }
 
     /**
+     * @param array<string, string> $errors
+     *
      * @return \Generator<int, string>
      */
-    private function phpFilesUnder(string $directory): \Generator
+    private function phpFilesUnder(string $directory, array &$errors): \Generator
     {
-        if (!is_dir($directory)) {
+        if (!is_readable($directory)) {
+            $errors[$directory] = 'Directory is not readable.';
             return;
         }
-
-        /** @var iterable<string> $paths CURRENT_AS_PATHNAME gives strings, where the stub says mixed (E-077) */
-        $paths = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME),
-        );
-
-        foreach ($paths as $path) {
-            $realPath = str_ends_with($path, '.php') && is_file($path) ? realpath($path) : false;
-            if ($realPath !== false) {
-                yield $realPath;
+        /** @var iterable<\SplFileInfo> $entries Default CURRENT_AS_FILEINFO mode. */
+        $entries = new \FilesystemIterator($directory);
+        foreach ($entries as $entry) {
+            $path = $entry->getPathname();
+            if ($entry->isDir() && !$entry->isLink()) {
+                yield from $this->phpFilesUnder($path, $errors);
+            } elseif (str_ends_with($path, '.php') && $entry->isFile() && false !== ($real = $entry->getRealPath())) {
+                yield $real;
             }
         }
     }

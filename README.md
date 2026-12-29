@@ -443,7 +443,7 @@ declared one.
 
 - A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and named in `getErrors()`.
 - Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result and named in `getErrors()`.
-- `DirectoryScanner` skips a directory that it cannot read, without an entry in `getErrors()`. The other scanners stop there with PHP's `UnexpectedValueException`, which is not a `DiscoveryException`.
+- All scanners report unreadable directories in `getErrors()` and continue with readable siblings.
 - In reflection mode, a filter that throws, or an exception thrown while a class loads, stops the scan; only a PHP `Error` is collected.
 - `clearCache()` with `CacheBridge` calls `clear()` of the PSR-16 cache, which empties all of it, not only the discovery entries: give discovery a cache or a namespace of its own.
 - The cache does not notice a changed file: clear it at each deploy, or use only the memory cache in development ([ADR-006](docs/adr/ADR-006-multi-tier-cache-strategy.md)).
@@ -518,7 +518,8 @@ A file or a class that a scan leaves out does not stop it. `getErrors()` maps ea
 |---|---|---|
 | A file over the size limit, or one that cannot be read | file path | token and reflection |
 | A file whose class made a filter throw | file path | token |
-| A class that raises a PHP `Error` while it loads, or that the autoloader does not find, even when a filter would have excluded it | class name | reflection |
+| An unreadable directory | directory path | all |
+| A class that passes direct namespace filters but raises a PHP `Error` while loading or cannot be autoloaded | class name | reflection |
 
 ```php
 use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
