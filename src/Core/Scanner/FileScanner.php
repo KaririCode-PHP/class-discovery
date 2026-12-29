@@ -356,32 +356,14 @@ final class FileScanner implements ScannerContract
      */
     private function phpFilesUnder(string $directory, array &$errors): \Generator
     {
-        $entries = is_readable($directory) ? opendir($directory) : false;
-        if ($entries === false) {
+        if (!is_readable($directory)) {
             $errors[$directory] = 'Directory is not readable.';
             return;
         }
-        try {
-            yield from $this->readDirectory(entries: $entries, directory: $directory, errors: $errors);
-        } finally {
-            closedir($entries);
-        }
-    }
-
-    /**
-     * @param resource $entries
-     * @param array<string, string> $errors
-     *
-     * @return \Generator<int, string>
-     */
-    private function readDirectory(mixed $entries, string $directory, array &$errors): \Generator
-    {
-        while (($name = readdir($entries)) !== false) {
-            if ($name === '.' || $name === '..') {
-                continue;
-            }
-            $path = $directory . DIRECTORY_SEPARATOR . $name;
-            if (str_ends_with($name, '.php') && is_file($path)) {
+        /** @var iterable<string> $paths CURRENT_AS_PATHNAME gives strings, where the stub says mixed (E-077) */
+        $paths = new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME);
+        foreach ($paths as $path) {
+            if (str_ends_with($path, '.php') && is_file($path)) {
                 $real = realpath($path);
                 if ($real !== false) {
                     yield $real;
