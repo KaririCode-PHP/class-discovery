@@ -356,18 +356,38 @@ final class FileScanner implements ScannerContract
      */
     private function phpFilesUnder(string $directory, array &$errors): \Generator
     {
-        if (!is_readable($directory)) {
+        $entries = is_readable($directory) ? opendir($directory) : false;
+        if ($entries === false) {
             $errors[$directory] = 'Directory is not readable.';
             return;
         }
-        /** @var iterable<\SplFileInfo> $entries Default CURRENT_AS_FILEINFO mode. */
-        $entries = new \FilesystemIterator($directory);
-        foreach ($entries as $entry) {
-            $path = $entry->getPathname();
-            if ($entry->isDir() && !$entry->isLink()) {
+        try {
+            yield from $this->readDirectory(entries: $entries, directory: $directory, errors: $errors);
+        } finally {
+            closedir($entries);
+        }
+    }
+
+    /**
+     * @param resource $entries
+     * @param array<string, string> $errors
+     *
+     * @return \Generator<int, string>
+     */
+    private function readDirectory(mixed $entries, string $directory, array &$errors): \Generator
+    {
+        while (($name = readdir($entries)) !== false) {
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            $path = $directory . DIRECTORY_SEPARATOR . $name;
+            if (str_ends_with($name, '.php') && is_file($path)) {
+                $real = realpath($path);
+                if ($real !== false) {
+                    yield $real;
+                }
+            } elseif (is_dir($path) && !is_link($path)) {
                 yield from $this->phpFilesUnder($path, $errors);
-            } elseif (str_ends_with($path, '.php') && $entry->isFile() && false !== ($real = $entry->getRealPath())) {
-                yield $real;
             }
         }
     }
