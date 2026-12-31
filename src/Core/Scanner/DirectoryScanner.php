@@ -66,14 +66,15 @@ final class DirectoryScanner implements DirectoryScannerContract
     public function scan(array $paths): DiscoveryResultContract
     {
         $filePaths = [];
+        $errors = [];
         foreach ($paths as $path) {
-            foreach ($this->collect($path) as $filePath) {
+            foreach ($this->collect($path, $errors) as $filePath) {
                 $filePaths[] = $filePath;
             }
         }
 
         if ($filePaths === []) {
-            return new DiscoveryResult();
+            return new DiscoveryResult(errors: $errors);
         }
 
         $engine = new FileScanner();
@@ -85,7 +86,8 @@ final class DirectoryScanner implements DirectoryScannerContract
             $engine->setCacheStrategy($this->cache);
         }
 
-        return $engine->scan($filePaths);
+        $result = $engine->scan($filePaths);
+        return $errors === [] ? $result : $result->merge(new DiscoveryResult(errors: $errors));
     }
 
     public function addFilter(ClassFilter $filter): self
@@ -129,11 +131,12 @@ final class DirectoryScanner implements DirectoryScannerContract
     }
 
     /**
+     * @param array<string, string> $errors
      * @return list<string>
      *
      * @throws PathNotFoundException
      */
-    private function collect(string $path): array
+    private function collect(string $path, array &$errors): array
     {
         $realPath = realpath($path);
         if ($realPath === false) {
@@ -141,18 +144,19 @@ final class DirectoryScanner implements DirectoryScannerContract
         }
 
         if (is_dir($realPath)) {
-            return $this->collectFromDirectory(directory: $realPath, root: $realPath, depth: 0);
+            return $this->collectFromDirectory(directory: $realPath, root: $realPath, depth: 0, errors: $errors);
         }
 
         return is_file($realPath) && $this->matchesPattern($realPath) ? [$realPath] : [];
     }
 
     /**
+     * @param array<string, string> $errors
      * @return list<string>
      *
      * @throws ScanLimitExceededException|SymlinkEscapeException
      */
-    private function collectFromDirectory(string $directory, string $root, int $depth): array
+    private function collectFromDirectory(string $directory, string $root, int $depth, array &$errors): array
     {
         if ($depth > $this->maxDepth) {
             throw ScanLimitExceededException::depth($depth, $this->maxDepth);
@@ -160,6 +164,7 @@ final class DirectoryScanner implements DirectoryScannerContract
 
         $entries = is_readable($directory) ? scandir($directory) : false;
         if ($entries === false) {
+            $errors[$directory] = 'Directory is not readable.';
             return [];
         }
 
@@ -172,7 +177,7 @@ final class DirectoryScanner implements DirectoryScannerContract
             }
 
             if (is_dir($path)) {
-                foreach ($this->collectFromDirectory(directory: $path, root: $root, depth: $depth + 1) as $file) {
+                foreach ($this->collectFromDirectory(directory: $path, root: $root, depth: $depth + 1, errors: $errors) as $file) {
                     $files[] = $file;
                 }
             } elseif (is_file($path) && $this->matchesPattern($path)) {

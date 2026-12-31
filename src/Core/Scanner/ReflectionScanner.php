@@ -84,7 +84,13 @@ final class ReflectionScanner implements ScannerContract
 
         $startTime = hrtime(true);
         $classes = [];
-        $inventory = new FileScanner(members: false)->scan($paths);
+        $files = new FileScanner(members: false);
+        foreach ($this->filters as $filter) {
+            if ($filter instanceof \KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter) {
+                $files->addFilter($filter);
+            }
+        }
+        $inventory = $files->scan($paths);
         $errors = $inventory->getErrors();
 
         foreach (array_keys($inventory->getClasses()) as $fqcn) {

@@ -37,6 +37,33 @@ final class ReflectionScannerIntegrationTest extends TestCase
     }
 
     #[Test]
+    public function reviewIgnoresExcludedUnloadedClasses(): void
+    {
+        $dir = $this->temporaryDirectory();
+        file_put_contents($dir . '/Skip.php', '<?php namespace Outside; class Skip {}');
+        $this->scanner->addFilter(new \KaririCode\ClassDiscovery\Core\Filter\NamespaceFilter('Inside'));
+        self::assertSame([], $this->scanner->scan([$dir])->getErrors());
+    }
+
+    #[Test]
+    public function reviewReportsUnreadableDirectories(): void
+    {
+        $dir = $this->temporaryDirectory();
+        $blocked = $dir . '/blocked';
+        mkdir($blocked, 0o000);
+        try {
+            if (is_readable($blocked)) {
+                self::markTestSkipped('Requires an unprivileged account');
+            }
+            foreach ([new FileScanner(), new ReflectionScanner(), new \KaririCode\ClassDiscovery\Core\Scanner\AttributeScanner(), new \KaririCode\ClassDiscovery\Core\Scanner\DirectoryScanner()] as $scanner) {
+                self::assertArrayHasKey($blocked, $scanner->scan([$dir])->getErrors());
+            }
+        } finally {
+            chmod($blocked, 0o700);
+        }
+    }
+
+    #[Test]
     public function everyFixtureIsReflectedIncludingTraits(): void
     {
         $result = $this->scanner->scan([self::fixturePath()]);

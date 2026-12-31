@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Fixed
+
+- Report unreadable directories and filter namespaces before loading.
+
 ## [3.4.0] - 2026-12-28
 
 Two things change for code that works with 3.3 (README, *Upgrading*): a discovery
