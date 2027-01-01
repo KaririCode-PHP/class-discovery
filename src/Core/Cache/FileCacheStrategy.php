@@ -23,10 +23,10 @@ use Psr\Clock\ClockInterface;
  *
  * ## Security (fail closed)
  *
- * - The cache directory must be private: not a symlink, not world-writable and,
+ * - The cache directory must be private: not a symlink, not writable by its group
+ *   or by everyone and,
  *   where POSIX is available, owned by the current user — otherwise construction
- *   is refused. New directories are created 0700. A directory that its group can
- *   write is accepted: every member of that group can then replace an entry.
+ *   is refused. New directories are created 0700.
  * - Cache files are unserialized with an allow-list of this package's result
  *   classes, closing the PHP object-injection vector (CWE-502). Enums are
  *   restored natively; any other object inside attribute arguments cannot be
@@ -215,6 +215,7 @@ final readonly class FileCacheStrategy implements CacheStrategy
             is_link($directory) => throw InsecureCacheDirectoryException::symbolicLink($directory),
             $permissions === false => throw InsecureCacheDirectoryException::permissionsUnreadable($directory),
             ($permissions & 0o002) !== 0 => throw InsecureCacheDirectoryException::worldWritable($directory),
+            ($permissions & 0o020) !== 0 => throw InsecureCacheDirectoryException::groupWritable($directory),
             function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid()
                 => throw InsecureCacheDirectoryException::ownedByAnotherUser($directory),
             default => null,

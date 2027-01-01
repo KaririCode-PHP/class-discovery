@@ -96,16 +96,29 @@ final class FileCacheStrategyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('groupWritableModes')]
-    public function acceptsADirectoryThatItsGroupCanWrite(int $mode): void
+    public function refusesADirectoryThatItsGroupCanWrite(int $mode): void
     {
         $directory = $this->temporaryDirectory();
         chmod($directory, $mode);
 
+        $this->expectException(DiscoveryException::class);
+        $this->expectExceptionCode(8721);
+        $this->expectExceptionMessage('writable by its group');
+
+        new FileCacheStrategy($directory);
+    }
+
+    #[Test]
+    public function acceptsADirectoryThatItsGroupCanOnlyRead(): void
+    {
+        $directory = $this->temporaryDirectory();
+        chmod($directory, 0o750);
+
         $cache = new FileCacheStrategy($directory);
         $cache->set('k', new DiscoveryResult());
 
-        self::assertSame($mode, fileperms($directory) & 0o7777);
         self::assertTrue($cache->has('k'));
     }
 

@@ -51,6 +51,7 @@ final class ExceptionFamiliesTest extends TestCase
         yield 'cache directory is a link' => [InsecureCacheDirectoryException::symbolicLink('/tmp/c'), 8721, [Configuration::class], 'The cache directory is a symbolic link; it must be a real directory.'];
         yield 'cache directory permissions unreadable' => [InsecureCacheDirectoryException::permissionsUnreadable('/tmp/c'), 8721, [Configuration::class], 'The permissions of the cache directory cannot be read.'];
         yield 'cache directory world-writable' => [InsecureCacheDirectoryException::worldWritable('/tmp/c'), 8721, [Configuration::class], 'The cache directory is writable by every user; it must not be.'];
+        yield 'cache directory group-writable' => [InsecureCacheDirectoryException::groupWritable('/tmp/c'), 8721, [Configuration::class], 'The cache directory is writable by its group; remove that permission.'];
         yield 'cache directory of another user' => [InsecureCacheDirectoryException::ownedByAnotherUser('/tmp/c'), 8721, [Configuration::class], 'The cache directory belongs to another user than the one running the scan.'];
         yield 'uncreatable cache directory' => [InsecureCacheDirectoryException::uncreatable('/proc/c'), 8722, [Configuration::class], 'The cache directory does not exist and cannot be created.'];
         yield 'circular dependency' => [CircularDependencyException::among(new DependencyCycle(['A', 'B', 'A'])), 8730, [Configuration::class, Runtime::class], 'Circular dependency detected: A → B → A'];
@@ -110,10 +111,11 @@ final class ExceptionFamiliesTest extends TestCase
             InsecureCacheDirectoryException::permissionsUnreadable('/tmp/b'),
             InsecureCacheDirectoryException::worldWritable('/tmp/c'),
             InsecureCacheDirectoryException::ownedByAnotherUser('/tmp/d'),
+            InsecureCacheDirectoryException::groupWritable('/tmp/e'),
         ];
 
         self::assertSame(
-            [['/tmp/a', 8721], ['/tmp/b', 8721], ['/tmp/c', 8721], ['/tmp/d', 8721]],
+            [['/tmp/a', 8721], ['/tmp/b', 8721], ['/tmp/c', 8721], ['/tmp/d', 8721], ['/tmp/e', 8721]],
             array_map(static fn(InsecureCacheDirectoryException $refusal): array => [$refusal->directory, $refusal->getCode()], $refusals),
         );
     }

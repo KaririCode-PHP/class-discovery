@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+The next release is 4.0.0: a cache directory that its group can write is refused
+(README, *Upgrading*).
+
+### Changed
+
+- **Breaking:** `FileCacheStrategy` refuses a cache directory that its group can write
+  (8721), because every member of the group can replace cached results there. Remove
+  the permission with `chmod g-w`, or let the package create the directory (0700).
+
 ### Fixed
 
 - Report unreadable directories and filter namespaces before loading.
