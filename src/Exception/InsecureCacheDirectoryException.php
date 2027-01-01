@@ -77,6 +77,14 @@ final class InsecureCacheDirectoryException extends DiscoveryException implement
         return $failure;
     }
 
+    public static function groupWritable(string $directory): self
+    {
+        $failure = new self(message: 'The cache directory is writable by its group; remove that permission.', code: self::REFUSED);
+        $failure->directory = $directory;
+
+        return $failure;
+    }
+
     public static function ownedByAnotherUser(string $directory): self
     {
         $failure = new self(message: 'The cache directory belongs to another user than the one running the scan.', code: self::REFUSED);
