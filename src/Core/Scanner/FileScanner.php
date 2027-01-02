@@ -129,15 +129,8 @@ final class FileScanner implements ScannerContract
 
             try {
                 $metadata = $this->parseFile($filePath);
-                if ($metadata === null || !$this->passesFilters($metadata)) {
-                    continue;
-                }
-
-                $known = $classes[$metadata->name] ??= $metadata;
-                if ($known->filePath !== $filePath) {
-                    [$kept, $refused] = strcmp($known->filePath, $filePath) < 0 ? [$known, $metadata] : [$metadata, $known];
-                    $classes[$kept->name] = $kept;
-                    $errors[$refused->filePath] = "Declares {$kept->name}, which {$kept->filePath} declares as well.";
+                if ($metadata !== null && $this->passesFilters($metadata)) {
+                    $classes[$metadata->name] = self::chosen(known: $classes[$metadata->name] ?? $metadata, found: $metadata, errors: $errors);
                 }
             } catch (\Throwable $e) {
                 // A user-supplied filter that throws must not abort the scan: the
@@ -172,6 +165,23 @@ final class FileScanner implements ScannerContract
     public function clearCache(): void
     {
         $this->cache?->clear();
+    }
+
+    /**
+     * Of two files that declare the same class, the one whose path sorts first. The other is an error of the scan.
+     *
+     * @param array<string, string> $errors
+     */
+    private static function chosen(ClassMetadata $known, ClassMetadata $found, array &$errors): ClassMetadata
+    {
+        $order = strcmp($known->filePath, $found->filePath);
+        [$kept, $refused] = $order <= 0 ? [$known, $found] : [$found, $known];
+
+        if ($order !== 0) {
+            $errors[$refused->filePath] = "Declares {$kept->name}, which {$kept->filePath} declares as well.";
+        }
+
+        return $kept;
     }
 
     private function parseFile(string $filePath): ?ClassMetadata
