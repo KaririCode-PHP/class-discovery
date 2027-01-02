@@ -112,7 +112,7 @@ application's work. KaririCode packages that act on the result are listed in
 |---|---|
 | PHP | 8.4 or higher |
 | Composer | 2.x |
-| `kariricode/contract` | ^2.11 (interfaces only) |
+| `kariricode/contract` | ^3.0 (interfaces only) |
 | `psr/clock` | ^1.0 (interfaces only) |
 
 ## Installation
