@@ -129,8 +129,15 @@ final class FileScanner implements ScannerContract
 
             try {
                 $metadata = $this->parseFile($filePath);
-                if ($metadata !== null && $this->passesFilters($metadata)) {
-                    $classes[$metadata->name] = $metadata;
+                if ($metadata === null || !$this->passesFilters($metadata)) {
+                    continue;
+                }
+
+                $known = $classes[$metadata->name] ??= $metadata;
+                if ($known->filePath !== $filePath) {
+                    [$kept, $refused] = strcmp($known->filePath, $filePath) < 0 ? [$known, $metadata] : [$metadata, $known];
+                    $classes[$kept->name] = $kept;
+                    $errors[$refused->filePath] = "Declares {$kept->name}, which {$kept->filePath} declares as well.";
                 }
             } catch (\Throwable $e) {
                 // A user-supplied filter that throws must not abort the scan: the
@@ -139,6 +146,9 @@ final class FileScanner implements ScannerContract
             }
         }
 
+        // The file system gives its entries in an order of its own.
+        ksort($classes, SORT_STRING);
+        ksort($errors, SORT_STRING);
         $result = new DiscoveryResult(classes: $classes, errors: $errors, scanDuration: (float) (hrtime(true) - $startTime) / 1e9);
         $this->cache?->set($cacheKey, $result);
 

@@ -57,7 +57,8 @@ between requests.
 | List the classes of a directory | `FileScanner` | [Usage](#usage) |
 | Get the names of the classes that carry an attribute | `AttributeScanner::discover()` | [DI container](#di-container--auto-register-services-from-service) |
 | Read the values of an attribute, such as a path or a priority | `ReflectionScanner` | [HTTP router](#http-router--auto-register-controllers-from-route), [event dispatcher](#event-dispatcher--auto-wire-listeners-from-eventlistener) |
-| Find the classes that implement an interface | `InterfaceFilter` | [Plugin system](#plugin-system--discover-extensions-by-interface) |
+| Find the classes that declare an interface | `InterfaceFilter` | [Plugin system](#plugin-system--discover-extensions-by-interface) |
+| Know which classes implement each interface, through parents and extended interfaces as well | `ImplementationIndex` | [Implementations of an interface](#implementations-of-an-interface) |
 | Find circular constructor dependencies in CI | `CircularDetector` | [Refactoring guard](#refactoring-guard--detect-circular-dependencies) |
 | Avoid scanning again on each request | a cache strategy | [Caching](#caching) |
 
@@ -87,6 +88,9 @@ application's work. KaririCode packages that act on the result are listed in
   iterable; filtering or merging returns a new result. The errors of the result
   name what the scan left out, such as a file over the size limit or a class
   that the autoloader does not find, and the scan goes on ([Errors](#errors)).
+- **[Implementations of an interface](#implementations-of-an-interface).** An
+  index of the classes that implement each interface, directly, through a parent
+  or through an interface that extends it. The scanned classes are not loaded.
 - **[Dependency analysis](#refactoring-guard--detect-circular-dependencies).** A
   graph from parents, interfaces, traits and constructor types, and its cycles,
   as a list or as an exception that fails a build. The constructor types need a
@@ -307,6 +311,33 @@ foreach ($scanner->scan(['plugins/']) as $fqcn => $metadata) {
 }
 ```
 
+`InterfaceFilter` keeps a class that writes the interface in its own declaration. When an
+abstract class or another interface stands between the two, use the index below.
+
+---
+
+### Implementations of an interface
+
+`ImplementationIndex` answers which classes implement an interface, in name order:
+
+```php
+// illustrative — reads files or directories of your application
+use KaririCode\ClassDiscovery\Core\Analyzer\ImplementationIndex;
+use KaririCode\ClassDiscovery\Core\Scanner\FileScanner;
+
+$found = new FileScanner(members: false)->scan(['src/']);
+$index = ImplementationIndex::of($found);
+
+$index->implementationsOf(PaymentGateway::class); // ['App\Payment\AdyenGateway', 'App\Payment\StripeGateway']
+$index->implementations;                          // the same for every interface
+```
+
+It reads the parents and the interfaces from the result and does not load the scanned classes. A parent or
+an interface that the result does not hold, such as one of a package, is asked to PHP, which loads it.
+Interfaces, abstract classes, traits and enums are never listed as implementations. Before you rely on "the
+only implementation", check that `$found->hasErrors()` is false: a class that the scan left out is missing
+from the index as well.
+
 ---
 
 ### Refactoring Guard — detect circular dependencies
@@ -441,6 +472,8 @@ declared one.
 
 ## Limits
 
+- A class that two files declare is kept from the file whose path sorts first, and the other file is named in `getErrors()`.
+- Token mode, and `ImplementationIndex` with it, reports the interfaces that a declaration writes: `Stringable`, which PHP adds to a class with `__toString()`, only when it is written ([ADR-014](docs/adr/ADR-014-an-index-of-implementations.md)).
 - A file gives one type, the first it declares. A file larger than the size limit (10 MB by default) is skipped and named in `getErrors()`.
 - Token mode does not check syntax: a file with a parse error can still give a class. Reflection mode sees only what the autoloader finds; a class it cannot find is left out of the result and named in `getErrors()`.
 - All scanners report unreadable directories in `getErrors()` and continue with readable siblings.
@@ -465,7 +498,7 @@ src/
 │   ├── Result/    5 final readonly DPOs (ARFA 1.3 P1)
 │   ├── Filter/    5 composable predicates (AND/OR)
 │   ├── Cache/     3 cache strategies (Chain, Memory, File) · PSR-20 SystemClock
-│   └── Analyzer/  graph builder · cycle search · DependencyGraph/DependencyCycle value objects
+│   └── Analyzer/  graph builder · cycle search · index of implementations
 ├── Integration/   PSR-16 bridge · Configurator bridge
 ├── Provider/      ClassDiscoveryServiceProvider (kariricode/contract)
 ├── Enum/          AttributeTarget (backed) · Visibility
@@ -485,6 +518,7 @@ src/
 | Failures of Specification 4.8.1 | The family of who fixes it, fixed texts, typed data; 4.0.0 completes the shape | [ADR-011](docs/adr/ADR-011-specification-4-8-1-failures.md) |
 | A generated corpus for the instruction lane | The gate follows the scanner's code, not the size of `src/` | [ADR-012](docs/adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) |
 | A scan reads less of each file | A filter refuses a file by its text, and the header alone gives the names | [ADR-013](docs/adr/ADR-013-read-less-of-each-file.md) |
+| An index of implementations | The package that reads the hierarchy answers who implements an interface | [ADR-014](docs/adr/ADR-014-an-index-of-implementations.md) |
 | Quality toolchain per Spec | Root configs, SHA-pinned CI, SBOM | [ADR-007](docs/adr/ADR-007-quality-toolchain-per-spec.md) |
 | No `SerializableData` on metadata | Attribute arguments and instances have no JSON form | [ADR-008](docs/adr/ADR-008-metadata-dpos-without-serializable-data.md) |
 | Parameter budget for readonly DPOs | Promoted constructors are the data shape | [ADR-009](docs/adr/ADR-009-parameter-budget-for-readonly-dpos.md) |
@@ -584,11 +618,13 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 43 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 44 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification §32.3). The 6 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
 
 4.0.0 (unreleased) refuses a cache directory that its group can write, with code 8721: run `chmod g-w` on it, or let the package create it. Under a umask of `002`, a directory that a deployment script makes has that permission.
+
+4.0.0 names in `getErrors()` a class that two scanned files declare, and keeps the file whose path sorts first. Until 3.4.0 the last one that the file system answered stayed, without a word. Remove the copy, or scan paths that leave it out. The classes of a result are now in name order, whatever the order of the paths.
 
 3.4.0 reports in `getErrors()` the files and classes that a scan leaves out. Code that refuses a result with errors, such as `ClassDiscoveryBridge::registerFromDiscovery()` of kariricode/dependency-injection, now refuses an incomplete scan: leave the file out of the scanned paths or raise the size limit.
 
