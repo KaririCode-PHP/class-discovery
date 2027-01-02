@@ -16,6 +16,7 @@
 | [ADR-011](adr/ADR-011-specification-4-8-1-failures.md) | Specification 4.8.1: the family of who fixes a failure, typed data, fixed texts; what 4.0.0 completes |
 | [ADR-012](adr/ADR-012-a-generated-corpus-for-the-instruction-lane.md) | The instruction lane scans 1,000 generated classes, not this package's `src/` |
 | [ADR-013](adr/ADR-013-read-less-of-each-file.md) | A scan reads less of each file: tables of ids, the text before the tokens, the header alone |
+| [ADR-014](adr/ADR-014-an-index-of-implementations.md) | An index of the classes that implement each interface; a class that two files declare is an error (proposed) |
 | [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 3.4.0 against Specification 4.11.0 |
 | [Compliance (QD-V4103)](quality/QD-V4103-COMPLIANCE.md) | Quality record of an earlier revision of 3.4.0, reviewed against Specification 4.10.3 |
 | [Compliance (QD-V480)](quality/QD-V480-COMPLIANCE.md) | Gates against Specification 4.8.1, measured in CI |

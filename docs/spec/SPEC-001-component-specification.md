@@ -26,6 +26,8 @@ ClassDiscovery provides automated PHP class, interface, enum, and trait discover
 | REQ-08 | Zero external dependencies (PHP 8.4+ stdlib only) | P0 |
 | REQ-09 | Immutable result objects (ARFA 1.3 P1) | P0 |
 | REQ-10 | Security: no code execution, path traversal prevention, symlink containment | P0 |
+| REQ-11 | List the classes that implement each interface, without loading the scanned classes | P1 |
+| REQ-12 | The same files give the same result on every machine, and nothing the scan leaves out is silent | P0 |
 
 ## §3 — Architecture
 
@@ -69,12 +71,13 @@ src/
 │   │   ├── MemoryCacheStrategy  Request-scoped (dev/test)
 │   │   ├── FileCacheStrategy   Disk-based with atomic writes (production)
 │   │   └── ChainCacheStrategy  Multi-tier with promotion (L1→L2)
-│   └── Analyzer/       2 analyzers
+│   └── Analyzer/       3 analyzers
 │       ├── DependencyAnalyzer  Builds the dependency graph (stateless)
 │       ├── DependencyGraph     Value object: FQCN → dependencies
 │       ├── DependencyCycle     Value object: one cycle, chain() for messages
 │       ├── CycleSearch         One DFS run's state (@internal)
-│       └── CircularDetector    Cycle detection with reporting
+│       ├── CircularDetector    Cycle detection with reporting
+│       └── ImplementationIndex  Value object: interface → classes that implement it
 ├── Provider/
 │   └── ClassDiscoveryServiceProvider  contract DI\ServiceProvider; lazy bindings
 ├── Integration/        3 bridges
@@ -108,6 +111,10 @@ Paths → Scanner.scan() → collectPhpFiles() → text (SourceFilter) → PhpTo
 ```
 
 What a scan leaves out goes to `DiscoveryResult::getErrors()`, with the reason, and the scan goes on: by file path, a file over `maxFileSize`, one that cannot be read, or one whose metadata made a filter throw (token mode); by class name, in reflection mode, a type that raises an `\Error` while it loads or that the autoloader does not find. No entry repeats the content of a file. The cached result keeps its errors.
+
+The classes and the errors of a result are in name order, whatever the order in which the file system gives its entries. When two files declare the same class, the result keeps the one whose path sorts first and names the other in `getErrors()`; the same file reached through two paths is read as one (4.0.0).
+
+`ImplementationIndex::of()` turns a result into the list of classes that implement each interface (ADR-014). It follows parents and extended interfaces through the metadata; a type that the result does not hold is asked to PHP, which loads it, and one that the autoloader does not find adds its own name only. Interfaces, abstract classes, traits and enums are never implementations.
 
 ## §4 — Scanner Strategies
 

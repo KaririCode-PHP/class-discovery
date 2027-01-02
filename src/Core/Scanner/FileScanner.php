@@ -130,7 +130,7 @@ final class FileScanner implements ScannerContract
             try {
                 $metadata = $this->parseFile($filePath);
                 if ($metadata !== null && $this->passesFilters($metadata)) {
-                    $classes[$metadata->name] = $metadata;
+                    $classes[$metadata->name] = self::chosen(known: $classes[$metadata->name] ?? $metadata, found: $metadata, errors: $errors);
                 }
             } catch (\Throwable $e) {
                 // A user-supplied filter that throws must not abort the scan: the
@@ -139,6 +139,9 @@ final class FileScanner implements ScannerContract
             }
         }
 
+        // The file system gives its entries in an order of its own.
+        ksort($classes, SORT_STRING);
+        ksort($errors, SORT_STRING);
         $result = new DiscoveryResult(classes: $classes, errors: $errors, scanDuration: (float) (hrtime(true) - $startTime) / 1e9);
         $this->cache?->set($cacheKey, $result);
 
@@ -162,6 +165,23 @@ final class FileScanner implements ScannerContract
     public function clearCache(): void
     {
         $this->cache?->clear();
+    }
+
+    /**
+     * Of two files that declare the same class, the one whose path sorts first. The other is an error of the scan.
+     *
+     * @param array<string, string> $errors
+     */
+    private static function chosen(ClassMetadata $known, ClassMetadata $found, array &$errors): ClassMetadata
+    {
+        $order = strcmp($known->filePath, $found->filePath);
+        [$kept, $refused] = $order <= 0 ? [$known, $found] : [$found, $known];
+
+        if ($order !== 0) {
+            $errors[$refused->filePath] = "Declares {$kept->name}, which {$kept->filePath} declares as well.";
+        }
+
+        return $kept;
     }
 
     private function parseFile(string $filePath): ?ClassMetadata

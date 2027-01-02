@@ -16,6 +16,7 @@ use KaririCode\ClassDiscovery\Tests\FixturePaths;
 use KaririCode\ClassDiscovery\Tests\TemporaryDirectories;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -217,6 +218,61 @@ final class FileScannerIntegrationTest extends TestCase
 
         self::assertNotNull($meta);
         self::assertSame('DeepClass', $meta->shortName);
+    }
+
+    #[Test]
+    public function theResultIsInNameOrderWhateverThePathsSay(): void
+    {
+        $directory = $this->temporaryDirectory();
+        $files = [];
+        foreach (['Zebra', 'Apple', 'Mango'] as $name) {
+            $files[] = "{$directory}/{$name}.php";
+            file_put_contents("{$directory}/{$name}.php", "<?php\nfinal class {$name} {}\n");
+        }
+        $broken = ["{$directory}/Yak.php", "{$directory}/Bear.php"];
+        array_map(static fn(string $file): int|false => file_put_contents($file, str_repeat(' ', 101)), $broken);
+
+        $result = new FileScanner(maxFileSize: 100)->scan([...$files, ...$broken]);
+
+        self::assertSame(['Apple', 'Mango', 'Zebra'], array_keys($result->getClasses()));
+        self::assertSame([$broken[1], $broken[0]], array_keys($result->getErrors()));
+    }
+
+    /**
+     * @param list<string> $order
+     */
+    #[Test]
+    #[TestWith([['archive', 'billing']])]
+    #[TestWith([['billing', 'archive']])]
+    public function aClassThatTwoFilesDeclareIsReportedInAnyOrder(array $order): void
+    {
+        $directory = $this->temporaryDirectory();
+        $paths = [];
+        foreach ($order as $module) {
+            mkdir("{$directory}/{$module}");
+            file_put_contents("{$directory}/{$module}/Invoice.php", "<?php\nnamespace App;\nfinal class Invoice {}\n");
+            $paths[] = "{$directory}/{$module}";
+        }
+
+        $result = $this->scanner->scan($paths);
+
+        self::assertSame("{$directory}/archive/Invoice.php", $result->getClass('App\\Invoice')?->filePath);
+        self::assertSame(
+            ["{$directory}/billing/Invoice.php" => "Declares App\\Invoice, which {$directory}/archive/Invoice.php declares as well."],
+            $result->getErrors(),
+        );
+    }
+
+    #[Test]
+    public function aFileThatTwoPathsReachIsReadAsOne(): void
+    {
+        $directory = $this->temporaryDirectory();
+        file_put_contents("{$directory}/Invoice.php", "<?php\nfinal class Invoice {}\n");
+
+        $result = $this->scanner->scan([$directory, "{$directory}/Invoice.php"]);
+
+        self::assertCount(1, $result);
+        self::assertFalse($result->hasErrors());
     }
 
     #[Test]

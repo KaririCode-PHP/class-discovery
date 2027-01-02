@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 The next release is 4.0.0: a cache directory that its group can write is refused
 (README, *Upgrading*).
 
+### Added
+
+- `ImplementationIndex::of($result)` lists the classes that implement each interface: directly,
+  through a parent, or through an interface that extends it. It reads the metadata of the result and
+  does not load the scanned classes, so a container can find the only implementation of a port
+  without reflection mode (ADR-014, proposed).
+
 ### Changed
 
 - **Breaking:** `FileCacheStrategy` refuses a cache directory that its group can write
@@ -16,9 +23,15 @@ The next release is 4.0.0: a cache directory that its group can write is refused
 - `kariricode/contract` ^3.0 is required, and 2.x is no longer accepted. This package used none of
   the types that 3.0 removes, so nothing else changes with it. While another package of a project
   asks for 2.x, Composer keeps the release before this one.
+- The classes of a result, and its errors, are in name order. They used to follow the order in which
+  the file system gives its entries, which differs between machines. A result that an earlier
+  release cached is scanned again.
 
 ### Fixed
 
+- A class that two files declare is named in `getErrors()`, and the file whose path sorts first is
+  kept. The scan used to keep the last one in silence, so the metadata could describe a file that the
+  autoloader never loads. Code that refuses a result with errors now refuses such a tree.
 - Report unreadable directories and filter namespaces before loading.
 
 ## [3.4.0] - 2026-12-28
