@@ -13,6 +13,9 @@ The next release is 4.0.0: a cache directory that its group can write is refused
 - **Breaking:** `FileCacheStrategy` refuses a cache directory that its group can write
   (8721), because every member of the group can replace cached results there. Remove
   the permission with `chmod g-w`, or let the package create the directory (0700).
+- `kariricode/contract` ^3.0 is required, and 2.x is no longer accepted. This package used none of
+  the types that 3.0 removes, so nothing else changes with it. While another package of a project
+  asks for 2.x, Composer keeps the release before this one.
 
 ### Fixed
 

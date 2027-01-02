@@ -24,7 +24,7 @@
     ],
     "require": {
         "php": "^8.4",
-        "kariricode/contract": "^2.11",
+        "kariricode/contract": "^3.0",
         "psr/clock": "^1.0"
     },
     "suggest": {
